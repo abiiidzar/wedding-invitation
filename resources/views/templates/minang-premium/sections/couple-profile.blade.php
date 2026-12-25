@@ -13,25 +13,34 @@
         <div class="grid md:grid-cols-2 gap-8">
             <!-- Groom -->
             <div class="glass-card rounded-3xl p-8 text-center hover:scale-[1.02] transition-transform duration-500" style="animation: glow-pulse 3s ease-in-out infinite;">
-                <div class="relative mx-auto w-36 h-36 mb-6">
+                @if(filled($couple->groom_photo))
+                <div data-photo-frame class="relative mx-auto w-36 h-36 mb-6">
                     <div class="absolute inset-0 rounded-full border-2 border-[#D4AF37]/40 animate-ping" style="animation-duration: 3s;"></div>
-                <img src="{{ $invitation->couple->groom_photo_url }}" alt="Mempelai Pria" class="w-full h-full rounded-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1560250097-0b93528c311a?w=300&h=300&fit=crop&auto=format'; this.onerror=null;">
+                    <img src="{{ $couple->groom_photo_url }}" alt="{{ $couple->groom_name }}" loading="lazy" decoding="async" class="w-full h-full rounded-full object-cover">
                 </div>
+                @endif
                 <p class="text-[#D4AF37]/60 text-[9px] tracking-[4px] uppercase font-poppins mb-1">Mempelai Pria</p>
                 <h3 class="font-great-vibes text-4xl gold-text mb-1">{{ $invitation->couple->groom_name }}</h3>
-                <p class="text-white/40 text-xs font-poppins mb-4">Putra dari</p>
-                <p class="text-white/70 text-sm font-poppins">{{ $invitation->couple->groom_parents }}</p>
+                @if(filled($couple->groom_parents))
+                    <p class="text-white/40 text-xs font-poppins mb-4">Putra dari</p>
+                    <p class="text-white/70 text-sm font-poppins">{{ $couple->groom_parents }}</p>
+                @endif
             </div>
 
             <!-- Bride -->
             <div class="glass-card rounded-3xl p-8 text-center hover:scale-[1.02] transition-transform duration-500" style="animation: glow-pulse 3s ease-in-out 1.5s infinite;">
-                <div class="relative mx-auto w-36 h-36 mb-6">
+                @if(filled($couple->bride_photo))
+                <div data-photo-frame class="relative mx-auto w-36 h-36 mb-6">
                     <div class="absolute inset-0 rounded-full border-2 border-[#D4AF37]/40 animate-ping" style="animation-duration: 3s; animation-delay: 1s;"></div>
-                <img src="{{ $invitation->couple->bride_photo_url }}" alt="Mempelai Wanita" class="w-full h-full rounded-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1594463750939-ebb28c3f9b0c?w=300&h=300&fit=crop&auto=format'; this.onerror=null;">                </div>
+                    <img src="{{ $couple->bride_photo_url }}" alt="{{ $couple->bride_name }}" loading="lazy" decoding="async" class="w-full h-full rounded-full object-cover">
+                </div>
+                @endif
                 <p class="text-[#D4AF37]/60 text-[9px] tracking-[4px] uppercase font-poppins mb-1">Mempelai Wanita</p>
                 <h3 class="font-great-vibes text-4xl gold-text mb-1">{{ $invitation->couple->bride_name }}</h3>
-                <p class="text-white/40 text-xs font-poppins mb-4">Putri dari</p>
-                <p class="text-white/70 text-sm font-poppins">{{ $invitation->couple->bride_parents }}</p>
+                @if(filled($couple->bride_parents))
+                    <p class="text-white/40 text-xs font-poppins mb-4">Putri dari</p>
+                    <p class="text-white/70 text-sm font-poppins">{{ $couple->bride_parents }}</p>
+                @endif
             </div>
         </div>
     </div>

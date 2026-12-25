@@ -1,4 +1,4 @@
-<section class="relative py-24 overflow-hidden section-dark" x-data="countdown(targetDate)">
+<section class="relative py-24 overflow-hidden section-dark">
     <svg viewBox="0 0 800 260" class="absolute bottom-0 w-full text-[#D4AF37]/5" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><rect x="80" y="170" width="640" height="90" rx="2"></rect><path d="M80,170 Q200,100 400,75 Q600,100 720,170 Z"></path></g></svg>
 
     @php $particles = range(0, 17); @endphp

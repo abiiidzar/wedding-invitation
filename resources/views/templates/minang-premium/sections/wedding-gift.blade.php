@@ -1,4 +1,4 @@
-<section id="gift" class="relative py-20 px-6 section-dark overflow-hidden" x-data="{ copied: false }">
+<section id="gift" class="relative py-20 px-6 section-dark overflow-hidden">
     <div class="max-w-2xl mx-auto">
         <div class="text-center mb-12">
             <p class="text-[#D4AF37]/60 text-[10px] tracking-[6px] uppercase font-poppins mb-2">Hadiah</p>
@@ -12,33 +12,38 @@
         </div>
 
         <div class="space-y-5">
-            @foreach($invitation->gifts as $gift)
-            <div class="glass-card rounded-2xl p-6">
+            @foreach($weddingGifts as $gift)
+            <div class="glass-card rounded-2xl p-6" x-data="copyAccount()">
                 <div class="flex items-center gap-3 mb-4">
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">🏦</div>
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
+                        <x-front.icon name="bank" class="w-5 h-5 text-black" />
+                    </div>
                     <div>
                         <p class="text-white/40 text-[9px] tracking-[3px] uppercase font-poppins">Transfer Bank</p>
                         <p class="text-white font-poppins font-medium">{{ $gift->bank_name }}</p>
                     </div>
                 </div>
-                <div class="bg-white/5 rounded-xl p-4 flex items-center justify-between gap-3">
+                <div class="bg-white/5 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p class="text-[#D4AF37] font-poppins font-semibold text-lg tracking-widest">{{ $gift->account_number }}</p>
+                        <p x-ref="accountNumber" class="text-[#D4AF37] font-poppins font-semibold text-lg tracking-widest">{{ $gift->account_number }}</p>
                         <p class="text-white/40 text-xs font-poppins">{{ $gift->account_holder }}</p>
                     </div>
-                    <button @click="navigator.clipboard.writeText('{{ $gift->account_number }}'); copied = true; setTimeout(() => copied = false, 2000);" class="px-4 py-2 rounded-lg text-xs font-poppins font-semibold transition-all duration-300" :style="copied ? 'background: linear-gradient(135deg, #22c55e, #16a34a); color: #000;' : 'background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;'" x-text="copied ? '✓ Disalin' : 'Salin'"></button>
+                    <button type="button" @click="copyNumber($refs.accountNumber.textContent)" :disabled="copying" aria-live="polite"
+                        class="shrink-0 px-4 py-2 rounded-lg text-xs font-poppins font-semibold transition-all duration-300" :style="copied ? 'background: linear-gradient(135deg, #22c55e, #16a34a); color: #000;' : 'background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;'" x-text="copied ? 'Disalin' : 'Salin'"></button>
                 </div>
+                <p hidden :hidden="!copyFailed" role="alert" class="mt-2 text-xs text-white/80">Gagal menyalin. Coba lagi atau salin nomor rekening secara manual.</p>
             </div>
             @endforeach
 
-            <!-- QRIS Dummy -->
-            <div class="glass-card rounded-2xl p-6 text-center">
-                <p class="text-white/40 text-[9px] tracking-[3px] uppercase font-poppins mb-3">QRIS</p>
+            @foreach($giftsWithQr as $gift)
+            <div data-photo-frame class="glass-card rounded-2xl p-6 text-center">
+                <p class="text-white/40 text-[9px] tracking-[3px] uppercase font-poppins mb-3">Kode QR {{ $gift->bank_name }}</p>
                 <div class="w-36 h-36 mx-auto bg-white rounded-xl flex items-center justify-center mb-3 p-2">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="QRIS" class="w-full h-full object-contain">
+                    <img src="{{ $gift->qr_image_url }}" alt="Kode QR {{ $gift->account_holder }}" loading="lazy" decoding="async" class="w-full h-full object-contain">
                 </div>
-                <p class="text-white/40 text-xs font-poppins">Scan QRIS untuk transfer via dompet digital</p>
+                <p class="text-white/40 text-xs font-poppins">{{ $gift->account_holder }}</p>
             </div>
+            @endforeach
         </div>
     </div>
 </section>

@@ -1,13 +1,9 @@
-@props(['invitation' => null, 'guest' => null])
+@props(['invitation', 'guest' => null, 'invitationConfig', 'mainEvent' => null, 'sections'])
 
 @php
     $theme = $invitation?->theme;
     $groomNickname = $invitation?->couple?->groom_nickname ?? 'Mempelai Pria';
     $brideNickname = $invitation?->couple?->bride_nickname ?? 'Mempelai Wanita';
-    $slug = $invitation?->slug ?? '';
-    $targetDate = $invitation?->couple?->wedding_date
-        ? $invitation->couple->wedding_date->format('Y-m-d\T08:00:00')
-        : now()->addDays(30)->format('Y-m-d\T08:00:00');
 @endphp
 
 <!DOCTYPE html>
@@ -23,12 +19,7 @@
 </head>
 <body class="bg-[#080508] text-white" style="font-family: 'Poppins', sans-serif;">
 
-    <div x-data="invitationApp({
-        slug: '{{ $slug }}',
-        token: '{{ $guest?->token }}',
-        guestName: '{{ $guest?->name ?? 'Tamu Undangan' }}',
-        targetDate: '{{ $targetDate }}'
-     })"
+    <div x-data="withMusic(invitationApp(@js($invitationConfig)), 0.6)"
      style="
         --color-primary: {{ $theme?->primary_color ?? '#D4AF37' }};
         --color-secondary: {{ $theme?->secondary_color ?? '#A8881A' }};
@@ -38,7 +29,7 @@
 
         <!-- Splash Screen -->
         <div x-show="!splashDone" x-transition.opacity.duration.700ms class="fixed inset-0 z-[200]">
-            <x-front.splash :invitation="$invitation" />
+            <x-front.splash :invitation="$invitation" :main-event="$mainEvent" />
         </div>
 
         <!-- Opening Cover -->
@@ -47,21 +38,20 @@
         </div>
 
         <!-- Main Content -->
-        <div x-show="invitationOpen" x-transition.opacity.duration.1000ms class="transition-opacity duration-1000">
+        <div x-show="invitationOpen" x-transition.opacity.duration.1000ms class="transition-opacity duration-1000"
+             @if($sections['heroCountdown']) x-data="countdown(targetDate)" @endif>
             {{ $slot }}
         </div>
 
         <!-- Floating Elements -->
         <x-front.scroll-progress />
         <x-front.floating-petals />
-        <x-front.floating-nav />
-        <x-front.music-player :invitation="$invitation" />
-        <x-front.floating-whatsapp :invitation="$invitation" />
-
-        <!-- Audio Element -->
-        @if($invitation?->musics?->isNotEmpty())
-        <audio x-ref="audio" loop autoplay preload="auto" playsinline src="{{ $invitation->musics->first()->file_url }}"></audio>
+        <x-front.floating-nav :sections="$sections" />
+        @if($sections['music'])
+            <x-front.music-player :invitation="$invitation" />
+            <audio x-ref="audio" x-init="initMusic($el)" loop autoplay preload="auto" playsinline src="{{ $invitation->musics->first()->file_url }}"></audio>
         @endif
+        <x-front.floating-whatsapp :invitation="$invitation" />
     </div>
 
     <script>
@@ -69,26 +59,13 @@
             return {
                 splashDone: false,
                 invitationOpen: false,
-                musicPlaying: false,
                 activeSection: 'home',
                 scrollProgress: 0,
                 slug: config.slug,
                 token: config.token,
                 guestName: config.guestName,
 
-                // Parse date dengan aman
-                targetDate: (() => {
-                    try {
-                        let dateStr = config.targetDate;
-                        if (dateStr && dateStr.includes('T') === false) {
-                           dateStr = dateStr.replace(' ', 'T');
-                        }
-                        let parsedDate = new Date(dateStr).getTime();
-                        return isNaN(parsedDate) ? new Date(new Date().setDate(new Date().getDate() + 30)).getTime() : parsedDate;
-                    } catch (e) {
-                        return new Date(new Date().setDate(new Date().getDate() + 30)).getTime();
-                    }
-                })(),
+                targetDate: config.targetDate,
 
                 init() {
                     setTimeout(() => { this.splashDone = true; }, 2600);
@@ -123,32 +100,6 @@
 
                     this.activeSection = sectionId;
                     section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                },
-
-                toggleMusic() {
-                    if (!this.$refs.audio) return;
-
-                    if (this.$refs.audio.paused) {
-                        this.playMusic();
-                    } else {
-                        this.pauseMusic();
-                    }
-                },
-
-                pauseMusic() {
-                    this.musicPlaying = false;
-                    this.$refs.audio?.pause();
-                },
-
-                playMusic() {
-                    if (!this.$refs.audio) return;
-
-                    const audio = this.$refs.audio;
-                    audio.volume = 0.6;
-                    this.musicPlaying = true;
-                    audio.play().catch(() => {
-                        this.musicPlaying = false;
-                    });
                 },
 
                 scrollTop() {

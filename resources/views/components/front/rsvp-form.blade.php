@@ -1,4 +1,5 @@
-<section id="rsvp" class="relative py-20 px-6 section-maroon overflow-hidden" x-data="rsvpForm()">
+@props(['guest' => null])
+<section id="rsvp" class="relative py-20 px-6 section-maroon overflow-hidden" x-data="rsvpForm(@js($guest?->hasRsvped() ?? false))">
     <div class="max-w-lg mx-auto">
         <div class="text-center mb-12">
             <p class="text-[#D4AF37]/60 text-[10px] tracking-[6px] uppercase font-poppins mb-2">Konfirmasi</p>
@@ -11,7 +12,7 @@
         </div>
 
         <template x-if="!submitted">
-            <form @submit.prevent="submit()" class="glass-card rounded-3xl p-7 space-y-5">
+            <form @submit.prevent="submit()" :aria-busy="submitting" class="glass-card rounded-3xl p-7 space-y-5">
                 <div>
                     <label class="text-white/40 text-[9px] tracking-[3px] uppercase font-poppins block mb-2">Nama Tamu</label>
                     <input type="text" :value="guestName" readonly class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm font-poppins focus:outline-none">
@@ -19,8 +20,14 @@
                 <div>
                     <label class="text-white/40 text-[9px] tracking-[3px] uppercase font-poppins block mb-2">Kehadiran</label>
                     <div class="flex gap-3">
-                        <button type="button" @click="form.attend = 'hadir'" class="flex-1 py-2.5 rounded-xl text-xs font-poppins font-medium transition-all duration-300" :class="form.attend === 'hadir' ? 'text-black' : 'bg-white/5 border border-[#D4AF37]/20 text-white/50'" :style="form.attend === 'hadir' ? 'background: linear-gradient(135deg, #D4AF37, #A8881A)' : ''">✅ Hadir</button>
-                        <button type="button" @click="form.attend = 'tidak_hadir'" class="flex-1 py-2.5 rounded-xl text-xs font-poppins font-medium transition-all duration-300" :class="form.attend === 'tidak_hadir' ? 'text-black' : 'bg-white/5 border border-[#D4AF37]/20 text-white/50'" :style="form.attend === 'tidak_hadir' ? 'background: linear-gradient(135deg, #D4AF37, #A8881A)' : ''">❌ Tidak Hadir</button>
+                        @foreach(['hadir' => ['check', 'Hadir'], 'tidak_hadir' => ['x', 'Tidak Hadir']] as $value => [$icon, $label])
+                            <button type="button" @click="form.attend = '{{ $value }}'" :aria-pressed="form.attend === '{{ $value }}'"
+                                class="flex-1 flex items-center justify-center gap-1 py-2.5 rounded-xl text-xs font-poppins font-medium transition-colors duration-300"
+                                :class="form.attend === '{{ $value }}' ? 'text-black' : 'bg-white/5 border border-[#D4AF37]/20 text-white/50'"
+                                :style="form.attend === '{{ $value }}' ? 'background: linear-gradient(135deg, #D4AF37, #A8881A)' : ''">
+                                <x-front.icon :name="$icon" class="w-4 h-4" /> {{ $label }}
+                            </button>
+                        @endforeach
                     </div>
                 </div>
                 <div x-show="form.attend === 'hadir'" x-transition>
@@ -35,7 +42,8 @@
                     <label class="text-white/40 text-[9px] tracking-[3px] uppercase font-poppins block mb-2">Pesan</label>
                     <textarea x-model="form.message" rows="3" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm font-poppins focus:outline-none resize-none" placeholder="Tuliskan ucapan dan doa..."></textarea>
                 </div>
-                <button type="submit" class="w-full py-3.5 rounded-xl font-poppins font-semibold text-sm tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37 0%, #F0D060 50%, #A8881A 100%); color: #000;">Kirim Konfirmasi</button>
+                <p x-show="!token || error" role="alert" class="text-sm text-white/80" x-text="!token ? 'Gunakan tautan undangan pribadi untuk mengirim konfirmasi.' : error"></p>
+                <button type="submit" :disabled="submitting || !token" x-text="submitting ? 'Mengirim...' : 'Kirim Konfirmasi'" class="w-full py-3.5 rounded-xl font-poppins font-semibold text-sm tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37 0%, #F0D060 50%, #A8881A 100%); color: #000;">Kirim Konfirmasi</button>
             </form>
         </template>
 
@@ -51,21 +59,3 @@
         </template>
     </div>
 </section>
-
-<script>
-    function rsvpForm() {
-        return {
-            submitted: false,
-            form: { attend: 'hadir', count: '1', message: '' },
-            async submit() {
-                const token = document.querySelector('meta[name="csrf-token"]').content;
-                const response = await fetch(`/invitation/${this.slug}/${this.token}/rsvp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-                    body: JSON.stringify({ attendance: this.form.attend, guest_count: this.form.count, message: this.form.message })
-                });
-                if (response.ok) this.submitted = true;
-            }
-        }
-    }
-</script>

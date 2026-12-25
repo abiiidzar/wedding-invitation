@@ -25,10 +25,9 @@
                 <div>
                     <label for="theme_id" class="block text-white/50 text-xs tracking-[2px] uppercase mb-2">Tema Undangan</label>
                     <select id="theme_id" name="theme_id" required class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 transition-colors">
-                        @foreach($themes as $theme)
-                            <option value="{{ $theme->id }}" class="bg-[#080508]" @selected(old('theme_id', $invitation->theme_id) == $theme->id)>{{ $theme->name }}</option>
-                        @endforeach
+                        @include('admin.invitations.theme-options')
                     </select>
+                    @error('theme_id') <p class="mt-2 text-sm text-red-400">{{ $message }}</p> @enderror
                 </div>
 
                 <div>

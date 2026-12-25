@@ -62,9 +62,7 @@
                         <div>
                             <label class="block text-white/50 text-xs uppercase mb-2">Tema Undangan</label>
                             <select name="theme_id" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" required>
-                                @foreach($themes as $theme)
-                                    <option value="{{ $theme->id }}" class="bg-[#080508]" @selected(old('theme_id', $invitation->theme_id) == $theme->id)>{{ $theme->name }}</option>
-                                @endforeach
+                                @include('admin.invitations.theme-options')
                             </select>
                         </div>
                         <div>
@@ -157,6 +155,9 @@
         <!-- TAB: EVENTS -->
         <div x-show="tab === 'events'" x-transition.opacity style="display: none;">
             <div class="space-y-6">
+                @php
+                    $types = ['akad' => 'Akad Nikah', 'resepsi' => 'Resepsi', 'ngunduh_mantu' => 'Ngunduh Mantu', 'other' => 'Lainnya'];
+                @endphp
                 @forelse($invitation->events as $event)
                 <div class="glass-card rounded-2xl p-6">
                     <form method="POST" action="{{ route('admin.invitations.events.update', [$invitation, $event]) }}">
@@ -165,9 +166,6 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                             <input type="text" name="name" value="{{ old('name', $event->name) }}" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" required>
                             <select name="type" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50">
-                                @php
-                                    $types = ['akad' => 'Akad Nikah', 'resepsi' => 'Resepsi', 'ngunduh_mantu' => 'Ngunduh Mantu', 'other' => 'Lainnya'];
-                                @endphp
                                 @foreach($types as $val => $label)
                                     <option value="{{ $val }}" class="bg-[#080508]" @selected(old('type', $event->type) == $val)>{{ $label }}</option>
                                 @endforeach

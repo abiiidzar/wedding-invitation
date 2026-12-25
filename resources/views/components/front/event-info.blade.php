@@ -15,7 +15,7 @@
             <div class="glass-card rounded-3xl p-7 flex-1 min-w-0 hover:scale-[1.02] transition-all duration-500" style="box-shadow: 0 0 30px rgba(212,175,55,0.08);">
                 <div class="flex items-center gap-3 mb-5">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
-                        {{ $event->type === 'akad' ? '🕌' : '🎊' }}
+                        <x-front.icon :name="$event->type === 'akad' ? 'rings' : 'flower'" class="w-6 h-6 text-black" />
                     </div>
                     <div>
                         <p class="text-[#D4AF37]/60 text-[9px] tracking-[3px] uppercase font-poppins">Acara</p>

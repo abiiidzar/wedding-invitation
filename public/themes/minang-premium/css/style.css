@@ -4,12 +4,9 @@
  */
 :root {
     --gold: #D4AF37;
-    --gold-deep: #a8881a;
-    --black: #090909;
     --cream: #f6f1e8;
     --maroon: #4b0f18;
     --glass: rgba(255, 255, 255, 0.08);
-    --glass-strong: rgba(255, 255, 255, 0.14);
     --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
 }
 
@@ -19,10 +16,12 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
 }
 
 body {
     margin: 0;
+    overflow-wrap: anywhere;
     background:
         radial-gradient(circle at top, rgba(212, 175, 55, 0.12), transparent 24%),
         linear-gradient(135deg, #090909 0%, #1a0b0d 45%, #070707 100%);
@@ -42,6 +41,11 @@ body::before {
     opacity: 0.8;
 }
 
+.songket-backdrop {
+    background-color: var(--maroon);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='144' viewBox='0 0 96 144'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='.38'%3E%3Cpath d='M48 0 96 72 48 144 0 72Z M48 12 88 72 48 132 8 72Z'/%3E%3Cpath d='M48 42 54 66 70 72 54 78 48 102 42 78 26 72 42 66Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 .glass-card {
     background: var(--glass);
     box-shadow: var(--shadow);
@@ -54,59 +58,83 @@ body::before {
     color: var(--gold);
 }
 
-.gold-line {
-    border-color: rgba(212, 175, 55, 0.25);
+.font-great-vibes {
+    line-height: 1.2;
+    text-wrap: balance;
 }
 
-.section-shell {
-    position: relative;
-    overflow: hidden;
+#home h1 {
+    font-size: clamp(2rem, 9vw, 3.5rem);
 }
 
-.section-shell::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65), transparent);
+h2.font-great-vibes {
+    max-width: 16em;
+    margin-inline: auto;
+    font-size: clamp(2rem, 9vw, 4.5rem);
 }
 
-.cover-frame {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background:
-        linear-gradient(rgba(9, 9, 9, 0.55), rgba(9, 9, 9, 0.75)),
-        url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80') center/cover;
+/* Keep small captions legible over the dark panels and photos. */
+:is(.text-\[8px\], .text-\[9px\], .text-\[10px\]) {
+    font-size: 0.75rem;
+    line-height: 1.5;
 }
 
-.hero-card,
-.couple-card,
-.event-card,
-.gallery-card,
-.gift-card,
-.rsvp-card,
-.wish-card,
-.footer-card {
-    border-radius: 24px;
+.font-poppins.uppercase:not(button) {
+    letter-spacing: 0.14em;
 }
 
-.gold-chip {
+:is(p, span, label, button):is(.text-white\/20, .text-white\/25, .text-white\/30, .text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50) {
+    color: rgb(255 255 255 / 75%);
+}
+
+.text-\[\#D4AF37\]\/60 {
     color: var(--gold);
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    background: rgba(212, 175, 55, 0.08);
 }
 
-.btn-primary {
-    border: 1px solid rgba(212, 175, 55, 0.7);
-    background: linear-gradient(135deg, #D4AF37, #9f7a17);
-    color: #111;
-    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.28);
+.hero-countdown, .event-countdown {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
 }
 
-@media (min-width: 768px) {
-    .hero-card {
-        padding: 2.5rem;
+@media (max-width: 479px) {
+    .hero-countdown {
+        gap: 1vw;
+    }
+
+    .hero-countdown .glass-card {
+        width: min(16vw, 4rem);
+        height: min(16vw, 4rem);
+    }
+
+    .hero-countdown .gold-text {
+        font-size: min(6vw, 1.5rem);
+    }
+
+    .event-countdown {
+        gap: 3vw;
+    }
+
+    .event-countdown .font-playfair {
+        font-size: min(9vw, 2.25rem);
+    }
+}
+
+nav.glass-card {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    background-color: rgb(26 11 13 / 90%);
+}
+
+nav button, section button, #events a, footer button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+}
+
+footer.section-maroon {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+    form :is(input, select, textarea) {
+        font-size: 1rem;
     }
 }

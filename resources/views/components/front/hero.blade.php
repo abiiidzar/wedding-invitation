@@ -1,4 +1,5 @@
-<section id="hero" class="relative min-h-svh flex items-center justify-center overflow-hidden" x-data="countdown(targetDate)">
+@props(['mainEvent' => null, 'showCountdown'])
+<section id="hero" class="relative min-h-svh flex items-center justify-center overflow-hidden">
     <div class="absolute inset-0">
         <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=1920&h=1080&fit=crop&auto=format" alt="Hero" class="w-full h-full object-cover">
         <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(8,4,0,0.75) 60%, rgba(0,0,0,0.9) 100%);"></div>
@@ -12,6 +13,7 @@
             <p class="text-white/30 text-[9px] tracking-[3px] font-poppins">QS. Ar-Rum: 21</p>
         </div>
 
+        @if($showCountdown)
         <p class="text-white/40 text-[9px] tracking-[5px] uppercase font-poppins mb-3">Menuju Hari Bahagia</p>
 
         <!-- Countdown -->
@@ -25,6 +27,8 @@
             <x-front.countdown-box value="seconds" label="Detik" />
         </div>
 
+        @endif
+        @if($mainEvent)
         <div class="flex justify-center mb-3">
             <svg viewBox="0 0 400 40" class="w-full max-w-xs" xmlns="http://www.w3.org/2000/svg">
                 <line x1="0" y1="20" x2="155" y2="20" stroke="#D4AF37" stroke-width="0.8" stroke-opacity="0.5"></line>
@@ -41,27 +45,8 @@
             </svg>
         </div>
 
-        <p class="font-playfair text-xl text-[#D4AF37] mb-0.5">{{ $invitation->events->first()->date->format('l, d F Y') }}</p>
-        <p class="text-white/40 text-xs font-poppins tracking-wider">Padang, Sumatera Barat</p>
+        <p class="font-playfair text-xl text-[#D4AF37] mb-0.5">{{ $mainEvent->date->format('l, d F Y') }}</p>
+        <p class="text-white/40 text-xs font-poppins tracking-wider">{{ $mainEvent->location }}</p>
+        @endif
     </div>
 </section>
-
-<script>
-    function countdown(targetDate) {
-        return {
-            days: 0, hours: 0, minutes: 0, seconds: 0,
-            init() {
-                const tick = () => {
-                    const diff = targetDate - Date.now();
-                    if (diff <= 0) { this.days = 0; this.hours = 0; this.minutes = 0; this.seconds = 0; return; }
-                    this.days = Math.floor(diff / 86400000);
-                    this.hours = Math.floor((diff % 86400000) / 3600000);
-                    this.minutes = Math.floor((diff % 3600000) / 60000);
-                    this.seconds = Math.floor((diff % 60000) / 1000);
-                };
-                tick();
-                setInterval(tick, 1000);
-            }
-        }
-    }
-</script>

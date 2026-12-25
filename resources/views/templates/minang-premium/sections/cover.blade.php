@@ -1,15 +1,9 @@
-@php
-    $coverImage = $invitation?->couple?->cover_image
-        ? asset('storage/' . $invitation->couple->cover_image)
-        : 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1920&h=1080&fit=crop&auto=format';
-    $groomNickname = $invitation?->couple?->groom_nickname ?? 'Mempelai Pria';
-    $brideNickname = $invitation?->couple?->bride_nickname ?? 'Mempelai Wanita';
-@endphp
-
 <section id="home" class="relative min-h-svh flex items-center justify-center overflow-hidden">
     <!-- Cinematic Background -->
-    <div class="absolute inset-0">
-        <img src="{{ $coverImage }}" alt="Wedding backdrop" class="w-full h-full object-cover scale-105" style="animation: float-gentle 20s ease-in-out infinite;">
+    <div class="absolute inset-0 songket-backdrop">
+        @if($coverImage)
+            <img src="{{ $coverImage }}" alt="" fetchpriority="high" class="w-full h-full object-cover scale-105" style="animation: float-gentle 20s ease-in-out infinite;">
+        @endif
         <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(8,4,0,0.6) 40%, rgba(0,0,0,1) 100%);"></div>
     </div>
 
@@ -40,14 +34,14 @@
     </svg>
 
     <!-- Content -->
-    <div class="relative z-10 text-center px-6 w-full max-w-md mx-auto" style="animation: fadeUp 1.2s ease forwards;">
+    <div class="relative z-10 text-center px-6 py-8 w-full max-w-xl mx-auto" style="animation: fadeUp 1.2s ease forwards;">
         <p class="text-[#D4AF37]/70 text-xl mb-1 font-poppins" style="font-family: 'Scheherazade New', serif;">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
         <p class="text-white/40 text-[9px] tracking-[5px] uppercase font-poppins mb-5">Assalamu'alaikum Warahmatullahi Wabarakatuh</p>
 
         <p class="text-white/50 text-[10px] tracking-[5px] uppercase font-poppins mb-1">The Wedding Of</p>
-        <h1 class="font-great-vibes text-6xl md:text-8xl leading-none mb-1 gold-text">{{ $groomNickname }}</h1>
+        <h1 class="font-great-vibes mb-1 gold-text">{{ $groomNickname }}</h1>
         <p class="text-[#D4AF37]/60 text-xl font-poppins mb-1">&</p>
-        <h1 class="font-great-vibes text-6xl md:text-8xl leading-none mb-6 gold-text">{{ $brideNickname }}</h1>
+        <h1 class="font-great-vibes mb-6 gold-text">{{ $brideNickname }}</h1>
 
         <div class="flex items-center gap-3 my-5 w-full">
             <div class="flex-1 h-px" style="background: linear-gradient(to right, transparent, #D4AF37);"></div>
@@ -56,7 +50,7 @@
         </div>
 
         <!-- Guest Card -->
-        <div class="glass-card rounded-2xl p-5 mb-7 text-left">
+        <div class="glass-card rounded-2xl p-5 mb-7 max-w-md mx-auto text-left">
             <p class="text-white/35 text-[9px] tracking-[4px] uppercase font-poppins mb-1">Kepada Yth.</p>
             <p class="text-[#D4AF37] font-playfair text-lg leading-snug mb-3" x-text="guestName"></p>
             <p class="text-white/45 text-xs font-poppins leading-relaxed">Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir memberikan doa restu.</p>

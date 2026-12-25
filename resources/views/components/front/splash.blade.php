@@ -1,4 +1,4 @@
-@props(['invitation'])
+@props(['invitation', 'mainEvent' => null])
 
 <div class="fixed inset-0 z-[200] flex flex-col items-center justify-center transition-opacity duration-700" style="background: radial-gradient(ellipse at center, #1a0d00 0%, #080508 60%, #000 100%);">
 
@@ -40,9 +40,7 @@
 
         <!-- Tanggal Dinamis -->
         <p class="text-[#D4AF37]/50 text-[10px] tracking-[8px] uppercase font-poppins">
-            @if($invitation->couple?->wedding_date)
-                {{ $invitation->couple->wedding_date->format('d F Y') }}
-            @endif
+            {{ $mainEvent?->date?->format('d F Y') }}
         </p>
     </div>
 </div>

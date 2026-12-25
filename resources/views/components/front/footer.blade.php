@@ -11,8 +11,10 @@
     <div class="relative z-10">
         <svg width="48" height="48" viewBox="0 0 100 100" class="text-[#D4AF37] mx-auto mb-4"><g transform="translate(50,50)"><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(0)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(45)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(90)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(135)"></rect><circle r="13" fill="currentColor"></circle></g></svg>
         <p class="text-[#D4AF37]/60 text-[9px] tracking-[6px] uppercase font-poppins mb-2">Terima Kasih</p>
-        <h2 class="font-great-vibes text-5xl md:text-7xl gold-text mb-2">{{ $invitation->couple->groom_nickname }} & {{ $invitation->couple->bride_nickname }}</h2>
-        <p class="text-white/40 text-xs font-poppins mb-6">{{ $invitation->events->first()->date->format('d F Y') }} · Padang, Sumatera Barat</p>
+        <h2 class="font-great-vibes text-5xl md:text-7xl gold-text mb-2">{{ $invitation->couple?->groom_nickname ?? 'Mempelai Pria' }} & {{ $invitation->couple?->bride_nickname ?? 'Mempelai Wanita' }}</h2>
+        @if($mainEvent)
+            <p class="text-white/40 text-xs font-poppins mb-6">{{ $mainEvent->date->format('d F Y') }} · {{ $mainEvent->location }}</p>
+        @endif
         <div class="flex items-center gap-3 my-5 w-full max-w-xs mx-auto">
             <div class="flex-1 h-px" style="background: linear-gradient(to right, transparent, #D4AF37);"></div>
             <svg width="20" height="20" viewBox="0 0 100 100" class="text-[#D4AF37] shrink-0"><g transform="translate(50,50)"><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(45)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(90)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(135)"></rect><circle r="13" fill="currentColor"></circle></g></svg>

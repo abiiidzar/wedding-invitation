@@ -1,4 +1,4 @@
-<section id="events" class="relative py-20 px-6 section-maroon overflow-hidden" x-data="{ inView: false }" x-init="() => { const obs = new IntersectionObserver(([e]) => { if(e.isIntersecting) inView = true }, {threshold: 0.15}); obs.observe($el); }">
+<section id="events" class="relative py-20 px-6 section-maroon overflow-hidden" x-data="{ inView: false }" x-on:reveal.once="inView = true">
     <div class="max-w-3xl mx-auto transition-all duration-1000" :class="inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'">
         <div class="text-center mb-12">
             <p class="text-[#D4AF37]/60 text-[10px] tracking-[6px] uppercase font-poppins mb-2">Rangkaian Acara</p>
@@ -15,7 +15,7 @@
             <div class="glass-card rounded-3xl p-7 flex-1 min-w-0 hover:scale-[1.02] transition-all duration-500" style="box-shadow: 0 0 30px rgba(212,175,55,0.08);">
                 <div class="flex items-center gap-3 mb-5">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
-                        {{ $event->type === 'akad' ? '🕌' : '🎊' }}
+                        <x-front.icon :name="$event->type === 'akad' ? 'rings' : 'flower'" class="w-6 h-6 text-black" />
                     </div>
                     <div>
                         <p class="text-[#D4AF37]/60 text-[9px] tracking-[3px] uppercase font-poppins">Acara</p>
@@ -34,13 +34,29 @@
                         <svg class="w-4 h-4 text-[#D4AF37] mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path></svg>
                         <div>
                             <p class="text-white/70 text-sm font-poppins font-medium">{{ $event->location }}</p>
-                            <p class="text-white/40 text-xs font-poppins">{{ $event->location_detail }}</p>
+                            @if(filled($event->location_detail))
+                                <p class="text-white/40 text-xs font-poppins">{{ $event->location_detail }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
-                <div class="flex gap-2">
-                    <a href="{{ $event->maps_url }}" target="_blank" rel="noreferrer" class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins font-semibold tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">Peta</a>
-                    <button class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins tracking-wider border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-all duration-300">Kalender</button>
+                @php $calendar = \App\View\EventCalendar::make($event); @endphp
+                <div x-data="{ calendarOpen: false }" @keydown.escape="if (calendarOpen) { calendarOpen = false; $refs.toggle.focus() }" @click.outside="calendarOpen = false" class="flex flex-wrap gap-2">
+                    @if(filled($event->maps_url))
+                        <a href="{{ $event->maps_url }}" target="_blank" rel="noreferrer" class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins font-semibold tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">Peta</a>
+                    @endif
+                    <button type="button" x-ref="toggle" @click="calendarOpen = !calendarOpen" :aria-expanded="calendarOpen"
+                        aria-controls="calendar-{{ $loop->index }}" aria-label="Kalender {{ $event->name }}"
+                        class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins tracking-wider border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-colors">Kalender</button>
+                    <div id="calendar-{{ $loop->index }}" hidden :hidden="!calendarOpen" class="w-full text-sm font-poppins">
+                        @if($calendar['estimated'])
+                            <p class="my-2 text-xs text-white/80">Durasi kalender: 1 jam (perkiraan).</p>
+                        @endif
+                        <a href="{{ $calendar['google'] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-[#D4AF37] hover:underline">
+                            <x-front.icon name="calendar" class="w-4 h-4" /> Google Calendar
+                        </a>
+                        <a href="{{ $calendar['ics'] }}" download="acara-{{ $event->id }}.ics" class="flex items-center text-white/80 hover:underline">Unduh kalender (.ics)</a>
+                    </div>
                 </div>
             </div>
             @endforeach

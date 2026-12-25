@@ -12,9 +12,24 @@ use App\Models\Gallery;
 use App\Models\Gift;
 use App\Models\Story;
 use App\Models\Music;
+use App\View\InvitationTemplateResolver;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\Rule;
 
 class InvitationController extends Controller
 {
+    public function __construct(private InvitationTemplateResolver $templates) {}
+
+    private function availableThemes(?Invitation $invitation = null): Collection
+    {
+        $currentId = $invitation?->theme_id;
+
+        return Theme::active()->when($currentId, fn ($query) => $query->orWhere('id', $currentId))
+            ->get()->filter(fn (Theme $theme) => $this->templates->resolve(
+                $theme->slug, allowLegacy: $invitation !== null && $theme->getKey() == $currentId
+            ) !== null);
+    }
+
     public function index()
     {
         $user = auth()->user();
@@ -27,7 +42,7 @@ class InvitationController extends Controller
 
     public function create()
     {
-        $themes = Theme::where('is_active', true)->get();
+        $themes = $this->availableThemes();
         $users = User::where('is_active', true)->get();
         return view('admin.invitations.create', compact('themes', 'users'));
     }
@@ -36,11 +51,11 @@ class InvitationController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'theme_id' => 'required|exists:themes,id',
+            'theme_id' => ['required', 'integer', Rule::in($this->availableThemes()->modelKeys())],
             'user_id' => 'nullable|exists:users,id',
             'is_active' => 'boolean',
             'max_guests' => 'integer|min:1',
-        ]);
+        ], ['theme_id.in' => 'Tema tidak tersedia. Pilih tema lain.']);
 
         if (!auth()->user()->isSuperAdmin()) {
             $validated['user_id'] = auth()->id();
@@ -55,7 +70,7 @@ class InvitationController extends Controller
             ->with('success', 'Undangan berhasil dibuat. Silakan lengkapi data pasangan dan acara.');
     }
 
-        public function show(Invitation $invitation)
+    public function show(Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
 
@@ -63,7 +78,7 @@ class InvitationController extends Controller
         $invitation->load(['couple', 'events', 'stories', 'galleries', 'gifts', 'guests', 'musics']);
 
         // Ambil daftar tema untuk dropdown di tab Pengaturan Dasar
-        $themes = Theme::where('is_active', true)->get();
+        $themes = $this->availableThemes($invitation);
 
         return view('admin.invitations.show', compact('invitation', 'themes'));
     }
@@ -71,7 +86,7 @@ class InvitationController extends Controller
     public function edit(Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
-        $themes = Theme::where('is_active', true)->get();
+        $themes = $this->availableThemes($invitation);
         return view('admin.invitations.edit', compact('invitation', 'themes'));
     }
 
@@ -80,10 +95,10 @@ class InvitationController extends Controller
         $this->authorizeOwner($invitation);
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'theme_id' => 'required|exists:themes,id',
+            'theme_id' => ['required', 'integer', Rule::in($this->availableThemes($invitation)->modelKeys())],
             'is_active' => 'boolean',
             'max_guests' => 'integer|min:1',
-        ]);
+        ], ['theme_id.in' => 'Tema tidak tersedia. Pilih tema lain.']);
 
         $validated['is_active'] = $request->boolean('is_active');
         $invitation->update($validated);
