@@ -1,0 +1,48 @@
+/* CSS Khusus Template Minang Premium */
+body {
+    background-color: #000000;
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.text-gold {
+    color: #D4AF37;
+}
+
+/* Animasi Parallax/Floating bisa ditambahkan di sini */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0px); }
+}
+
+.animate-float {
+    animation: float 6s ease-in-out infinite;
+}
+/* Smooth Scroll Reveal Animation */
+.reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Smooth Background Gradients */
+.bg-fade-dark { background: linear-gradient(180deg, #000000 0%, #0a0800 100%); }
+.bg-fade-maroon { background: linear-gradient(180deg, #0a0800 0%, #1a0508 50%, #0a0800 100%); }
+
+/* Smooth Background Gradients (Transisi Warna Mulus) */
+.bg-flow-1 { background: linear-gradient(180deg, #000000 0%, #120808 100%); } /* Hitam ke Maroon Gelap */
+.bg-flow-2 { background: linear-gradient(180deg, #120808 0%, #000000 100%); } /* Maroon Gelap ke Hitam */
+.bg-flow-3 { background: linear-gradient(180deg, #000000 0%, #080a08 100%); } /* Hitam ke Hijau Gelap */
+.bg-flow-4 { background: linear-gradient(180deg, #080a08 0%, #120808 100%); } /* Hijau Gelap ke Maroon Gelap */

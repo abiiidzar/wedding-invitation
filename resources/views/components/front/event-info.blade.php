@@ -1,0 +1,49 @@
+<section id="events" class="relative py-20 px-6 section-maroon overflow-hidden" x-data="{ inView: false }" x-init="() => { const obs = new IntersectionObserver(([e]) => { if(e.isIntersecting) inView = true }, {threshold: 0.15}); obs.observe($el); }">
+    <div class="max-w-3xl mx-auto transition-all duration-1000" :class="inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'">
+        <div class="text-center mb-12">
+            <p class="text-[#D4AF37]/60 text-[10px] tracking-[6px] uppercase font-poppins mb-2">Rangkaian Acara</p>
+            <h2 class="font-playfair text-3xl md:text-4xl text-white">Hari Pernikahan</h2>
+            <div class="flex items-center gap-3 my-5 w-full max-w-xs mx-auto">
+                <div class="flex-1 h-px" style="background: linear-gradient(to right, transparent, #D4AF37);"></div>
+                <svg width="20" height="20" viewBox="0 0 100 100" class="text-[#D4AF37] shrink-0"><g transform="translate(50,50)"><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(45)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(90)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(135)"></rect><circle r="13" fill="currentColor"></circle></g></svg>
+                <div class="flex-1 h-px" style="background: linear-gradient(to left, transparent, #D4AF37);"></div>
+            </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-6">
+            @foreach($invitation->events as $event)
+            <div class="glass-card rounded-3xl p-7 flex-1 min-w-0 hover:scale-[1.02] transition-all duration-500" style="box-shadow: 0 0 30px rgba(212,175,55,0.08);">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
+                        {{ $event->type === 'akad' ? '🕌' : '🎊' }}
+                    </div>
+                    <div>
+                        <p class="text-[#D4AF37]/60 text-[9px] tracking-[3px] uppercase font-poppins">Acara</p>
+                        <h3 class="font-playfair text-xl text-white">{{ $event->name }}</h3>
+                    </div>
+                </div>
+                <div class="space-y-3 mb-6">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-4 h-4 text-[#D4AF37] mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"></path></svg>
+                        <div>
+                            <p class="text-white/70 text-sm font-poppins">{{ $event->date->format('l, d F Y') }}</p>
+                            <p class="text-[#D4AF37] text-sm font-poppins">{{ $event->time_start->format('H:i') }} - {{ $event->time_end ? $event->time_end->format('H:i') : 'Selesai' }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <svg class="w-4 h-4 text-[#D4AF37] mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path></svg>
+                        <div>
+                            <p class="text-white/70 text-sm font-poppins font-medium">{{ $event->location }}</p>
+                            <p class="text-white/40 text-xs font-poppins">{{ $event->location_detail }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{{ $event->maps_url }}" target="_blank" rel="noreferrer" class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins font-semibold tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">Peta</a>
+                    <button class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins tracking-wider border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-all duration-300">Kalender</button>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</section>
