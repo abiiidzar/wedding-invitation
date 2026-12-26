@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5: 2/17 (11,76%). Total: 28/94 task (29,79%). Menunggu persetujuan untuk Task 5.3.
+**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Total: 43/94 task (45,74%). Menunggu persetujuan untuk Task 6.1.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -347,21 +347,21 @@ Tombol Kalender Minang membuka pilihan Google Calendar dan unduhan `.ics`. `App\
 
 - [x] **5.1** Tentukan konsep dan referensi desain.
 - [x] **5.2** Tentukan warna, tipografi, dan aset.
-- [ ] **5.3** Buat struktur folder dan layout utama.
-- [ ] **5.4** Buat section Cover.
-- [ ] **5.5** Buat section Hero.
-- [ ] **5.6** Buat section Quote.
-- [ ] **5.7** Buat section Couple.
-- [ ] **5.8** Buat section Countdown.
-- [ ] **5.9** Buat section Event.
-- [ ] **5.10** Buat section Love Story.
-- [ ] **5.11** Buat section Gallery.
-- [ ] **5.12** Buat section Wedding Gift.
-- [ ] **5.13** Buat bagian RSVP dan Wishes.
-- [ ] **5.14** Buat bagian Closing dan Footer.
-- [ ] **5.15** Tambahkan animasi dan transisi.
-- [ ] **5.16** Daftarkan template ke database.
-- [ ] **5.17** Uji pergantian oleh admin antara Elegant White dan Minang Premium. Pastikan data dan pengaturan section tetap sama.
+- [x] **5.3** Buat struktur folder dan layout utama.
+- [x] **5.4** Buat section Cover.
+- [x] **5.5** Buat section Hero.
+- [x] **5.6** Buat section Quote.
+- [x] **5.7** Buat section Couple.
+- [x] **5.8** Buat section Countdown.
+- [x] **5.9** Buat section Event.
+- [x] **5.10** Buat section Love Story.
+- [x] **5.11** Buat section Gallery.
+- [x] **5.12** Buat section Wedding Gift.
+- [x] **5.13** Buat bagian RSVP dan Wishes.
+- [x] **5.14** Buat bagian Closing dan Footer.
+- [x] **5.15** Tambahkan animasi dan transisi.
+- [x] **5.16** Daftarkan template ke database.
+- [x] **5.17** Uji pergantian oleh admin antara Elegant White dan Minang Premium. Pastikan data dan pengaturan section tetap sama.
 
 ### 5.1: Konsep dan referensi Elegant White
 
@@ -435,6 +435,136 @@ Gunakan teks putih pada tombol perunggu, garis bawah untuk tautan dan pesan teks
 | Foto, QR dan audio | Hanya dari data undangan sesuai 5.1. Sesuaikan album dengan orientasi foto. Tunda pemuatan media di luar layar dan jangan unduh audio sebelum dibutuhkan. Tidak perlu foto stok, QR contoh, musik bawaan atau ornamen Minang. |
 
 **Verifikasi 5.2:** Perhitungan luminans relatif sRGB dengan Node mencakup 16 pasangan warna solid pada tabel. Seluruh warna teks mencapai minimal 6,06:1 (target 4,5:1), batas kontrol minimal 3,71:1 (target 3:1). Garis dekoratif tidak memenuhi ambang kontrol. [Metadata Google Fonts](https://github.com/google/fonts/blob/main/ofl/cormorantgaramond/METADATA.pb) mencantumkan lisensi OFL, dukungan Latin dan rentang bobot 300-700. Bobot Poppins dan atribut SVG diperiksa di `resources/css/app.css` dan `resources/views/components/front/icon.blade.php`. Pemeriksaan ini untuk spesifikasi, bukan hasil render. Belum membuat aset, memuat font baru di browser atau mengubah aplikasi.
+
+### 5.3: Struktur dan layout utama Elegant White
+
+`resources/views/templates/elegant-white/index.blade.php` menyediakan lembar responsif dengan judul undangan, Vite, CSRF dan `withMusic` dari `$invitationConfig`. `sections/music-player.blade.php` hanya dimuat saat `$sections['music']` aktif. Audio tidak diputar otomatis dan memakai `preload="none"`. Kontrol putar/jeda memakai modul bersama. Skrip tema mendaftarkan `letterMusic` saat `alpine:init` untuk menangani status tunggu dan kegagalan tanpa memulai Alpine lagi.
+
+`public/themes/elegant-white/` berisi CSS dan JS berversi berdasarkan isi serta direktori `images/` untuk aset berikutnya. Palet 5.2 dan font tambahan Cormorant Garamond 600 hanya dimuat pada template ini. Resolver menemukan `templates.elegant-white.index` secara langsung. Tidak ada perubahan pada `classic-white`, Minang Premium, jalur publik atau database. Cover dan Hero belum dibuat; pendaftaran tema tetap 5.16.
+
+**Verifikasi 5.3:** PHPUnit terarah 28/28 (721 asersi), termasuk struktur, resolver, render minimal, judul ter-escape, aset berversi, konfigurasi tamu, musik aktif/nonaktif dan regresi Minang. Node 18/18. Lint PHP, `node --check`, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tidak berubah; peringatan lama urutan `@import` di `resources/css/app.css:7` tetap ada. Detektor Impeccable tanpa temuan.
+
+Edge headless melalui CDP lulus 6/6 skenario: 320 x 568, 390 x 844 dan 1440 x 900, masing-masing tanpa dan dengan musik. Judul panjang tidak menyebabkan gulir horizontal, Alpine dimulai sekali, tombol audio minimal 44 px tinggi, kegagalan putar, percobaan ulang dan jeda diperiksa. Fixture sementara di `Temp/kilo` memakai HTML Laravel sintetis dan bundle lokal. Status error audio ikut disimulasikan karena kebijakan jaringan fixture memblokir URL contoh. Font eksternal, suara nyata, perangkat fisik dan koneksi langsung ke server belum diuji.
+
+### 5.4: Sampul Elegant White
+
+`sections/cover.blade.php` menampilkan monogram Unicode di antara dua ranting `images/sprig.svg` berversi, nama panggilan atau nama lengkap, tanggal acara utama dalam Bahasa Indonesia bila ada, dan sapaan tamu. Bila nama pasangan tidak lengkap, tampilkan judul tanpa monogram. Foto khusus sampul didahulukan, lalu foto sampul galeri yang aktif, terlihat dan memiliki path. Tanpa foto atau saat gambar gagal dimuat, lembar surat berdiri sendiri tanpa bingkai kosong. Foto berada di atas surat pada layar kecil dan di sebelah kiri mulai 896 px.
+
+Tombol Buka Undangan memakai SVG `mail`. State `letterInvitation` menggantikan `letterMusic` agar sampul dan pemutar dapat mengakses audio yang sama. Pembukaan hanya sekali, memindahkan fokus ke awal isi dan mencoba memutar musik setelah klik tanpa menunggu audio. Kegagalan tidak menghalangi akses dan dapat dicoba ulang. Isi masih berupa layout 5.3, bukan Hero 5.5. Tidak ada perubahan database atau Minang Premium.
+
+**Verifikasi 5.4:** PHPUnit terarah 29/29 (734 asersi), Node 18/18, lint PHP/JS, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tetap, peringatan lama `@import` masih ada. Detektor Impeccable tanpa temuan. Edge headless CDP lulus 20/20 (320 x 568, 390 x 844, 844 x 390, 1024 x 768, 1440 x 900; data minimal, tanpa foto, foto simulasi dan gambar rusak dengan nama panjang). Tidak ada overflow horizontal halaman terukur. Pemeriksaan meliputi satu inisialisasi Alpine, tinggi tombol minimal 44 px, klik ganda, fokus, putar, gagal, coba ulang dan jeda. Cuplikan 390 dan 1024 px diperiksa. Fixture lokal sintetis memakai SVG pengganti foto dan simulasi audio; font eksternal diblokir. Bukan pengujian foto, suara atau perangkat fisik sebenarnya.
+
+### 5.5: Hero Elegant White
+
+`sections/hero.blade.php` menggantikan judul sementara setelah sampul dibuka. Nama pasangan atau judul undangan, pemisah botani, tanggal dan lokasi `$mainEvent` mendahului foto. Ringkasan tetap tersedia jika detail acara dinonaktifkan. Indeks menyiapkan tanggal, ranting dan sumber foto yang sama untuk Cover dan Hero. Foto Hero mempertahankan rasio asli, dimuat tertunda dan dilepas bila rusak. Data kosong tidak menghasilkan jadwal atau foto pengganti.
+
+Pintasan Detail Acara dan RSVP mengikuti `$sections` masing-masing. Setelah pembukaan, `letterInvitation` memeriksa keberadaan dan tata letak target di dalam isi. Tanpa `#events` dan `#rsvp`, tidak ada tautan aktif. Gunakan ID tersebut pada 5.9 dan 5.13, lalu uji ulang dengan section sebenarnya. Gulir halus global semula menyisakan offset 32-106 px dalam delapan skenario. Elegant White kini membuka isi tanpa gulir halus dan hanya mengaktifkannya setelah pembukaan jika pengguna tidak meminta pengurangan gerak.
+
+**Verifikasi 5.5:** PHPUnit terarah 30/30 (745 asersi), Node 18/18, lint PHP/JS, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tetap, peringatan lama `@import` masih ada. Detektor Impeccable tanpa temuan. Edge CDP lulus 20/20 setelah perbaikan dan pembuatan ulang fixture: lima viewport dan empat kondisi 5.4, termasuk fokus, posisi awal, nama dan lokasi panjang, foto gagal, musik serta pintasan ke target simulasi yang tersedia. Tidak ada overflow horizontal halaman terukur. Cuplikan 390 dan 1024 px diperiksa. Fixture lokal `Temp/kilo` memakai HTML sintetis, SVG pengganti foto, audio simulasi dan font eksternal diblokir. Belum menguji foto, audio atau perangkat fisik nyata.
+
+### 5.6: Kutipan Elegant White
+
+Indeks memuat `sections/quote.blade.php` setelah Hero dan kontrol musik opsional hanya jika `filled($couple?->quote)`. Tanpa pasangan atau bila `couple.quote` kosong atau hanya berisi spasi dan baris baru, seluruh bagian dilewati, termasuk jarak dan ornamen. Tidak ada kutipan agama bawaan, pengaturan baru atau perubahan database.
+
+Blade menampilkan kutipan sebagai teks ter-escape dalam `<blockquote dir="auto">`. Emoji pelanggan tetap utuh. `white-space: pre-line` mempertahankan pergantian baris dan `overflow-wrap: anywhere` membungkus teks panjang tanpa spasi. Ranting SVG berversi menutup kutipan dengan pemisah yang lebih pendek daripada pemisah Hero.
+
+**Verifikasi 5.6:** PHPUnit terarah 31/31 (754 asersi), Node 18/18, lint PHP, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tetap (`app-7AVzvDjm.js`, `app-D3taxKkc.css`); peringatan lama `@import` di `resources/css/app.css:7` masih ada. Detektor Impeccable pada indeks, Quote dan CSS tema menghasilkan `[]`.
+
+Edge CDP lulus 20/20 pada 320 x 568, 390 x 844, 844 x 390, 1024 x 768 dan 1440 x 900. Setiap ukuran mencakup kutipan kosong, multibaris, pendek dan panjang tanpa spasi dengan baris penutup. Tidak ada luapan teks terukur. Pada cuplikan 390 px, kutipan multibaris terbaca utuh dalam tiga baris; pada 1024 px, kutipan pendek tetap satu baris. Teks tidak bertumpuk dengan kontrol musik atau ranting. Fixture lokal memakai HTML sintetis, SVG pengganti foto, audio simulasi dan font cadangan karena font eksternal diblokir. Media produksi dan perangkat fisik belum diuji.
+
+### 5.7: Profil mempelai Elegant White
+
+Indeks memuat `sections/couple-profile.blade.php` setelah Quote jika `$sections['couple']` aktif dan setidaknya satu mempelai memiliki nama. Menonaktifkan `show_couple` menyembunyikan profil tanpa mengubah Hero atau Quote. Setiap profil mengutamakan nama lengkap, lalu nama panggilan. Profil tanpa nama dilewati. Label Putra dari atau Putri dari hanya muncul jika nama orang tua terisi. Blade menampilkan teks ter-escape dengan `dir="auto"` pada nama dan `<bdi>` untuk nama orang tua.
+
+Foto lokal atau eksternal hanya dimuat jika kolom foto terisi agar accessor tidak memberikan foto stok Unsplash. Gambar yang gagal dimuat dilepas tanpa menyisakan bingkai. Foto berada di atas teks pada layar kecil dan berselang kiri dan kanan mulai 42rem. Tidak ada perubahan database, logika bersama atau Minang Premium.
+
+**Verifikasi 5.7:** PHPUnit terarah 32/32 (771 asersi, termasuk 17 asersi profil), Node 18/18, lint PHP, `node --check` pada skrip uji, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tetap (`app-7AVzvDjm.js`, `app-D3taxKkc.css`); peringatan lama `@import` di `resources/css/app.css:7` masih ada. Detektor Impeccable pada indeks, profil dan CSS menghasilkan `[]`.
+
+Edge CDP lulus 20/20 pada 320 x 568, 390 x 844, 844 x 390, 1024 x 768 dan 1440 x 900, masing-masing tanpa pasangan, tanpa foto, dengan foto simulasi dan dengan gambar rusak serta teks panjang. Lima cuplikan diperiksa, termasuk profil penuh pada 390 px dan susunan berselang pada 1024 px. Tidak ada luapan horizontal terukur atau bingkai kosong setelah gambar gagal. Fixture HTML sintetis memakai SVG pengganti foto, simulasi audio dan font cadangan. Media produksi, font eksternal dan perangkat fisik belum diuji.
+
+### 5.8: Hitung mundur Elegant White
+
+Indeks memuat `sections/countdown.blade.php` setelah profil bila `$sections['countdown']` aktif dan `$invitationConfig['targetDate']` tersedia. Tanpa pasangan, tanggal atau jam mulai, atau saat `show_countdown` dimatikan, Blade melewati bagian ini. Satu `countdown(targetDate)` memakai modul bersama dan waktu ISO 8601 dengan offset zona acara utama. Bagian tetap tersembunyi untuk waktu yang sudah lewat dan menghilang ketika hitungan mencapai nol. Tidak ada perubahan logika bersama, database atau Minang Premium.
+
+Di bawah judul Menuju hari pernikahan, `role="timer"` mengelompokkan Hari, Jam, Menit dan Detik dalam satu baris dengan garis pemisah tipis. Angka memakai minimal dua digit tanpa memotong jumlah hari.
+
+**Verifikasi 5.8:** PHPUnit terarah 33/33 (779 asersi, termasuk 8 asersi baru), Node 18/18, lint PHP/JS, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tetap; peringatan lama `@import` di `resources/css/app.css:7` masih ada. Detektor Impeccable pada indeks, Countdown dan CSS tema menghasilkan `[]`.
+
+Edge CDP lulus 20/20 pada 320 x 568, 390 x 844, 844 x 390, 1024 x 768 dan 1440 x 900: tanpa acara, tanpa jam mulai, waktu mendatang dan waktu lewat. Lima cuplikan menunjukkan 123 hari, 04 jam, 05 menit dan 06 detik sejajar tanpa luapan. Pada 390 px, detik berubah dari 02 ke 01 lalu 00 dan bagian tersembunyi. Fixture lokal memakai jam simulasi, font cadangan, media dan target pintasan sintetis. Perangkat fisik dan font eksternal belum diuji.
+
+### 5.9: Rangkaian acara Elegant White
+
+Indeks memuat `sections/events.blade.php` saat `$sections['events']` aktif. Lembar jadwal memakai ID `#events` yang digunakan Hero dan merender semua acara sesuai urutan koleksi undangan. Setiap entri menampilkan tanggal lokal Bahasa Indonesia, waktu bila tersedia, nama acara, lokasi dan detail alamat yang terisi. Bila nama tidak tersedia, gunakan label tipe acara atau `Acara`. URL peta hanya muncul bila terisi.
+
+Kalender per acara memakai `EventCalendar::make()` dan modul bersama. Aksi Kalender menampilkan Google Calendar, unduhan `.ics`, dan keterangan durasi satu jam yang ditandai sebagai perkiraan bila perlu. Panel tertutup secara default, memiliki `aria-expanded` dan `aria-controls`, serta tombol Escape mengembalikan fokus ke toggle. Acara tanpa waktu mulai tetap ditampilkan tanpa aksi kalender. Tidak ada perubahan database, modul bersama atau Minang Premium.
+
+**Verifikasi 5.9:** PHPUnit terarah 34/34 (799 asersi, termasuk 20 asersi jadwal), Node 18/18, lint PHP/JS, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Hash bundle tetap; peringatan lama `@import` di `resources/css/app.css:7` masih ada. Detektor Impeccable pada indeks, Events dan CSS tema menghasilkan `[]`.
+
+Edge CDP lulus 20/20 pada 320 x 568, 390 x 844, 844 x 390, 1024 x 768 dan 1440 x 900. Memeriksa target pintasan `#events` yang sebenarnya, ukuran tombol kalender, buka/tutup panel, Escape dan pengembalian fokus, selain regresi Cover, Hero, Couple, Countdown, musik dan Quote. Lima cuplikan diperiksa; layout jadwal berubah dari satu kolom ke susunan tanggal dan detail berdampingan di layar lebar. Fixture lokal memakai acara sintetis, SVG pengganti foto dan font cadangan. Peta, kalender Google, unduhan ICS serta perangkat fisik tidak diuji dengan layanan eksternal atau perangkat nyata.
+
+### 5.10: Cerita Elegant White
+
+`sections/love-story.blade.php` menampilkan Cerita Kami (`#timeline`) setelah jadwal bila `$sections['timeline']` aktif. Setiap bab mengikuti urutan cerita. Bulan dan tahun, lokasi serta foto pelanggan bersifat opsional. Jika judul kosong, gunakan label tipe atau `Sebuah cerita`. Narasi ditampilkan sebagai teks ter-escape dengan pergantian baris asli. Mulai 42rem, foto berselang kiri dan kanan. Tanpa foto atau jika pemuatan gagal, teks memakai lebar penuh.
+
+**Verifikasi 5.10:** 16 asersi mencakup urutan, data kosong, narasi multibaris, escaping, foto lokal dan eksternal tanpa foto stok serta `show_timeline=false`.
+
+### 5.11: Album Elegant White
+
+Indeks menyaring galeri aktif menjadi foto yang terlihat dan memiliki `file_path`. Koleksi ini juga menjadi sumber alternatif foto sampul. `sections/gallery.blade.php` menyusun satu foto besar diikuti sepasang foto dengan keterangan opsional. Foto yang gagal dimuat dilepas bersama keterangannya. Album `#gallery` tidak tampil jika tidak ada foto tersisa.
+
+**Verifikasi 5.11:** 5 asersi mencakup penyaringan foto tersembunyi, video dan path kosong, escaping keterangan serta `show_gallery=false`. Gambar besar dalam `<dialog>` baru dibuat saat foto dipilih (`x-if="selected"`). Edge memeriksa pembesaran, tombol Tutup foto, fokus kembali ke pemicu dan album yang seluruh gambarnya gagal dimuat.
+
+### 5.12: Hadiah pernikahan Elegant White
+
+`sections/wedding-gift.blade.php` memakai `$weddingGifts` untuk menampilkan bank, nomor dan pemilik rekening aktif yang lengkap. Setiap rekening memiliki `copyAccount()` sendiri. Nol di awal nomor dipertahankan. Jika penyalinan gagal, tamu dapat mencoba lagi atau menyalin manual. QR hanya muncul untuk entri `$giftsWithQr`; kegagalan gambar tidak menghilangkan rekening.
+
+**Verifikasi 5.12:** 40 asersi lintas tiga tampilan (Elegant White, Minang Premium dan publik) memeriksa rekening dan QR. Edge memeriksa kegagalan penyalinan, percobaan ulang dan status terpisah untuk dua rekening.
+
+### 5.13: RSVP dan buku tamu Elegant White
+
+`sections/rsvp-form.blade.php` dan `sections/wish-board.blade.php` mengikuti `allow_rsvp` dan `allow_wishes` secara independen. Tanpa token, keduanya menampilkan petunjuk tautan pribadi tanpa formulir atau permintaan jaringan. `rsvpForm()` menampilkan konfirmasi bagi tamu yang sudah merespons. `wishBoard()` menangani pemuatan, daftar kosong, kegagalan, percobaan ulang, pengiriman dan suka. Nama dan pesan ditampilkan sebagai teks.
+
+**Verifikasi 5.13:** 10 asersi mencakup token, status tamu, pengaturan dan pintasan. Edge menguji target Hero asli `#events` dan `#rsvp`, RSVP hadir untuk lima orang dan tidak hadir (`guest_count: null`), kunjungan ulang, pemuatan ulang ucapan setelah gagal, pengiriman teks berisi markup dan tombol suka setelah berhasil.
+
+### 5.14: Penutup dan navigasi Elegant White
+
+`sections/footer.blade.php` selalu menutup surat dengan ranting SVG dan ucapan terima kasih. Tanda tangan memakai nama kedua mempelai jika lengkap. Navigasi SVG hanya menawarkan Acara, RSVP dan Buku tamu jika bagian terkait aktif. Kembali ke atas menuju `#hero` tanpa membuka ulang sampul.
+
+**Verifikasi 5.14:** 5 asersi memeriksa nama dan tujuan aktif. Edge memeriksa navigasi kembali ke Hero.
+
+### 5.15: Animasi dan transisi Elegant White
+
+`public/themes/elegant-white/css/style.css` memusatkan gerak pada pembukaan surat. Hero muncul sekali dengan `letter-unfold` selama 360 ms dari posisi 12 px lebih rendah. Warna teks dan latar tombol serta tautan bertransisi selama 160 ms. Efek ini hanya aktif saat `prefers-reduced-motion: no-preference`, tanpa animasi berulang pada tiap bagian.
+
+**Verifikasi 5.15:** Edge memeriksa `animationName` Hero setelah pembukaan: `letter-unfold` pada mode normal dan `none` pada mode `reduce`.
+
+#### Verifikasi terpadu 5.10–5.15
+
+PHPUnit terarah 38/38 (848 asersi), Node 18/18, lint PHP, `node --check` pada skrip uji, `git diff --check` dan `npm run build -- --no-emptyOutDir` berhasil. Bundle tetap `app-D3taxKkc.css` dan `app-7AVzvDjm.js`. Peringatan lama urutan `@import` di `resources/css/app.css:7` masih ada. Detektor Impeccable pada Blade dan CSS Elegant White menghasilkan `[]`.
+
+Edge CDP lulus 20/20 pada 320 x 568, 390 x 844, 844 x 390, 1024 x 768 dan 1440 x 900. Setiap ukuran mencakup data minimal, tanpa foto, foto simulasi serta gambar rusak dengan teks panjang. Skrip menunggu dokumen dan Alpine siap sebelum berinteraksi. Hitung mundur juga tersembunyi setelah detik berubah dari 02 ke 01 lalu 00.
+
+Dua cuplikan akhir (`letter515-390.png` dan `letter515-1024.png`) diperiksa langsung dari Cerita Kami sampai footer setelah pengiriman RSVP dan ucapan. Bab tanpa foto sejajar dengan tepi kiri isi. Keterangan album, nomor rekening, konfirmasi RSVP dan ucapan terbaca tanpa tumpang tindih. Navigasi penutup tersusun dalam dua baris pada 390 px dan satu baris pada 1024 px.
+
+Fixture lokal memakai HTML Laravel sintetis, SVG ranting sebagai pengganti foto dan QR, font cadangan serta simulasi jam, audio, jaringan dan clipboard. Ini bukan pengujian langsung server Laravel, media produksi, pembayaran, clipboard sistem, Google Calendar, impor ICS, font eksternal atau perangkat fisik. Tidak ada perubahan database, modul bersama atau Minang Premium. Pendaftaran `elegant-white` dan uji pergantian oleh admin tetap menunggu persetujuan terpisah.
+
+### 5.16: Pendaftaran Elegant White
+
+Untuk instalasi baru, `ThemeSeeder` memanggil `ElegantWhiteThemeSeeder` setelah tema bawaan. Pada database yang sudah berisi data, jalankan hanya `php artisan db:seed --class=ElegantWhiteThemeSeeder`. Seeder khusus memakai `firstOrCreate` berdasarkan slug `elegant-white` agar tidak menduplikasi tema atau menimpa perubahan admin. `classic-white` tetap merupakan tema terpisah.
+
+Tema baru aktif di urutan terakhir dengan palet 5.2 dan Cormorant Garamond. Status nonpremium dan harga `0.00` mengikuti default tabel, bukan keputusan harga layanan. Tidak ada perubahan skema.
+
+**Verifikasi 5.16:** PHPUnit terarah 39/39 (858 asersi) dan lint PHP lulus. SQLite `:memory:` menguji instalasi baru dan pendaftaran ulang setelah status serta harga diubah. Di `wedding_invitation` lokal, jumlah tema naik dari 9 menjadi 10. Tepat satu `elegant-white` terdaftar (ID 10, aktif, urutan 10). Resolver tanpa alias menemukan `templates.elegant-white.index`. Pemeriksaan sebelum dan sesudah menunjukkan isi 9 tema lama serta 3 undangan identik. Pergantian oleh admin belum diuji dan tetap menjadi Task 5.17.
+
+### 5.17: Pergantian template oleh admin
+
+`tests/Feature/InvitationTemplateAvailabilityTest.php` menguji admin pemilik yang mengganti Minang Premium ke Elegant White lalu kembali ke Minang Premium pada satu undangan sintetis. Tes memeriksa pilihan di halaman edit, mengirim `PUT` dengan judul, kuota dan status aktif yang sama, lalu memeriksa pilihan tersimpan di halaman detail.
+
+Sebelum setiap kunjungan tamu berikutnya, tes membandingkan seluruh kolom undangan kecuali `theme_id` dan `updated_at`, serta isi 11 tabel terkait: pasangan, acara, cerita, galeri, hadiah, musik, relasi musik, tamu, RSVP, ucapan dan pengaturan. Pemeriksaan dilakukan sebelum membuka tautan agar kenaikan statistik kunjungan tidak dianggap sebagai dampak pergantian tema.
+
+Tautan tamu yang sama merender Blade dan CSS tema tujuan pada kedua arah. `invitationConfig` dan `sections` tetap sama. Galeri dan RSVP yang sudah dikonfirmasi tetap tampil, sedangkan cerita, musik dan buku tamu tetap tersembunyi tanpa menghapus datanya.
+
+**Verifikasi 5.17:** Tes HTTP Laravel pada SQLite `:memory:` lulus 1/1 (55 asersi). Regresi PHPUnit terarah 40/40 (913 asersi), Node 18/18, lint PHP dan `git diff --check` lulus. Tidak ada perubahan kode aplikasi, data lokal atau kunjungan ke tautan tamu nyata. Pengujian ini bukan simulasi klik di browser.
 
 ## Phase 6: Sistem pratinjau
 

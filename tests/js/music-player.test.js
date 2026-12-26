@@ -17,6 +17,38 @@ class AudioStub extends EventTarget {
     }
 }
 
+test('saved settings override theme volume and skip the intro only on start and repeat', async () => {
+    const audio = new AudioStub();
+    audio.dataset = { volume: '35', start: '42' };
+    audio.duration = 100;
+    const app = withMusic({ $refs: { audio } }, 0.6);
+    app.initMusic(audio);
+    await app.playMusic();
+    audio.dispatchEvent(new Event('loadedmetadata'));
+    assert.equal(audio.currentTime, 42);
+    assert.equal(audio.volume, 0.35);
+    audio.currentTime = 72;
+    app.pauseMusic();
+    await app.playMusic();
+    assert.equal(audio.currentTime, 72);
+    assert.equal(audio.loop, false);
+    audio.pause();
+    audio.dispatchEvent(new Event('ended'));
+    assert.equal(audio.currentTime, 42);
+    assert.equal(audio.paused, false);
+});
+
+test('zero volume and an out-of-range offset start muted at zero', () => {
+    const audio = new AudioStub();
+    audio.dataset = { volume: '0', start: '90', autoplay: 'true' };
+    audio.readyState = 1;
+    audio.duration = 90;
+    withMusic({ $refs: { audio } }).initMusic(audio);
+    assert.equal(audio.muted, true);
+    assert.equal(audio.autoplay, true);
+    assert.equal(audio.currentTime, 0);
+});
+
 test('an invitation without audio can still open', async () => {
     const app = withMusic({ $refs: {}, openInvitation() { this.open = true; this.playMusic(); } });
     app.openInvitation();

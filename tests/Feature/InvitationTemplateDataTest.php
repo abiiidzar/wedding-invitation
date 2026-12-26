@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\Couple;
 use App\Models\Event;
+use App\Models\Gallery;
 use App\Models\Gift;
 use App\Models\Guest;
 use App\Models\Invitation;
 use App\Models\Music;
+use App\Models\Story;
 use App\View\InvitationTemplateData;
+use App\View\InvitationTemplateResolver;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Js;
 use Tests\TestCase;
@@ -24,6 +27,319 @@ class InvitationTemplateDataTest extends TestCase
         }
 
         return $invitation;
+    }
+
+    public function test_elegant_white_renders_its_own_layout_and_optional_music(): void
+    {
+        $this->withoutVite();
+        $view = app(InvitationTemplateResolver::class)->resolve('elegant-white', allowLegacy: false);
+        $this->assertSame('templates.elegant-white.index', $view);
+        $invitation = $this->invitation();
+        $html = view($view, InvitationTemplateData::make($invitation, null))->render();
+        $this->assertStringContainsString('<title>Undangan Pernikahan</title>', $html);
+        $this->assertStringContainsString('<strong>Tamu Undangan</strong>', $html);
+        $this->assertStringNotContainsString('<time', $html);
+        $this->assertStringNotContainsString('class="letter-portrait"', $html);
+        $this->assertStringNotContainsString('class="letter-hero-photo"', $html);
+        $this->assertMatchesRegularExpression('/id="hero-title">\s*Undangan Pernikahan\s*<\/h1>/', $html);
+        $this->assertStringNotContainsString('<audio', $html);
+        $this->assertStringNotContainsString('themes/minang-premium/', $html);
+        foreach (['css/style.css', 'js/script.js'] as $file) {
+            $path = 'themes/elegant-white/'.$file;
+            $this->assertSame(1, substr_count($html, asset($path).'?v='.hash_file('xxh3', public_path($path))));
+        }
+
+        $invitation->title = 'Ali & Ayu <contoh>';
+        $invitation->musics->push(new Music(['file_path' => 'https://example.test/song.mp3']));
+        $data = InvitationTemplateData::make($invitation, new Guest(['name' => "Ma'ruf"]));
+        $html = view($view, $data)->render();
+        $this->assertStringContainsString('<title>Ali &amp; Ayu &lt;contoh&gt;</title>', $html);
+        $this->assertStringContainsString('withMusic('.Js::from($data['invitationConfig']).')', $html);
+        $this->assertSame(1, substr_count($html, '<audio '));
+        $this->assertStringContainsString('preload="none"', $html);
+        $this->assertStringContainsString('src="https://example.test/song.mp3"', $html);
+        $this->assertStringNotContainsString('autoplay', $html);
+
+        $data['sections']['music'] = false;
+        $this->assertStringNotContainsString('<audio', view($view, $data)->render());
+    }
+
+    public function test_elegant_white_cover_personalizes_names_date_and_visible_photos(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $invitation->setRelation('couple', new Couple([
+            'groom_name' => 'Nama Lengkap', 'groom_nickname' => 'Éko', 'bride_name' => 'Ayu',
+            'cover_image' => 'covers/pair.jpg',
+        ]));
+        $invitation->events->push(new Event(['date' => '2027-01-01']), new Event(['date' => '2027-12-12', 'is_main' => true]));
+        $photo = ['is_visible' => true, 'type' => 'photo', 'is_cover' => true];
+        $invitation->galleries->push(
+            new Gallery(['file_path' => 'hidden.jpg', 'is_visible' => false] + $photo),
+            new Gallery(['file_path' => 'video.mp4', 'type' => 'video'] + $photo),
+            new Gallery(['file_path' => ' '] + $photo),
+            new Gallery(['file_path' => 'gallery.jpg'] + $photo),
+        );
+        $data = InvitationTemplateData::make($invitation, new Guest(['name' => 'Keluarga <Ali> & Ayu']));
+        $render = fn (array $data) => view('templates.elegant-white.index', $data)->render();
+        $html = $render($data);
+        $this->assertStringContainsString('É &amp; A', $html);
+        $this->assertStringContainsString('Éko <span>&amp;</span> Ayu', $html);
+        $this->assertStringContainsString('Keluarga &lt;Ali&gt; &amp; Ayu', $html);
+        $this->assertStringContainsString('datetime="2027-12-12">Minggu, 12 Desember 2027', $html);
+        $this->assertStringContainsString('data-icon="mail"', $html);
+        $this->assertStringContainsString('images/sprig.svg?v=', $html);
+        $this->assertStringContainsString(asset('storage/covers/pair.jpg'), $html);
+        $invitation->couple->cover_image = 'https://example.test/pair.jpg?a=1&b=2';
+        $this->assertStringContainsString('src="https://example.test/pair.jpg?a=1&amp;b=2"', $render($data));
+        $invitation->couple->cover_image = null;
+        $this->assertStringContainsString(asset('storage/gallery.jpg'), $render($data));
+        $data['sections']['gallery'] = false;
+        $html = $render($data);
+        $this->assertStringNotContainsString('class="letter-portrait"', $html);
+        $this->assertStringNotContainsString('class="letter-hero-photo"', $html);
+    }
+
+    public function test_elegant_white_hero_keeps_the_main_summary_when_details_are_disabled(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $invitation->setRelation('couple', new Couple(['groom_nickname' => 'Ali', 'bride_name' => 'Ayu']));
+        $invitation->events->push(new Event(['date' => '2027-01-01', 'location' => 'Jakarta']),
+            new Event(['date' => '2027-12-12', 'location' => 'Gedung A & B', 'is_main' => true]));
+        $invitation->galleries->push(new Gallery([
+            'file_path' => 'pair.jpg', 'type' => 'photo', 'is_visible' => true, 'is_cover' => true,
+        ]));
+        $data = InvitationTemplateData::make($invitation, new Guest(['name' => 'Simulasi']));
+        $render = fn (array $data) => view('templates.elegant-white.index', $data)->render();
+        $html = $render($data);
+        $this->assertSame(1, substr_count($html, 'id="hero"'));
+        $this->assertMatchesRegularExpression('/id="hero-title">\s*Ali <span>&amp;<\/span> Ayu.*Minggu, 12 Desember 2027.*Gedung A &amp; B.*Detail Acara.*RSVP.*letter-hero-photo.*pair.jpg/s', $html);
+        $this->assertStringNotContainsString('Jakarta', substr($html, 0, strpos($html, '<section id="events"')));
+        $data['sections']['events'] = false;
+        $html = $render($data);
+        $this->assertStringContainsString('Gedung A &amp; B', $html);
+        $this->assertStringContainsString('12 Desember 2027', $html);
+        $this->assertStringNotContainsString('href="#events"', $html);
+        $this->assertStringContainsString('href="#rsvp"', $html);
+        $data['sections']['rsvp'] = false;
+        $this->assertStringNotContainsString('href="#rsvp"', $render($data));
+    }
+
+    public function test_elegant_white_only_renders_the_couples_quote_as_text_after_the_hero(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $render = fn () => view('templates.elegant-white.index', InvitationTemplateData::make($invitation, null))->render();
+
+        foreach ([null, new Couple, new Couple(['quote' => " \n\t "])] as $couple) {
+            $invitation->setRelation('couple', $couple);
+            $html = $render();
+            $this->assertStringNotContainsString('id="quote"', $html);
+            $this->assertStringNotContainsString('<blockquote', $html);
+        }
+
+        $quote = "Kita & perjalanan ini.\n\n<em>Selamanya</em> \u{1F90D}\n".str_repeat('Bersama', 100);
+        $invitation->couple->quote = $quote;
+        $html = $render();
+        $this->assertSame(1, substr_count($html, '<blockquote'));
+        $this->assertStringContainsString('<blockquote dir="auto">'.e($quote).'</blockquote>', $html);
+        $this->assertMatchesRegularExpression('/id="hero".*id="quote".*images\/sprig\.svg\?v=/s', $html);
+    }
+
+    public function test_elegant_white_profiles_use_full_names_and_only_supplied_photos_and_parents(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $render = fn () => view('templates.elegant-white.index', InvitationTemplateData::make($invitation, null))->render();
+        $this->assertStringNotContainsString('id="couple"', $render());
+        $couple = new Couple(['quote' => 'Bersama', 'groom_name' => ' ']);
+        $invitation->setRelation('couple', $couple);
+        $this->assertStringNotContainsString('id="couple"', $render());
+
+        $couple->fill(['groom_nickname' => 'Ali', 'groom_photo' => ' ', 'groom_parents' => ' ']);
+        $html = $render();
+        $this->assertStringContainsString('dir="auto">Ali</h2>', $html);
+        $this->assertStringNotContainsString('id="bride-name"', $html);
+        $this->assertStringNotContainsString('Putra dari', $html);
+        $this->assertStringNotContainsString('unsplash.com', $html);
+        $this->assertStringNotContainsString('alt="Foto ', $html);
+
+        $couple->fill([
+            'groom_name' => 'Ali <Akbar>', 'groom_photo' => 'couples/ali.jpg',
+            'groom_parents' => 'Bapak A & Ibu B', 'bride_name' => 'Ayu Putri', 'bride_nickname' => 'Ayu',
+            'bride_photo' => 'https://example.test/ayu.jpg?a=1&b=2',
+        ]);
+        $html = $render();
+        $this->assertMatchesRegularExpression('/id="quote".*id="couple".*Ali &lt;Akbar&gt;<\/h2>.*Putra dari.*Bapak A &amp; Ibu B.*Ayu Putri<\/h2>/s', $html);
+        $this->assertStringContainsString('src="'.asset('storage/couples/ali.jpg').'"', $html);
+        $this->assertStringContainsString('src="https://example.test/ayu.jpg?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('Putri dari', $html);
+        $couple->bride_photo = null;
+        $couple->bride_parents = 'Ibu C';
+        $html = $render();
+        $this->assertStringContainsString('Putri dari', $html);
+        $this->assertSame(1, substr_count($html, 'alt="Foto '));
+        $this->assertStringNotContainsString('unsplash.com', $html);
+
+        $invitation->settings->push(new \App\Models\Setting(['key' => 'show_couple', 'value' => false]));
+        $html = $render();
+        $this->assertStringNotContainsString('id="couple"', $html);
+        $this->assertStringContainsString('id="quote"', $html);
+        $this->assertStringContainsString('Ali <span>&amp;</span> Ayu', $html);
+    }
+
+    public function test_elegant_white_countdown_requires_a_couple_and_a_complete_enabled_schedule(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $render = fn () => view('templates.elegant-white.index', InvitationTemplateData::make($invitation, null))->render();
+        $event = new Event(['date' => '2027-12-12', 'is_main' => true, 'timezone' => 'Asia/Makassar']);
+        $invitation->events->push(new Event(['date' => '2027-12-01', 'time_start' => '09:00:00']), $event);
+        $invitation->setRelation('couple', new Couple(['groom_name' => 'Ali', 'bride_name' => 'Ayu']));
+        $this->assertStringNotContainsString('id="countdown"', $render());
+
+        $event->time_start = '10:15:00';
+        $html = $render();
+        $this->assertStringContainsString('2027-12-12T10:15:00+08:00', $html);
+        $this->assertSame(1, substr_count($html, 'x-data="countdown(targetDate)"'));
+        $this->assertLessThan(strpos($html, 'id="countdown"'), strpos($html, 'id="couple"'));
+        $this->assertStringContainsString('role="timer"', $html);
+
+        $invitation->setRelation('couple', null);
+        $this->assertStringNotContainsString('id="countdown"', $render());
+        $invitation->setRelation('couple', new Couple(['groom_name' => 'Ali']));
+        $invitation->settings->push(new \App\Models\Setting(['key' => 'show_countdown', 'value' => false]));
+        $html = $render();
+        $this->assertStringNotContainsString('id="countdown"', $html);
+        $this->assertStringContainsString('12 Desember 2027', $html);
+    }
+
+    public function test_elegant_white_events_render_the_schedule_maps_and_calendar_per_event(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $render = fn () => view('templates.elegant-white.index', InvitationTemplateData::make($invitation, null))->render();
+        $this->assertStringNotContainsString('id="events"', $render());
+
+        $invitation->events->push(
+            new Event(['name' => 'Akad <Nikah>', 'date' => '2027-12-12', 'time_start' => '08:30:00', 'time_end' => '10:00:00',
+                'timezone' => 'Asia/Jakarta', 'location' => 'Gedung & Taman', 'location_detail' => 'Jalan Mawar 8',
+                'maps_url' => 'https://maps.example.test/?a=1&b=2']),
+            new Event(['name' => 'Resepsi', 'type' => 'resepsi', 'date' => '2027-12-13', 'time_start' => '18:00:00',
+                'location' => 'Aula Barat']),
+        );
+        $html = $render();
+        $events = substr($html, strpos($html, '<section id="events"'));
+        foreach (['Rangkaian Acara', 'Akad &lt;Nikah&gt;', '12 Desember 2027', '08:30', '10:00', 'Gedung &amp; Taman',
+            'Jalan Mawar 8', 'Resepsi', '13 Desember 2027'] as $text) {
+            $this->assertStringContainsString($text, $events);
+        }
+        $this->assertLessThan(strpos($events, 'Resepsi'), strpos($events, 'Akad &lt;Nikah&gt;'));
+        $this->assertStringContainsString('href="https://maps.example.test/?a=1&amp;b=2"', $html);
+        $this->assertSame(2, substr_count($html, 'https://calendar.google.com/calendar/render?'));
+        $this->assertSame(2, substr_count($html, 'data:text/calendar;charset=utf-8;base64,'));
+        $this->assertSame(1, substr_count($html, 'Durasi kalender: 1 jam (perkiraan).'));
+        $this->assertStringContainsString('aria-controls="event-calendar-0"', $html);
+        $this->assertStringContainsString(':aria-expanded="calendarOpen"', $html);
+
+        $invitation->settings->push(new \App\Models\Setting(['key' => 'show_events', 'value' => false]));
+        $html = $render();
+        $this->assertStringNotContainsString('id="events"', $html);
+        $this->assertStringContainsString('Gedung &amp; Taman', $html);
+        $this->assertStringContainsString('12 Desember 2027', $html);
+    }
+
+    public function test_elegant_white_stories_render_optional_dates_locations_and_customer_photos(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $render = fn () => view('templates.elegant-white.index', InvitationTemplateData::make($invitation, null))->render();
+        $this->assertStringNotContainsString('id="timeline"', $render());
+
+        $invitation->events->push(new Event(['date' => '2027-12-12']));
+        $invitation->stories->push(
+            new Story(['title' => 'Awal <Pertemuan>', 'description' => "Kami bertemu & berbincang.\nMenjadi dekat.",
+                'date' => '2022-05-01', 'location' => 'Padang & Bukittinggi', 'photo' => 'stories/awal.jpg']),
+            new Story(['title' => 'Satu langkah', 'description' => 'Kami memilih berjalan bersama.',
+                'date' => null, 'location' => null, 'photo' => 'https://example.test/lamaran.jpg?a=1&b=2']),
+            new Story(['title' => 'Tanpa foto', 'description' => null]),
+        );
+        $html = $render();
+        $this->assertMatchesRegularExpression('/id="events".*id="timeline"/s', $html);
+        $stories = substr($html, strpos($html, '<section id="timeline"'));
+        foreach (['Cerita Kami', 'Awal &lt;Pertemuan&gt;', 'Mei 2022', 'Padang &amp; Bukittinggi',
+            "Kami bertemu &amp; berbincang.\nMenjadi dekat.", 'Satu langkah', 'Kami memilih berjalan bersama.', 'Tanpa foto'] as $text) {
+            $this->assertStringContainsString($text, $stories);
+        }
+        $this->assertStringNotContainsString('images.unsplash.com', $stories);
+        $this->assertStringContainsString('src="'.asset('storage/stories/awal.jpg').'"', $stories);
+        $this->assertStringContainsString('src="https://example.test/lamaran.jpg?a=1&amp;b=2"', $stories);
+        $this->assertSame(2, substr_count($stories, 'loading="lazy"'));
+        $this->assertSame(1, substr_count($stories, '<time '));
+
+        $invitation->settings->push(new \App\Models\Setting(['key' => 'show_timeline', 'value' => false]));
+        $this->assertStringNotContainsString('id="timeline"', $render());
+    }
+
+    public function test_elegant_white_album_filters_photos_and_respects_settings(): void
+    {
+        $this->withoutVite();
+        $i = $this->invitation();
+        $render = fn () => view('templates.elegant-white.index', InvitationTemplateData::make($i, null))->render();
+        $i->galleries->push(new Gallery(['file_path' => 'hidden.jpg', 'type' => 'photo', 'is_visible' => false]),
+            new Gallery(['file_path' => 'video.mp4', 'type' => 'video', 'is_visible' => true]),
+            new Gallery(['file_path' => ' ', 'type' => 'photo', 'is_visible' => true]));
+        $this->assertStringNotContainsString('id="gallery"', $render());
+        $i->galleries->push(new Gallery(['file_path' => 'album.jpg', 'type' => 'photo', 'is_visible' => true, 'caption' => 'A & B']));
+        $html = $render();
+        $this->assertSame(1, substr_count($html, '<figure>'));
+        $this->assertStringContainsString('<figcaption>A &amp; B</figcaption>', $html);
+        $this->assertStringContainsString(asset('storage/album.jpg'), $html);
+        $i->settings->push(new \App\Models\Setting(['key' => 'show_gallery', 'value' => false]));
+        $this->assertStringNotContainsString('album.jpg', $render());
+    }
+
+    public function test_elegant_white_guest_forms_respect_token_status_and_independent_settings(): void
+    {
+        $this->withoutVite();
+        $i = $this->invitation();
+        $render = fn ($guest) => view('templates.elegant-white.index', InvitationTemplateData::make($i, $guest))->render();
+        $this->assertStringNotContainsString('<form', $render(null));
+        $guest = new Guest(['name' => 'Ali & Ayu']);
+        $guest->token = 'sample';
+        $html = $render($guest);
+        $this->assertStringContainsString('rsvpForm(false)', $html);
+        $this->assertStringContainsString('5 orang', $html);
+        $this->assertStringContainsString('wishBoard(slug, token)', $html);
+        $this->assertStringContainsString('Ucapan dari Ali &amp; Ayu', $html);
+        $guest->status = 'rsvped';
+        $i->settings->push(new \App\Models\Setting(['key' => 'allow_wishes', 'value' => false]));
+        $html = $render($guest);
+        $this->assertStringContainsString('rsvpForm(true)', $html);
+        $this->assertStringNotContainsString('id="wishes"', $html);
+        $i->settings->pop();
+        $i->settings->push(new \App\Models\Setting(['key' => 'allow_rsvp', 'value' => false]));
+        $html = $render($guest);
+        $this->assertStringNotContainsString('id="rsvp"', $html);
+        $this->assertStringNotContainsString('href="#rsvp"', $html);
+        $this->assertStringContainsString('id="wishes"', $html);
+    }
+
+    public function test_elegant_white_closing_uses_the_couple_and_active_destinations(): void
+    {
+        $this->withoutVite();
+        $i = $this->invitation();
+        $footer = fn () => strstr(view('templates.elegant-white.index', InvitationTemplateData::make($i, null))->render(), '<footer');
+        $html = $footer();
+        $this->assertStringContainsString('href="#hero"', $html);
+        $this->assertStringNotContainsString('letter-signature', $html);
+        $this->assertStringNotContainsString('href="#events"', $html);
+        $i->setRelation('couple', new Couple(['groom_name' => 'Ali', 'bride_name' => 'Ayu']));
+        $i->settings->push(new \App\Models\Setting(['key' => 'allow_wishes', 'value' => false]));
+        $html = $footer();
+        $this->assertStringContainsString('Ali &amp; Ayu', $html);
+        $this->assertStringNotContainsString('href="#wishes"', $html);
     }
 
     public function test_both_views_render_without_optional_data_or_a_fake_countdown(): void
@@ -45,7 +361,7 @@ class InvitationTemplateDataTest extends TestCase
         }
     }
 
-    public function test_both_views_show_only_complete_active_gifts_and_their_configured_qr_images(): void
+    public function test_invitation_views_show_only_complete_active_gifts_and_their_configured_qr_images(): void
     {
         $this->withoutVite();
         $invitation = $this->invitation();
@@ -56,7 +372,7 @@ class InvitationTemplateDataTest extends TestCase
             new Gift(['bank_name' => ''] + $account),
             new Gift(['account_holder' => null] + $account),
         );
-        $views = ['templates.minang-premium.index', 'front.invitation.show'];
+        $views = ['templates.minang-premium.index', 'front.invitation.show', 'templates.elegant-white.index'];
         foreach ($views as $view) {
             $html = view($view, InvitationTemplateData::make($invitation, null))->render();
             $this->assertStringNotContainsString('id="gift"', $html);

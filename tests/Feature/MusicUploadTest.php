@@ -46,7 +46,7 @@ class MusicUploadTest extends TestCase
             'is_paid' => true,
         ]);
 
-        $file = UploadedFile::fake()->create('track.mp3', 10, 'audio/mpeg');
+        $file = UploadedFile::fake()->createWithContent('track.mp3', '0123456789');
 
         $response = $this->actingAs($user)
             ->post(route('admin.invitations.musics.store', $invitation), [
@@ -58,5 +58,22 @@ class MusicUploadTest extends TestCase
         $response->assertSessionHas('success', 'Musik berhasil ditambahkan ke undangan.');
         $this->assertDatabaseHas('musics', ['title' => 'Demo Track']);
         $this->assertDatabaseHas('invitation_music', ['invitation_id' => $invitation->id]);
+
+        $music = $invitation->musics()->firstOrFail();
+        $preview = route('admin.invitations.musics.preview', [$invitation, $music]);
+        $this->get($preview, ['Range' => 'bytes=3-6'])->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 3-6/10')
+            ->assertHeader('Content-Length', '4');
+        $url = route('admin.invitations.musics.update', [$invitation, $music]);
+        $this->put($url, ['volume' => 101, 'start_seconds' => -1])
+            ->assertSessionHasErrors(['volume', 'start_seconds']);
+        $this->put($url, ['volume' => 35, 'start_seconds' => 42])
+            ->assertRedirect()->assertSessionHas('musicTab', true);
+        $this->get(route('admin.invitations.show', $invitation))->assertOk()
+            ->assertSee($preview)
+            ->assertSee('name="volume"', false)->assertSee('name="start_seconds"', false);
+        $audio = view('front.invitation.audio', ['invitation' => $invitation->fresh(), 'publicPlayer' => true])->render();
+        $this->assertStringContainsString('data-volume="35"', $audio);
+        $this->assertStringContainsString('data-start="42"', $audio);
     }
 }

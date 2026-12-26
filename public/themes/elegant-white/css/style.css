@@ -1,0 +1,682 @@
+html:has(.elegant-white) {
+    scroll-behavior: auto;
+    scrollbar-color: #75532e #faf8f4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.elegant-white .letter-cover[hidden]) {
+        scroll-behavior: smooth;
+    }
+
+    .wedding-letter:not([hidden]) .letter-hero {
+        animation: letter-unfold 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .elegant-white :is(button, a) {
+        transition: color 160ms ease-out, background-color 160ms ease-out;
+    }
+}
+
+@keyframes letter-unfold {
+    from { opacity: 0.35; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.elegant-white {
+    --sheet: #fff;
+    --paper: #faf8f4;
+    --ink: #282621;
+    --secondary: #635e57;
+    --bronze: #75532e;
+    --bronze-dark: #553919;
+    --success: #345e4a;
+    --error: #933f38;
+    --control: #887f74;
+    --rule: #d9d1c5;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1rem/1.6 'Poppins', system-ui, sans-serif;
+    overflow-wrap: anywhere;
+    caret-color: var(--bronze);
+}
+
+.elegant-white ::selection {
+    color: var(--sheet);
+    background: var(--bronze);
+}
+
+.elegant-white :focus-visible {
+    outline: 2px solid var(--bronze-dark);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--sheet);
+}
+
+.letter-cover:not([hidden]) {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: clamp(12px, 4vw, 48px);
+}
+
+.letter-fold {
+    width: min(100%, 42rem);
+    min-width: 0;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+}
+
+.letter-portrait {
+    width: 100%;
+    height: clamp(9rem, 26svh, 18rem);
+    object-fit: cover;
+    object-position: center 35%;
+}
+
+.letter-face {
+    min-width: 0;
+    padding: clamp(2rem, 7svh, 5rem) clamp(1rem, 5vw, 4rem);
+    text-align: center;
+}
+
+.letter-mark {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    color: var(--bronze);
+    font: 600 1.75rem/1.2 'Cormorant Garamond', Georgia, serif;
+}
+
+.letter-mark img {
+    width: clamp(48px, 14vw, 76px);
+    height: auto;
+}
+
+.letter-mark img:last-child {
+    transform: scaleX(-1);
+}
+
+.letter-face h1 span {
+    display: block;
+    font-size: 0.62em;
+    color: var(--bronze);
+}
+
+.letter-face time {
+    display: block;
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+}
+
+.letter-recipient {
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.letter-recipient::before {
+    content: '';
+    display: block;
+    width: 4rem;
+    margin: 2rem auto;
+    border-top: 1px solid var(--rule);
+}
+
+.letter-recipient strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+.letter-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 1.5rem;
+    padding: 12px 24px;
+    background: var(--bronze);
+    color: var(--sheet);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.letter-open:hover, .letter-open:active {
+    background: var(--bronze-dark);
+}
+
+@media (min-width: 56rem) {
+    .letter-fold:has(.letter-portrait) {
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        width: min(100%, 70rem);
+    }
+
+    .letter-portrait {
+        height: 100%;
+        min-height: 0;
+        aspect-ratio: 1;
+    }
+}
+
+.wedding-letter {
+    box-sizing: border-box;
+    max-width: 56rem;
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: clamp(2rem, 8vw, 6rem) clamp(1.25rem, 6vw, 5rem);
+    background: var(--sheet);
+}
+
+.letter-face h1, .wedding-letter h1 {
+    font: 600 clamp(2.25rem, 6vw, 4.5rem)/1.15 'Cormorant Garamond', Georgia, serif;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.letter-hero {
+    text-align: center;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    text-wrap: balance;
+}
+
+.letter-hero h1 span {
+    color: var(--bronze);
+    font-size: 0.75em;
+    font-style: italic;
+}
+
+.letter-flourish {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1.5rem auto;
+    max-width: 20rem;
+}
+
+.letter-flourish::before, .letter-flourish::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--rule);
+}
+
+.letter-hero time {
+    display: block;
+    font-weight: 500;
+}
+
+.letter-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+}
+
+.letter-shortcuts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 1rem;
+    padding-inline: 0.75rem;
+    color: var(--bronze);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.letter-shortcuts a:hover {
+    color: var(--bronze-dark);
+}
+
+.letter-hero-photo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 68svh;
+    margin: clamp(2rem, 5vw, 4rem) auto 0;
+}
+
+.letter-quote {
+    margin: clamp(3rem, 7vw, 5rem) auto 0;
+    max-width: 36rem;
+}
+
+.letter-quote blockquote {
+    margin: 0;
+    font: 600 clamp(1.375rem, 3vw, 1.875rem)/1.5 'Cormorant Garamond', Georgia, serif;
+    white-space: pre-line;
+    text-align: center;
+    text-wrap: pretty;
+}
+
+.letter-quote .letter-flourish {
+    max-width: 12rem;
+    margin-bottom: 0;
+}
+
+.letter-quote img {
+    transform: scaleX(-1);
+}
+
+.letter-couple {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+    margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.letter-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: center;
+}
+
+.letter-profile img {
+    width: min(80%, 16rem);
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 35%;
+}
+
+.letter-profile h2,
+.letter-countdown h2 {
+    font: 600 clamp(1.75rem, 4vw, 2.5rem)/1.15 'Cormorant Garamond', Georgia, serif;
+    text-wrap: balance;
+}
+
+.letter-profile p {
+    margin-top: 1rem;
+    color: var(--secondary);
+    text-wrap: balance;
+}
+
+.letter-profile span {
+    display: block;
+    color: var(--bronze);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+@media (min-width: 42rem) {
+    .letter-profile {
+        flex-direction: row;
+        gap: clamp(2rem, 5vw, 4rem);
+        text-align: left;
+    }
+
+    .letter-profile:nth-child(even) {
+        flex-direction: row-reverse;
+        text-align: right;
+    }
+
+    .letter-profile img {
+        flex: none;
+        width: 36%;
+    }
+
+    .letter-profile > div {
+        max-width: 32rem;
+        min-width: 0;
+    }
+}
+
+.letter-countdown {
+    margin: clamp(3rem, 7vw, 5rem) auto 0;
+    max-width: 32rem;
+    text-align: center;
+}
+
+.letter-countdown [role="timer"] {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 1.5rem;
+    color: var(--secondary);
+    font-size: 0.875rem;
+    overflow-wrap: normal;
+}
+
+.letter-countdown span + span {
+    border-left: 1px solid var(--rule);
+}
+
+.letter-countdown span span {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--bronze);
+    font: 600 clamp(1.75rem, 7vw, 3rem)/1.1 'Cormorant Garamond', Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.letter-events {
+    margin: clamp(3rem, 7vw, 5rem) auto 0;
+    max-width: 44rem;
+}
+
+.letter-events > h2,
+.letter-part > h2 {
+    font: 600 clamp(1.75rem, 4vw, 2.5rem)/1.15 'Cormorant Garamond', Georgia, serif;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.letter-event-list {
+    margin-top: 2rem;
+    border-top: 1px solid var(--rule);
+}
+
+.letter-event {
+    display: grid;
+    gap: 0.75rem 2rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+}
+
+.letter-event-time {
+    color: var(--secondary);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.letter-event-time p {
+    margin-top: 0.25rem;
+    color: var(--bronze-dark);
+    font-weight: 500;
+}
+
+.letter-event-details h3 {
+    font: 600 clamp(1.375rem, 3vw, 1.75rem)/1.2 'Cormorant Garamond', Georgia, serif;
+    text-wrap: balance;
+}
+
+.letter-event-location {
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+
+.letter-event-address {
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.letter-event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+}
+
+.letter-event-actions > a,
+.letter-event-actions > button,
+.letter-calendar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--bronze-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.letter-event-actions > button {
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.letter-calendar {
+    display: grid;
+    flex-basis: 100%;
+    gap: 0.25rem;
+    padding-block: 0.5rem;
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.letter-calendar[hidden] {
+    display: none;
+}
+
+.letter-calendar p {
+    margin-bottom: 0.25rem;
+}
+
+@media (min-width: 42rem) {
+    .letter-event {
+        grid-template-columns: minmax(10rem, 0.7fr) minmax(0, 1.3fr);
+        gap: 2rem;
+        padding-block: 2rem;
+    }
+}
+
+.letter-stories {
+    margin: clamp(3rem, 7vw, 5rem) auto 0;
+    max-width: 44rem;
+}
+
+.letter-stories > h2 {
+    font: 600 clamp(1.75rem, 4vw, 2.5rem)/1.15 'Cormorant Garamond', Georgia, serif;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.letter-story-list {
+    display: grid;
+    gap: 3rem;
+    margin-top: 2rem;
+}
+
+.letter-story {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.letter-story img {
+    display: block;
+    width: min(100%, 28rem);
+    max-height: 24rem;
+    margin-inline: auto;
+    object-fit: cover;
+}
+
+.letter-story-copy {
+    min-width: 0;
+}
+
+.letter-story-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.letter-story-meta span:not(:first-child)::before {
+    content: '· ';
+}
+
+.letter-story h3 {
+    margin-top: 0.5rem;
+    font: 600 clamp(1.5rem, 3.5vw, 2rem)/1.2 'Cormorant Garamond', Georgia, serif;
+    text-wrap: balance;
+}
+
+.letter-story-copy > p {
+    margin-top: 0.75rem;
+    color: var(--secondary);
+    white-space: pre-line;
+}
+
+@media (min-width: 42rem) {
+    .letter-story:has(img) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .letter-story:nth-child(even) img {
+        order: 1;
+    }
+
+    .letter-story img {
+        width: 100%;
+        max-height: 22rem;
+    }
+}
+
+.letter-part {
+    margin: clamp(3rem, 7vw, 5rem) auto 0;
+    max-width: 36rem;
+}
+
+.letter-part > h2 { margin-bottom: 1.5rem; }
+
+.letter-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    color: var(--bronze);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+}
+
+.letter-link:hover { color: var(--bronze-dark); }
+.letter-album { max-width: 44rem; }
+.letter-album:not(:has(figure)) { display: none; }
+
+.letter-prints {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+}
+
+.letter-prints figure:nth-child(3n+1),
+.letter-prints figure:nth-child(3n+2):last-child { grid-column: 1 / -1; }
+.letter-prints button { display: block; width: 100%; cursor: zoom-in; }
+.letter-prints img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+.letter-prints figure:nth-child(3n+1) img,
+.letter-prints figure:nth-child(3n+2):last-child img { aspect-ratio: 3/2; }
+.letter-prints figcaption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--secondary); }
+
+.letter-album dialog {
+    margin: auto;
+    padding: 0 1rem 1rem;
+    background: var(--sheet);
+    text-align: right;
+}
+
+.letter-album dialog::backdrop { background: rgb(40 38 33 / 85%); }
+.letter-album dialog img { max-height: 78svh; object-fit: contain; }
+
+.letter-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--rule);
+}
+
+.letter-account > div { flex: 1 1 16rem; min-width: 0; }
+.letter-account img { width: 10rem; }
+.letter-account [x-ref] { font-size: 1.375rem; font-weight: 500; font-variant-numeric: tabular-nums; user-select: all; }
+.letter-part [role="alert"] { color: var(--error); }
+
+.letter-form {
+    display: grid;
+    gap: 1.25rem;
+    margin-block: 1.25rem;
+    accent-color: var(--bronze);
+}
+
+.letter-form fieldset { min-width: 0; }
+.letter-form fieldset label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 0.5rem;
+    margin-right: 1rem;
+    cursor: pointer;
+}
+
+.letter-form :is(select, textarea) {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--control);
+    background: var(--sheet);
+    font: inherit;
+    resize: vertical;
+}
+
+.letter-form button {
+    justify-self: start;
+    padding: 0.75rem 1.5rem;
+    background: var(--bronze);
+    color: var(--sheet);
+    cursor: pointer;
+}
+
+.letter-form button:hover { background: var(--bronze-dark); }
+.letter-form button:disabled { background: var(--secondary); cursor: not-allowed; }
+.letter-part [role="status"] { color: var(--success); }
+.letter-wishes li { padding-block: 1rem; border-top: 1px solid var(--rule); }
+.letter-wishes strong { font-weight: 600; }
+.letter-wishes time { display: block; font-size: 0.875rem; color: var(--secondary); }
+.letter-wishes p { margin-top: 0.5rem; white-space: pre-line; }
+.letter-wishes button:disabled { text-decoration: none; cursor: default; }
+
+.letter-closing { text-align: center; }
+.letter-signature {
+    margin-top: 1rem;
+    font: 600 clamp(2rem, 5vw, 3rem)/1.2 'Cormorant Garamond', Georgia, serif;
+    color: var(--bronze);
+}
+
+.letter-closing nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2rem;
+    font-size: 0.875rem;
+}
+
+.letter-music {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.letter-music button {
+    min-height: 44px;
+    padding-inline: 1rem;
+    color: var(--bronze);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+}
+
+.letter-music button:hover {
+    color: var(--bronze-dark);
+}
+
+.letter-music button:disabled {
+    color: var(--secondary);
+    cursor: wait;
+}
+
+.letter-music [role="status"] {
+    color: var(--error);
+}

@@ -16,7 +16,7 @@ class InvitationSeeder extends Seeder
     public function run(): void
     {
         // Get admin user
-        $user = User::where('email', 'admin@wedding.com')->first();
+        $user = User::where('email', 'superadmin@wedding.com')->first();
 
         if (!$user) {
             $this->command->error('❌ Admin user not found! Run AdminUserSeeder first.');

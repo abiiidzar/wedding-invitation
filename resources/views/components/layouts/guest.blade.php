@@ -49,7 +49,7 @@
         <x-front.floating-nav :sections="$sections" />
         @if($sections['music'])
             <x-front.music-player :invitation="$invitation" />
-            <audio x-ref="audio" x-init="initMusic($el)" loop autoplay preload="auto" playsinline src="{{ $invitation->musics->first()->file_url }}"></audio>
+            @include('front.invitation.audio', ['publicPlayer' => true])
         @endif
         <x-front.floating-whatsapp :invitation="$invitation" />
     </div>

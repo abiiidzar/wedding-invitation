@@ -29,6 +29,6 @@ class DatabaseSeeder extends Seeder
 
         $this->command->info('✅ All seeders completed successfully!');
         $this->command->info('🎉 Database seeded with demo data!');
-        $this->command->info('👤 Login: admin@wedding.com / password');
+        $this->command->info('👤 Login: superadmin@wedding.com / password');
     }
 }

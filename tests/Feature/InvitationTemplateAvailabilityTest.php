@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\Invitation;
 use App\Models\Theme;
 use App\Models\User;
+use App\View\InvitationTemplateResolver;
+use Database\Seeders\ElegantWhiteThemeSeeder;
+use Database\Seeders\ThemeSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Js;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -32,6 +35,25 @@ class InvitationTemplateAvailabilityTest extends TestCase
     private function invitation(Theme $theme): Invitation
     {
         return Invitation::create(['title' => 'Simulasi', 'theme_id' => $theme->id, 'user_id' => auth()->id()]);
+    }
+
+    public function test_elegant_white_registration_preserves_existing_themes_and_admin_changes(): void
+    {
+        $this->seed(ThemeSeeder::class);
+
+        $classic = Theme::where('slug', 'classic-white')->sole();
+        $letter = Theme::active()->where('slug', 'elegant-white')->sole();
+        $this->assertSame('Elegant White', $letter->name);
+        $this->assertSame('templates.elegant-white.index', app(InvitationTemplateResolver::class)->resolve($letter->slug, false));
+
+        $letter->update(['is_active' => false, 'price' => 125]);
+        $this->seed(ElegantWhiteThemeSeeder::class);
+
+        $this->assertSame($classic->getAttributes(), $classic->fresh()->getAttributes());
+        $registered = Theme::where('slug', 'elegant-white')->sole();
+        $this->assertTrue($registered->is($letter));
+        $this->assertFalse($registered->is_active);
+        $this->assertSame('125.00', $registered->price);
     }
 
     public function test_new_invitations_require_an_active_theme_with_its_own_view(): void
@@ -155,6 +177,61 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $invitation->musics()->create(['title' => 'Audio simulasi', 'file_path' => 'musik/simulasi.mp3']);
 
         return $invitation;
+    }
+
+    public function test_admin_can_switch_templates_both_ways_without_changing_content_or_sections(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $invitation = $this->populatedInvitation('minang-premium');
+        $minang = $invitation->theme;
+        $this->seed(ElegantWhiteThemeSeeder::class);
+        $letter = Theme::where('slug', 'elegant-white')->sole();
+        $guest = $invitation->guests()->create(['name' => 'Tamu Simulasi']);
+        $params = [$invitation->slug, $guest->token];
+        $url = route('invitation.show', $params);
+        $this->postJson(route('front.rsvp.store', $params), ['attendance' => 'hadir', 'guest_count' => '2'])
+            ->assertOk()->assertJsonPath('status', 'success');
+        $this->postJson(route('front.wishes.store', $params), ['message' => 'Selamat menikah!'])->assertOk();
+
+        foreach (['show_timeline' => false, 'show_gallery' => true, 'show_music' => 'off',
+            'allow_rsvp' => true, 'allow_wishes' => false] as $key => $value) {
+            $invitation->settings()->create(compact('key', 'value'));
+        }
+        $initial = $this->get($url)->assertOk()->assertViewIs('templates.minang-premium.index');
+
+        // Compare before the next guest visit, which legitimately increments view counters.
+        $snapshot = function () use ($invitation) {
+            $data = ['invitation' => $invitation->fresh()->getRawOriginal()];
+            unset($data['invitation']['theme_id'], $data['invitation']['updated_at']);
+            foreach (['couples', 'events', 'stories', 'galleries', 'gifts', 'musics', 'invitation_music',
+                'guests', 'rsvps', 'wishes', 'settings'] as $table) {
+                $data[$table] = DB::table($table)->get()->map(fn ($row) => (array) $row)->all();
+            }
+
+            return $data;
+        };
+
+        foreach ([$letter, $minang] as $target) {
+            $before = $snapshot();
+            $this->get(route('admin.invitations.edit', $invitation))->assertOk()
+                ->assertSee('selected>'.$invitation->theme->name.'</option>', false)->assertSee($target->name);
+            $this->put(route('admin.invitations.update', $invitation), [
+                'title' => $invitation->title, 'theme_id' => (string) $target->id,
+                'max_guests' => (string) $before['invitation']['max_guests'], 'is_active' => '1',
+            ])->assertSessionHasNoErrors()->assertRedirect(route('admin.invitations.show', $invitation));
+            $this->assertSame($target->id, $invitation->refresh()->theme_id);
+            $this->get(route('admin.invitations.show', $invitation))->assertOk()
+                ->assertSee('selected>'.$target->name.'</option>', false);
+            $this->assertSame($before, $snapshot());
+
+            $this->get($url)->assertOk()->assertViewIs('templates.'.$target->slug.'.index')
+                ->assertViewHas('sections', $initial->viewData('sections'))
+                ->assertViewHas('invitationConfig', $initial->viewData('invitationConfig'))
+                ->assertSee('themes/'.$target->slug.'/css/style.css')->assertSee('Ali Simulasi')
+                ->assertSee('Resepsi Simulasi')->assertSee('Bank Simulasi')->assertSee('rsvpForm(true)', false)
+                ->assertSee('id="gallery"', false)->assertDontSee('id="timeline"', false)
+                ->assertDontSee('id="wishes"', false)->assertDontSee('<audio', false);
+        }
     }
 
     #[DataProvider('minangThemes')]

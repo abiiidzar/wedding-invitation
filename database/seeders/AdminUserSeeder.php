@@ -12,7 +12,7 @@ class AdminUserSeeder extends Seeder
         // Super Admin
         User::create([
             'name' => 'Super Admin',
-            'email' => 'admin@wedding.com',
+            'email' => 'superadmin@wedding.com',
             'password' => 'password', // Biarkan cast 'hashed' di model yang bekerja
             'role' => 'super_admin',
             'is_active' => true,
@@ -21,7 +21,7 @@ class AdminUserSeeder extends Seeder
         // Admin
         User::create([
             'name' => 'Admin User',
-            'email' => 'admin@example.com',
+            'email' => 'admin@wedding.com',
             'password' => 'password',
             'role' => 'admin',
             'is_active' => true,
@@ -30,7 +30,7 @@ class AdminUserSeeder extends Seeder
         // Editor
         User::create([
             'name' => 'Editor User',
-            'email' => 'editor@example.com',
+            'email' => 'editor@wedding.com',
             'password' => 'password',
             'role' => 'editor',
             'is_active' => true,

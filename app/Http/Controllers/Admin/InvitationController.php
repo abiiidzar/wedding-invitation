@@ -14,6 +14,7 @@ use App\Models\Story;
 use App\Models\Music;
 use App\View\InvitationTemplateResolver;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class InvitationController extends Controller
@@ -132,13 +133,13 @@ class InvitationController extends Controller
             'groom_nickname' => 'nullable|string|max:255',
             'groom_parents' => 'nullable|string',
             'groom_description' => 'nullable|string',
-            'groom_photo_upload' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'groom_photo_upload' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'groom_photo_url' => 'nullable|url',
             'bride_name' => 'required|string|max:255',
             'bride_nickname' => 'nullable|string|max:255',
             'bride_parents' => 'nullable|string',
             'bride_description' => 'nullable|string',
-            'bride_photo_upload' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'bride_photo_upload' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'bride_photo_url' => 'nullable|url',
             'wedding_date' => 'nullable|date',
             'quote' => 'nullable|string',
@@ -347,8 +348,39 @@ class InvitationController extends Controller
         $order = (int) $invitation->musics()->max('invitation_music.order') + 1;
         $invitation->musics()->attach($music->id, ['order' => $order, 'is_autoplay' => true]);
 
-        return back()->with('success', 'Musik berhasil ditambahkan ke undangan.');
+        return back()->with('success', 'Musik berhasil ditambahkan ke undangan.')->with('musicTab', true);
     }
+
+    public function previewMusic(Invitation $invitation, Music $music)
+    {
+        $this->authorizeOwner($invitation);
+        abort_unless($invitation->musics()->whereKey($music->id)->exists(), 404);
+
+        $disk = Storage::disk('public');
+        abort_if(str_starts_with($music->file_path, 'http') || !$disk->exists($music->file_path), 404);
+
+        // BinaryFileResponse handles browser byte-range requests when seeking.
+        return response()->file($disk->path($music->file_path))->setPrivate();
+    }
+
+    public function updateMusic(Request $request, Invitation $invitation, Music $music)
+    {
+        $this->authorizeOwner($invitation);
+        abort_unless($invitation->musics()->whereKey($music->id)->exists(), 404);
+
+        $settings = $request->validate([
+            'volume' => 'required|integer|between:0,100',
+            'start_seconds' => 'required|integer|between:0,2147483647',
+        ], [
+            'volume.*' => 'Pilih volume antara 0 dan 100%.',
+            'start_seconds.*' => 'Masukkan detik mulai berupa bilangan bulat minimal 0.',
+        ]);
+
+        $invitation->musics()->updateExistingPivot($music->id, $settings);
+
+        return back()->with('success', 'Pengaturan musik berhasil disimpan.')->with('musicTab', true);
+    }
+
     public function destroyMusic(Invitation $invitation, Music $music)
     {
         $this->authorizeOwner($invitation);

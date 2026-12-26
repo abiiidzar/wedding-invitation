@@ -65,7 +65,7 @@
                         required
                         autofocus
                         class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm font-poppins placeholder:text-white/20 focus:outline-none focus:border-[#D4AF37]/50 transition-colors"
-                        placeholder="admin@wedding.com"
+                        placeholder="superadmin@wedding.com"
                     >
                     @error('email')
                         <p class="text-red-400 text-xs mt-1">{{ $message }}</p>
@@ -120,7 +120,7 @@
                     &copy; {{ date('Y') }} Platform Undangan Digital. All rights reserved.
                 </p>
                 <p class="text-white/30 text-xs">
-                    admin@wedding.com
+                    superadmin@wedding.com
                 </p>
             </div>
         </div>

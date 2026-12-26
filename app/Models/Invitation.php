@@ -99,7 +99,7 @@ class Invitation extends Model
     public function musics()
     {
         return $this->belongsToMany(Music::class, 'invitation_music')
-                    ->withPivot('order', 'is_autoplay')
+                    ->withPivot('order', 'is_autoplay', 'volume', 'start_seconds')
                     ->orderBy('invitation_music.order');
     }
 

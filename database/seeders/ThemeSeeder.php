@@ -169,6 +169,8 @@ class ThemeSeeder extends Seeder
             Theme::create($theme);
         }
 
-        $this->command->info('✅ ' . count($themes) . ' themes seeded successfully!');
+        $this->call(ElegantWhiteThemeSeeder::class);
+
+        $this->command->info('Themes seeded successfully!');
     }
 }

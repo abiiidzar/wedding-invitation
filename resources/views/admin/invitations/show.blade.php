@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6" x-data="{ tab: 'settings' }">
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6" x-data="{ tab: '{{ session('musicTab') || $errors->hasAny(['volume', 'start_seconds']) ? 'music' : 'settings' }}' }">
 
     <!-- KIRI: Form Editor (2 Kolom lebar) -->
     <div class="xl:col-span-2 space-y-6">
@@ -106,6 +106,7 @@
                                 </div>
                                 <div x-show="photoType === 'upload'">
                                     <input type="file" name="groom_photo_upload" accept="image/*" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#F0D060]">
+                                    <p class="mt-1 text-xs text-white/40">Ukuran maksimal 10 MB. Format: JPG, PNG, atau WebP.</p>
                                 </div>
                                 <div x-show="photoType === 'url'" style="display: none;">
                                     <input type="url" name="groom_photo_url" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" placeholder="https://images.unsplash.com/...">
@@ -129,6 +130,7 @@
                                 </div>
                                 <div x-show="photoType === 'upload'">
                                     <input type="file" name="bride_photo_upload" accept="image/*" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#D4AF37] file:text-black hover:file:bg-[#F0D060]">
+                                    <p class="mt-1 text-xs text-white/40">Ukuran maksimal 10 MB. Format: JPG, PNG, atau WebP.</p>
                                 </div>
                                 <div x-show="photoType === 'url'" style="display: none;">
                                     <input type="url" name="bride_photo_url" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" placeholder="https://images.unsplash.com/...">
@@ -202,7 +204,20 @@
                                     <option value="{{ $val }}" class="bg-[#080508]">{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <input type="date" name="date" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" required>
+                            <label class="block text-xs text-white/70">
+                                Tanggal acara
+                                <input type="date" name="date" class="mt-1 block w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" required>
+                            </label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="text-xs text-white/70">
+                                    Jam mulai
+                                    <input type="time" name="time_start" required class="mt-1 block w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-2 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50">
+                                </label>
+                                <label class="text-xs text-white/70">
+                                    Jam selesai (opsional)
+                                    <input type="time" name="time_end" class="mt-1 block w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-2 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50">
+                                </label>
+                            </div>
                             <input type="text" name="location" class="w-full md:col-span-2 bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" placeholder="Lokasi" required>
                         </div>
                         <div class="flex justify-end mt-4">
@@ -364,21 +379,42 @@
                     </div>
                 </form>
             </div>
-            <!-- Sisa kode daftar musik tetap sama... -->
-             <div class="space-y-3">
+            <div class="space-y-3">
                 @forelse($invitation->musics as $music)
-                <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">🎵</div>
-                        <div>
-                            <p class="text-white text-sm font-medium">{{ $music->title }}</p>
-                            <audio controls class="h-8 mt-1" src="{{ $music->file_url }}"></audio>
+                <div class="glass-card rounded-2xl p-4 space-y-4" x-data="{ volume: {{ (int) ($music->pivot->volume ?? 100) }}, start: {{ (int) $music->pivot->start_seconds }}, duration: null }">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-white text-sm font-medium break-words">{{ $music->title }}</p>
+                            @if($loop->first)
+                                <p class="text-xs text-[#D4AF37]">Diputar di undangan</p>
+                            @endif
                         </div>
+                        <form action="{{ route('admin.invitations.musics.destroy', [$invitation, $music]) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-red-400 hover:text-red-300 text-xs" onclick="return confirm('Hapus musik ini?')">Hapus</button>
+                        </form>
                     </div>
-                    <form action="{{ route('admin.invitations.musics.destroy', [$invitation, $music]) }}" method="POST">
+                    <audio controls preload="metadata" class="w-full h-10"
+                           src="{{ str_starts_with($music->file_path, 'http') ? $music->file_url : route('admin.invitations.musics.preview', [$invitation, $music]) }}"
+                           x-ref="preview" x-effect="$el.volume = volume / 100"
+                           x-init="if ($el.readyState >= 1) duration = $el.duration"
+                           @loadedmetadata="duration = $el.duration"></audio>
+                    <form method="POST" action="{{ route('admin.invitations.musics.update', [$invitation, $music]) }}" class="grid gap-4 sm:grid-cols-2 items-end">
                         @csrf
-                        @method('DELETE')
-                        <button type="submit" class="text-red-400 hover:text-red-300 text-xs" onclick="return confirm('Hapus musik ini?')">Hapus</button>
+                        @method('PUT')
+                        <label class="text-sm text-white/80">Volume
+                            <span class="float-right text-[#D4AF37] tabular-nums" x-text="volume + '%'"></span>
+                            <input type="range" name="volume" min="0" max="100" x-model.number="volume" class="block h-11 w-full accent-[#D4AF37]">
+                        </label>
+                        <label class="text-sm text-white/80">Mulai dari (detik)
+                            <input type="number" name="start_seconds" required min="0" step="1" x-model.number="start"
+                                   :max="Number.isFinite(duration) ? Math.max(0, Math.ceil(duration) - 1) : null"
+                                   x-effect="if (duration && Number.isInteger(start) && start >= 0 && start < duration) $refs.preview.currentTime = start"
+                                   class="mt-1 block w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-2.5 text-white focus:border-[#D4AF37]">
+                        </label>
+                        <p x-show="duration && start >= duration" class="text-sm text-red-300">Detik mulai harus lebih kecil dari durasi lagu.</p>
+                        <button type="submit" class="sm:col-span-2 justify-self-end px-5 py-3 rounded-xl text-sm font-semibold bg-[#D4AF37] text-black hover:bg-[#F0D060]">Simpan pengaturan musik</button>
                     </form>
                 </div>
                 @empty

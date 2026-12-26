@@ -88,6 +88,8 @@ Route::middleware(['auth', 'user.active'])->group(function () {
 
                 // Music Routes
         Route::post('/invitations/{invitation}/musics', [InvitationController::class, 'storeMusic'])->name('invitations.musics.store');
+        Route::get('/invitations/{invitation}/musics/{music}/preview', [InvitationController::class, 'previewMusic'])->name('invitations.musics.preview');
+        Route::put('/invitations/{invitation}/musics/{music}', [InvitationController::class, 'updateMusic'])->name('invitations.musics.update');
         Route::delete('/invitations/{invitation}/musics/{music}', [InvitationController::class, 'destroyMusic'])->name('invitations.musics.destroy');
         // Guests Routes (Manual)
         Route::get('/guests', [GuestController::class, 'index'])->name('guests.index');

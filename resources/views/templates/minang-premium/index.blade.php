@@ -70,7 +70,7 @@
 
     <!-- Audio Element (Jika ada musik) -->
     @if($sections['music'])
-    <audio x-ref="audio" x-init="initMusic($el)" loop preload="none" src="{{ $invitation->musics->first()->file_url }}"></audio>
+    @include('front.invitation.audio', ['publicPlayer' => false])
     @endif
 
     <!-- Script Khusus Template Ini -->
