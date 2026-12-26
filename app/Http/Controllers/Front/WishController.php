@@ -15,7 +15,7 @@ class WishController extends Controller
      */
     public function index($slug, $token)
     {
-        $guest = Guest::where('token', $token)->firstOrFail();
+        $guest = Guest::forInvitationLink($slug, $token)->firstOrFail();
 
         $wishes = Wish::where('invitation_id', $guest->invitation_id)
             ->where('is_hidden', false)
@@ -31,7 +31,7 @@ class WishController extends Controller
      */
     public function store(StoreWishRequest $request, $slug, $token)
     {
-        $guest = Guest::where('token', $token)->firstOrFail();
+        $guest = Guest::forInvitationLink($slug, $token)->firstOrFail();
 
         $validated = $request->validated();
 
@@ -55,8 +55,12 @@ class WishController extends Controller
     /**
      * Tambah jumlah like pada ucapan.
      */
-    public function like(Wish $wish)
+    public function like(Request $request, Wish $wish)
     {
+        $token = $request->input('token');
+        abort_unless(is_string($token) && filled($token) && $wish->is_approved && ! $wish->is_hidden
+            && Guest::where('invitation_id', $wish->invitation_id)->where('token', $token)->exists(), 404);
+
         $wish->increment('likes');
 
         return response()->json([

@@ -63,6 +63,9 @@
             <div class="absolute inset-0 bg-white/25 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 skew-x-12"></div>
         </button>
 
+        @if ($isPreview)
+            <p class="mt-4 text-sm">{{ $mode === 'demo' ? 'Demo undangan' : 'Pratinjau pribadi' }}</p>
+        @endif
         <div class="mt-10 flex flex-col items-center gap-1.5">
             <div class="w-[1px] h-6 bg-gradient-to-b from-[#D4AF37]/60 to-transparent" style="animation: scroll-dot 1.8s ease-in-out infinite;"></div>
             <p class="text-white/20 text-[8px] tracking-[4px] uppercase font-poppins">Scroll</p>

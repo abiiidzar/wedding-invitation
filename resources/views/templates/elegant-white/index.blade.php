@@ -7,6 +7,7 @@
     @php
         $title = filled($invitation->title) ? $invitation->title : 'Undangan Pernikahan';
         $couple = $invitation->couple;
+        $isPreview = in_array($mode, ['demo', 'preview'], true);
         $groom = trim(filled($couple?->groom_nickname) ? $couple->groom_nickname : ($couple?->groom_name ?? ''));
         $bride = trim(filled($couple?->bride_nickname) ? $couple->bride_nickname : ($couple?->bride_name ?? ''));
         $eventDate = $mainEvent?->date?->copy()->locale('id');
@@ -38,6 +39,7 @@
         @include('templates.elegant-white.sections.cover')
         <main class="wedding-letter" id="letter-content" x-ref="content" tabindex="-1" hidden :hidden="!opened">
             @include('templates.elegant-white.sections.hero')
+            @includeWhen($isPreview, 'front.invitation.preview-actions')
             @includeWhen($sections['music'], 'templates.elegant-white.sections.music-player')
             @includeWhen(filled($couple?->quote), 'templates.elegant-white.sections.quote')
             @includeWhen($sections['couple'] && ($groom !== '' || $bride !== ''), 'templates.elegant-white.sections.couple-profile')
@@ -46,8 +48,12 @@
             @includeWhen($sections['timeline'], 'templates.elegant-white.sections.love-story')
             @includeWhen($photos->isNotEmpty(), 'templates.elegant-white.sections.gallery')
             @includeWhen($sections['gift'], 'templates.elegant-white.sections.wedding-gift')
-            @includeWhen($sections['rsvp'], 'templates.elegant-white.sections.rsvp-form')
-            @includeWhen($sections['wishes'], 'templates.elegant-white.sections.wish-board')
+            @if ($isPreview)
+                @include('front.invitation.preview-responses', ['partClass' => 'letter-part', 'headingClass' => ''])
+            @else
+                @includeWhen($sections['rsvp'], 'templates.elegant-white.sections.rsvp-form')
+                @includeWhen($sections['wishes'], 'templates.elegant-white.sections.wish-board')
+            @endif
             @include('templates.elegant-white.sections.footer')
         </main>
     </div>

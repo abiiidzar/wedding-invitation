@@ -15,9 +15,8 @@
                 <h2 class="font-playfair text-2xl text-white">{{ $invitation->title }}</h2>
                 <p class="text-white/40 text-sm mt-1">Slug: {{ $invitation->slug }}</p>
             </div>
-            @if($guest = $invitation->guests->first())
-            <a href="{{ route('invitation.show', ['slug' => $invitation->slug, 'token' => $guest->token]) }}" target="_blank" class="px-4 py-2 rounded-lg text-sm text-white hover:bg-white/5 border border-white/10 transition-colors">Lihat Preview</a>
-            @endif
+            @php $previewUrl = route('invitations.preview', $invitation); @endphp
+            <a href="{{ $previewUrl }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg text-sm text-white hover:bg-white/5 border border-white/10 transition-colors">Buka pratinjau</a>
         </div>
 
         @if (session('success'))
@@ -432,18 +431,13 @@
                     <div class="w-2.5 h-2.5 rounded-full bg-red-500"></div>
                     <div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
                     <div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
-                    <span class="text-white/30 text-xs ml-2">Live Preview Undangan</span>
+                    <span class="text-white/80 text-sm ml-2">Pratinjau pribadi</span>
                 </div>
                 <div class="bg-[#080508] h-[80vh] flex items-center justify-center">
-                    @php $guest = $invitation->guests->first(); @endphp
-                    @if($guest)
-                    <iframe src="{{ route('invitation.show', ['slug' => $invitation->slug, 'token' => $guest->token]) }}" class="w-full h-full border-none"></iframe>
-                    @else
-                    <p class="text-white/30 text-sm text-center p-4">Tambahkan minimal 1 tamu untuk melihat preview.</p>
-                    @endif
+                    <iframe src="{{ $previewUrl }}" title="Pratinjau pribadi undangan" class="w-full h-full border-none"></iframe>
                 </div>
             </div>
-            <p class="text-white/30 text-xs text-center mt-2">Preview akan otomatis update setiap kali Anda menyimpan perubahan.</p>
+            <p class="text-white/80 text-sm text-center mt-2">Pratinjau diperbarui setelah perubahan disimpan.</p>
         </div>
     </div>
 

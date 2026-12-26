@@ -76,7 +76,7 @@ class InvitationController extends Controller
         $this->authorizeOwner($invitation);
 
         // Load relasi yang dibutuhkan di halaman show
-        $invitation->load(['couple', 'events', 'stories', 'galleries', 'gifts', 'guests', 'musics']);
+        $invitation->load(['couple', 'events', 'stories', 'galleries', 'gifts', 'musics']);
 
         // Ambil daftar tema untuk dropdown di tab Pengaturan Dasar
         $themes = $this->availableThemes($invitation);

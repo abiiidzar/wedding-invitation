@@ -15,7 +15,7 @@ class RSVPController extends Controller
      */
     public function store(StoreRSVPRequest $request, $slug, $token)
     {
-        $guest = Guest::where('token', $token)->firstOrFail();
+        $guest = Guest::forInvitationLink($slug, $token)->firstOrFail();
 
         // Cek apakah tamu sudah pernah RSVP
         if ($guest->hasRsvped()) {

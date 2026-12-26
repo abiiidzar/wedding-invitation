@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Total: 43/94 task (45,74%). Menunggu persetujuan untuk Task 6.1.
+**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Phase 6 selesai (7/7). Total: 50/110 task (45,45%). Penambahan 16 task di [Phase 10](#phase-10-dashboard-dan-ruang-kerja-undangan) memperluas cakupan tanpa mengurangi pekerjaan yang sudah selesai. Menunggu persetujuan untuk Task 7.1.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -570,13 +570,78 @@ Tautan tamu yang sama merender Blade dan CSS tema tujuan pada kedua arah. `invit
 
 **Hasil:** Pengunjung dapat membandingkan demo dengan data contoh. Pratinjau pribadi hanya menampilkan template yang ditetapkan admin. Akses pelanggan dibuka setelah pemeriksaan hak akses Phase 8 dan 9 tersedia.
 
-- [ ] **6.1** Tentukan alur demo publik dan pratinjau pribadi.
-- [ ] **6.2** Siapkan data contoh yang sama untuk semua demo.
-- [ ] **6.3** Buat route demo, misalnya `/demo/minang-premium` dan `/demo/elegant-white`.
-- [ ] **6.4** Buat controller pratinjau.
-- [ ] **6.5** Buat pratinjau pribadi yang hanya dapat diakses oleh pengguna yang berhak.
-- [ ] **6.6** Pisahkan aksi demo publik menuju pilihan layanan dari pratinjau pribadi tanpa tombol ganti tema.
-- [ ] **6.7** Pastikan pratinjau tidak mengubah undangan aktif, statistik tamu, RSVP, atau ucapan asli.
+- [x] **6.1** Tentukan alur demo publik dan pratinjau pribadi.
+- [x] **6.2** Siapkan data contoh yang sama untuk semua demo.
+- [x] **6.3** Buat route demo, misalnya `/demo/minang-premium` dan `/demo/elegant-white`.
+- [x] **6.4** Buat controller pratinjau.
+- [x] **6.5** Buat pratinjau pribadi yang hanya dapat diakses oleh pengguna yang berhak.
+- [x] **6.6** Pisahkan aksi demo publik menuju pilihan layanan dari pratinjau pribadi tanpa tombol ganti tema.
+- [x] **6.7** Pastikan pratinjau tidak mengubah undangan aktif, statistik tamu, RSVP, atau ucapan asli.
+
+### 6.1: Alur demo dan pratinjau (keputusan, belum diimplementasikan)
+
+Saat ini tombol Lihat Preview dan iframe admin memakai `guests->first()` dan `invitation.show`. Memuat iframe saja dapat menandai tamu sebagai sudah membuka undangan atau menaikkan `total_views`. Tanpa tamu, pratinjau tidak tersedia. Kedua titik masuk harus beralih bersama ke jalur pribadi pada 6.5.
+
+| Mode | Titik masuk dan data | Hasil |
+|---|---|---|
+| `demo` (baru) | Katalog atau `GET /demo/{slugTema}`, tanpa login. Satu set data sintetis yang sama untuk semua desain, tanpa membaca undangan pelanggan. | Lihat desain, kembali membandingkan atau pilih layanan untuk tema itu di katalog Phase 7. Tidak menetapkan tema atau membuat pesanan. |
+| `preview` (baru) | Dari undangan terpilih, buka `GET /invitations/{invitation}/preview` setelah login dan pemeriksaan izin. Gunakan konten dan pengaturan terakhir yang tersimpan, termasuk draf tanpa tamu. | Lihat hasil dengan tema yang ditetapkan, lalu kembali ke ruang kerja. Tanpa pilihan layanan, ganti tema atau publikasi. |
+| `guest` (tetap) | `/invitation/{slug}/{token}` dengan tamu yang cocok pada undangan tersebut. | Template undangan, kunjungan dan interaksi tamu asli. |
+| `public` (tetap) | Route yang sama tetap memerlukan segmen `{token}`. Bila token diteruskan middleware tetapi tidak cocok dengan tamu undangan, controller memakai `front.invitation.show`. | Jalur lama tanpa identitas tamu, bukan cara membuka demo atau pratinjau. |
+
+**Pemilihan tema dan akses**
+
+- Demo hanya untuk tema aktif dengan tampilan sendiri (`resolve` dengan `allowLegacy: false`). Pratinjau membaca tema dari undangan, mengikuti aturan tamu termasuk alias lama. Tema tidak tersedia menghasilkan 404, bukan desain pengganti. Parameter URL tidak dapat mengganti mode atau menimpa tema pribadi.
+- Phase 6 membatasi pratinjau pada akun admin aktif yang berwenang. Periksa akses admin dan cakupan undangan pada setiap permintaan, termasuk iframe dan URL langsung (aturan detail saat ini: pemilik atau `super_admin`). Arahkan pengguna anonim ke login dan tolak akses di luar izin dengan 403. Jangan simpan respons pribadi di cache bersama.
+- Setelah Phase 8 dan 9, pelanggan kedua layanan hanya dapat meninjau undangan sendiri. Revisi dan persetujuan Terima Beres dilakukan di luar tampilan tamu. Pada 10.17, gunakan URL pribadi yang sama untuk ukuran ponsel, desktop dan layar penuh; muat ulang setelah penyimpanan berhasil.
+
+**Batas interaksi kedua mode baru**
+
+- Server menetapkan `$mode` secara eksplisit. `InvitationTemplateData::make()` saat ini mengartikan tamu null sebagai `public`, jadi null saja tidak cukup. Gunakan kontrak data bersama, `$guest = null`, token null dan sapaan generik. Jangan membuat tamu atau memanggil `Front\InvitationController::show()` untuk merender pratinjau atau demo.
+- Beri penanda Demo atau Pratinjau pribadi. Pertahankan pembukaan, navigasi, musik, hitung mundur dan galeri sesuai data. Tunjukkan data pribadi yang belum lengkap tanpa mengisinya dengan contoh. Demo tidak memuat rekening atau QR pembayaran nyata.
+- Bila section aktif, tampilkan RSVP dan ucapan sebagai contoh hanya-baca dengan keterangan bahwa respons tidak dikirim. Jangan memuat ucapan asli, ID ucapan asli, log kunjungan atau aksi suka. Route baru hanya membaca. Endpoint penulisan harus memeriksa hak interaksi tamu di server, bukan mengandalkan tombol nonaktif atau nilai `mode` dari klien. Perhatikan khusus `POST /wishes/{wish}/like` yang saat ini hanya menerima ID ucapan.
+
+**Penerimaan 6.7:** Uji kedua desain, alias lama, tema tidak tersedia, akses lintas akun, undangan tanpa tamu dan dengan tamu. Bandingkan sebelum dan sesudah membuka serta memuat ulang tab dan iframe: konten, tema, publikasi, statistik, log, RSVP, ucapan dan jumlah suka harus tetap sama. Periksa juga permintaan jaringan dan regresi jalur `guest` serta `public` dengan data sintetis.
+
+**Verifikasi 6.1:** Alur dicocokkan dengan `PRODUCT.md`, `routes/web.php`, `CheckGuestToken`, controller undangan frontend dan admin, Blade detail admin, `InvitationTemplateData`, `InvitationTemplateResolver`, `WishController` dan target 10.17. Pemeriksaan statis dan dokumentasi saja. Perilaku aplikasi belum berubah.
+
+### 6.2: Data demo bersama
+
+`App\View\InvitationDemoData::make()` membuat model baru di memori setiap kali dipanggil. Gunakan hasilnya langsung sebagai data Blade untuk tema yang dipilih terpisah. Mode `demo` bukan jalur lama `public` (`isPublic` false); tamu dan token null. Data Arga dan Laras mencakup profil, kutipan, akad dan resepsi pada Sabtu setelah tiga bulan dari hari ini (WIB), dua cerita, dua ilustrasi lokal di `public/demo/` serta hadiah `DEMO-XXXX` tanpa QR. Pengaturan mengikuti bawaan bersama. Musik nonaktif karena belum ada audio demo. Jangan mengambil media pelanggan.
+
+**Verifikasi 6.2:** `php vendor/bin/phpunit --do-not-cache-result tests/Feature/InvitationDemoDataTest.php` lulus (2 tes, 39 asersi), termasuk pergantian tahun, isolasi antarsalinan dan render Minang Premium serta Elegant White tanpa kueri database. PHPUnit terarah 42/42 (952 asersi), Node 20/20, lint PHP, pembacaan XML kedua SVG dan build `npm run build -- --no-emptyOutDir` berhasil. Peringatan lama `@import` di `resources/css/app.css:7` tetap ada. Render Blade tanpa Vite, belum menguji browser. Route, controller dan tampilan interaksi hanya-baca belum diterapkan.
+
+### 6.3: Route demo publik
+
+`GET /demo/{slugTema}` (`demo.show`) memakai `InvitationDemoData::make()` tanpa login atau token. Hanya tema aktif terdaftar dengan Blade sendiri yang dapat dibuka. Resolver memeriksa slug tanpa alias lama. Handler sementara di `routes/web.php` akan dipindahkan ke controller pada 6.4. Route tamu tetap terpisah.
+
+**Verifikasi 6.3:** `php artisan route:list --path=demo -v` menampilkan satu route GET/HEAD dengan middleware `web`. Dua tes HTTP (37 asersi) mencakup Minang Premium, Elegant White, parameter yang tidak boleh menimpa mode, token atau tema, nol undangan dan tamu baru, 404 untuk tema tidak tersedia dan 405 untuk POST. PHPUnit terarah 44/44 (989 asersi, SQLite `:memory:`), Node 20/20, lint PHP dan build `npm run build -- --no-emptyOutDir` berhasil dengan peringatan lama `@import` di `resources/css/app.css:7`. Render HTTP tanpa Vite, belum diuji di browser. Pemeriksaan isolasi lengkap tetap pada 6.7.
+
+### 6.4: Controller pratinjau
+
+`Front\InvitationPreviewController::demo()` menggantikan closure 6.3. URL, nama route, pemeriksaan tema aktif tanpa alias, dan data dari `InvitationDemoData::make()` tetap sama. Pratinjau pribadi dan penggantian tautan serta iframe admin menunggu 6.5.
+
+**Verifikasi 6.4:** `php artisan route:list --path=demo -v` menunjukkan `demo.show` menuju `Front\InvitationPreviewController@demo` dengan middleware `web`. PHPUnit terarah 44/44 (989 asersi, SQLite `:memory:`), termasuk tes HTTP kedua demo dan regresi undangan lama. Node 20/20, lint PHP kedua file dan `npm run build -- --no-emptyOutDir` berhasil. Peringatan lama `@import` di `resources/css/app.css:7` tetap ada. Render HTTP tanpa Vite, belum diuji di browser.
+
+### 6.5: Pratinjau pribadi
+
+Tombol dan iframe detail admin memakai `GET /invitations/{invitation}/preview` (`invitations.preview`) tanpa memuat daftar tamu. Akun aktif `admin` pemilik atau `super_admin` melihat data tersimpan dengan tema yang ditetapkan, termasuk alias lama. Respons `private, no-store`, mode `preview`, tanpa tamu atau token. Akun nonaktif mengikuti middleware yang mengeluarkan pengguna dan mengarahkannya ke login.
+
+**Verifikasi 6.5:** `php artisan route:list --name=invitations.preview -v` memastikan middleware login, akun aktif, role dan kepemilikan. Tes HTTP `private_preview` lulus (23 asersi, SQLite `:memory:`), termasuk tanpa tamu, parameter diabaikan, alias nonaktif, akses lintas akun, editor, super admin dan tema hilang.
+
+### 6.6: Aksi sesuai mode
+
+Sampul kedua tema menandai mode. Setelah hero, demo membuka pilihan Buat Sendiri atau Terima Beres di halaman yang sama tanpa penyimpanan, harga atau pesanan. Hubungkan ke katalog pada Phase 7. Pratinjau pribadi tidak menawarkan layanan atau ganti tema. Tautan kembali ke editor hanya tampil di luar iframe. RSVP dan ucapan memakai contoh statis sesuai pengaturan section, bukan form tamu.
+
+**Verifikasi 6.6:** PHPUnit tiga suite data dan ketersediaan 37/37 (974 asersi). Edge headless 8/8 (390 dan 1440 px, kedua tema dan mode) memakai HTML Blade sintetis dengan bundle lokal, tanpa permintaan tamu, form respons atau overflow horizontal terukur. Cuplikan ponsel diperiksa. Detektor Impeccable tanpa temuan. Pengujian browser terpisah dari autentikasi HTTP Laravel.
+
+### 6.7: Isolasi pratinjau dan demo
+
+RSVP, baca dan kirim ucapan serta log kunjungan memerlukan token tamu yang cocok dengan slug undangan. `POST /wishes/{wish}/like` tetap memakai URL lama tetapi kini memerlukan `token` tamu undangan terkait di badan JSON dan ucapan yang disetujui serta tidak disembunyikan. Terapkan bundle Vite baru bersama backend. Halaman tamu yang masih memakai JS lama perlu dimuat ulang. Jalur tampilan `public` tetap ada, tetapi log tanpa tamu yang cocok tidak disimpan.
+
+**Verifikasi 6.7:** Tes HTTP `preview_and_demo` lulus 4/4 (188 asersi, Minang Premium, kedua alias dan Elegant White). Dua putaran akses detail admin dan URL pratinjau, ditambah demo untuk kedua tema langsung, tidak mengubah snapshot 14 tabel termasuk undangan terbit, tema, konten, pengaturan, tamu, log, RSVP, ucapan dan suka. Tes `guest_actions` memeriksa penolakan token tidak sesuai, suka tanpa token dan ucapan tersembunyi. Regresi terarah termasuk musik 51/51 (1.264 asersi, SQLite `:memory:`), Node 20/20, lint PHP, `git diff --check` dan build `npm run build -- --no-emptyOutDir` berhasil. Peringatan lama `@import` tetap ada.
+
+Edge headless 10/10 dengan bundle akhir: delapan halaman pada 390 x 844 dan 1440 x 844 serta dua iframe 390 px. Tautan editor tersembunyi dalam iframe. Tidak ada permintaan ke endpoint tamu atau exception JS yang teramati. HTML Blade sintetis disajikan lokal, bukan sesi login browser langsung ke Laravel. Tidak ada tautan tamu nyata atau perangkat fisik yang diuji.
 
 ## Phase 7: Katalog publik dan pilihan layanan
 
@@ -612,15 +677,71 @@ Tautan tamu yang sama merender Blade dan CSS tema tujuan pada kedua arah. `invit
 - [ ] **9.4** Terapkan izin edit konten dan publikasi sesuai layanan, status pembayaran, masa aktif dan batas paket.
 - [ ] **9.5** Uji kedua layanan pada satu akun, termasuk pembatasan perubahan tema dan akses pratinjau pribadi.
 
-## Phase 10: Dashboard pelanggan
+## Phase 10: Dashboard dan ruang kerja undangan
 
-**Hasil:** Satu dashboard menyesuaikan menu dan aksi dengan undangan yang dipilih.
+**Hasil:** Admin dan pelanggan memilih undangan sekali. Saat berpindah dari editor ke daftar tamu, membagikan tautan atau memeriksa RSVP, mereka tetap bekerja pada pasangan yang sama. Pekerjaan berulang seperti menambahkan ratusan nama tidak memerlukan satu formulir per orang.
+
+**Status:** Rencana, belum diimplementasikan. Nomor 10.1–10.5 tetap menjadi acuan hasil untuk pelanggan. Urutan kerja yang diusulkan: audit 10.6, rancangan 10.1, fondasi 10.7–10.9, tamu dan distribusi 10.10–10.15, editor 10.16–10.19, integrasi layanan 10.2–10.4, lalu 10.20, 10.5 dan 10.21. Setiap task tetap memerlukan persetujuan terpisah.
+
+### Pembagian halaman
+
+| Halaman | Tujuan | Batas tanggung jawab |
+|---|---|---|
+| Dashboard | Cari undangan, lihat status dan lanjutkan pekerjaan terakhir. | Admin melihat pesanan dalam cakupan izinnya. Pelanggan hanya melihat miliknya. Jika hanya ada satu undangan, sediakan akses langsung. |
+| Ruang kerja | Ringkasan, Edit Undangan, Daftar Tamu, Bagikan, RSVP & Ucapan, Pengaturan. | Tampilkan nama pasangan dan pemilih undangan secara konsisten. Jangan meminta pengguna memilih pasangan lagi di dalam form. |
+| Editor | Mengisi konten dan memeriksa hasilnya. | Navigasi bagian menggantikan sidebar global selama mengedit. Sediakan jalan kembali ke ruang kerja tanpa kehilangan konteks. |
+
+Gunakan pratinjau pribadi Phase 6, izin Phase 8 dan aturan layanan Phase 9. Phase 11 menangani pesanan, pembayaran, pemberian akses dan persetujuan oleh admin. Jangan membuat sistem login, pemeriksaan izin atau pemutar musik kedua. Pengaturan paket dan tema bukan hak pelanggan.
+
+### Hasil untuk pelanggan
 
 - [ ] **10.1** Rancang ringkasan pesanan, pemilihan undangan milik sendiri, status, masa aktif dan template terkunci.
 - [ ] **10.2** Sediakan editor konten, progres kelengkapan, pratinjau dan publikasi untuk Buat Sendiri.
 - [ ] **10.3** Sediakan pratinjau, permintaan revisi dan persetujuan untuk Terima Beres tanpa editor konten.
-- [ ] **10.4** Sediakan daftar tamu, distribusi tautan, RSVP, ucapan, statistik dan kontak admin pada kedua layanan.
+- [ ] **10.4** Hubungkan fitur tamu, distribusi, RSVP, ucapan dan statistik dari 10.10–10.15 ke kedua layanan. Sediakan kontak admin.
 - [ ] **10.5** Uji dashboard ponsel dan desktop, termasuk perpindahan antarundangan dengan layanan berbeda.
+
+### Audit dan fondasi admin
+
+- [ ] **10.6** Petakan seluruh halaman admin, fitur, hak akses dan langkah kerja saat ini. Catat berapa kali pengguna harus memilih ulang pasangan, berpindah halaman atau mengulang input. Tentukan fitur yang dipertahankan, digabung atau diusulkan untuk dihapus, tanpa menghapusnya saat audit.
+- [ ] **10.7** Buat rancangan desktop dan ponsel untuk dashboard, ruang kerja dan editor. Bandingkan tampilan terang netral beraksen bronze dengan penyempurnaan tema gelap saat ini. Minta persetujuan visual sebelum implementasi. Desain admin tidak mengubah tampilan undangan tamu.
+- [ ] **10.8** Siapkan layout dan komponen Blade bersama: navigasi mobile, tabel, form berlabel, tombol, panel tambah/edit, keadaan kosong, indikator proses dan satu notifikasi per aksi. Tampilkan kesalahan pada kolom terkait dengan fokus keyboard yang jelas.
+- [ ] **10.9** Terapkan dashboard dan ruang kerja per undangan. Gunakan konteks URL, misalnya `/admin/invitations/{invitation}/guests`. Periksa hak akses dan hubungan data dengan undangan di server pada setiap aksi. Pertahankan bagian aktif, pencarian dan filter saat menyimpan, memuat ulang atau kembali.
+
+### Prioritas: daftar tamu dan distribusi
+
+**Alur utama:** pilih undangan → Daftar Tamu → tempel daftar → periksa hasil → simpan sekaligus → bagikan. Pengguna tidak wajib memiliki file Excel atau nomor WhatsApp. `GuestController::import()` saat ini baru menerima array sederhana dan belum terhubung ke route atau UI. Evaluasi sebelum digunakan kembali, bukan langsung membuka endpoint lama.
+
+- [ ] **10.10** Sediakan pencarian, filter kategori dan status RSVP, jumlah tamu serta sisa kuota. Tambah dan edit lewat panel di halaman yang sama. Nama wajib, nomor WhatsApp opsional, kategori dapat memakai nilai bawaan. Sediakan **Simpan & Tambah Lagi** tanpa memilih ulang pasangan.
+- [ ] **10.11** Terima tempelan satu nama per baris dari WhatsApp atau Notes dan beberapa kolom dari Excel atau Google Sheets. Sediakan kategori default untuk satu kelompok. Bersihkan spasi dan baris kosong, pertahankan nama asli dan normalisasi nomor tanpa kehilangan nol awal.
+- [ ] **10.12** Tampilkan hasil pemeriksaan sebelum menyimpan: jumlah valid, kemungkinan ganda, baris bermasalah dan sisa kuota. Periksa duplikasi di dalam daftar dan terhadap tamu undangan aktif. Izinkan koreksi, lewati baris atau konfirmasi dua orang bernama sama. Membatalkan tidak menulis data.
+- [ ] **10.13** Simpan hanya baris yang dikonfirmasi. Validasi ulang izin, data dan kuota di server saat menyimpan. Cegah duplikasi akibat klik ganda atau pengiriman ulang. Pastikan setiap tamu baru mendapat token unik dan tautan lama tetap berlaku. Laporkan jumlah tersimpan dan dilewati, lalu tawarkan **Bagikan Undangan**.
+- [ ] **10.14** Tambahkan impor CSV/XLSX dengan contoh berkas yang dapat diunduh. Gunakan pemeriksaan dan konfirmasi yang sama dengan tempel massal. Uji nama berkoma, karakter Indonesia, nomor dengan nol awal dan kolom kosong.
+- [ ] **10.15** Sediakan salin tautan dan buka WhatsApp per tamu dengan pratinjau pesan berisi nama tamu, pasangan dan URL personal. Untuk pilihan massal, sediakan salin tautan, ubah kategori, ekspor dan hapus dengan konfirmasi jumlah serta dampaknya. Tampilkan RSVP, ucapan dan statistik undangan aktif. Membuka WhatsApp bukan bukti pesan terkirim.
+
+### Editor dan halaman admin lainnya
+
+- [ ] **10.16** Pisahkan Blade editor per bagian. Gunakan navigasi vertikal, form fleksibel dan pratinjau 360–400 px bila ruang mencukupi. Pada layar sempit gunakan pemilih bagian dan pratinjau layar penuh. Pertahankan bagian aktif setelah simpan, buka bagian yang gagal validasi dan peringatkan bila ada perubahan belum disimpan.
+- [ ] **10.17** Integrasikan pratinjau Phase 6 tanpa tamu pertama. Sediakan pilihan ukuran ponsel/desktop dan perbarui setelah simpan. Uji undangan tanpa tamu dan pastikan pratinjau tidak mencatat kunjungan atau respons nyata.
+- [ ] **10.18** Sederhanakan form mempelai, acara, cerita dan hadiah. Buka kolom tambahan saat diperlukan, ringkas acara yang tidak diedit, sediakan alamat serta tautan peta, dan izinkan koreksi cerita atau rekening tanpa menghapus lalu membuat ulang.
+- [ ] **10.19** Dukung pemilihan beberapa foto sekaligus, status per file, coba ulang kegagalan, pengurutan dan hapus terpilih dengan konfirmasi. Tampilkan lagu aktif lebih dahulu dan izinkan pergantian tanpa menghapus lagu lama. Pertahankan volume, detik mulai dan pratinjau audio per lagu.
+- [ ] **10.20** Terapkan pola navigasi dan komponen bersama ke halaman admin lain hasil audit, termasuk pengelolaan pengguna. Pisahkan menu global dari tindakan per undangan. Pertahankan akses lama selama transisi sampai penggantinya teruji; jangan menghapus fitur tanpa persetujuan.
+- [ ] **10.21** Uji alur lengkap dan migrasi bertahap dengan data sintetis. Bandingkan langkah sebelum/sesudah, cek isolasi dua undangan, kuota, pengiriman ulang, dan kompatibilitas URL, token, konten, media, pengaturan musik, RSVP serta ucapan lama.
+
+### Target penerimaan
+
+Target berikut belum merupakan hasil pengujian. Ukur pada lebar 375, 768, 1024 dan 1440 px, termasuk navigasi keyboard dan sentuh.
+
+| Skenario | Target |
+|---|---|
+| Melanjutkan pekerjaan dari dashboard | Buka undangan terakhir dalam maksimal dua klik. Tidak memilih ulang pasangan saat pindah dari editor ke tamu. |
+| Menambahkan 100 nama valid dalam batas kuota | Satu kali tempel, periksa dan konfirmasi. Tidak perlu membuka 100 form. |
+| Daftar berisi nama sama, nomor salah atau melebihi kuota | Masalah terlihat sebelum simpan. Koreksi tidak menghilangkan baris lain dan kuota tidak terlampaui. |
+| Membagikan tautan | Buka WhatsApp dalam maksimal dua klik dari daftar tamu. Nama dan token selalu milik tamu yang dipilih. |
+| Menambahkan 20 foto sesuai batas paket | Satu kali pilih berkas. Kegagalan satu foto tidak mengharuskan unggah ulang foto yang berhasil. |
+| Memeriksa hasil edit | Pratinjau satu klik tanpa membuat tamu. Setelah simpan atau gagal validasi, bagian terkait tetap terbuka. |
+
+**Usulan lanjutan di luar hitungan:** edit tamu seperti spreadsheet, simpan otomatis, tema terang/gelap yang dapat dipilih, serta pengiriman WhatsApp massal melalui layanan resmi. Evaluasi setelah alur utama teruji. Pertahankan Laravel, Blade, Tailwind dan Alpine.js sebagai dasar; tidak ada keputusan menambah framework pada tahap ini.
 
 ## Phase 11: Pengelolaan pesanan admin
 

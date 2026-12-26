@@ -11,6 +11,7 @@ use Database\Seeders\ThemeSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Js;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class InvitationTemplateAvailabilityTest extends TestCase
@@ -35,6 +36,74 @@ class InvitationTemplateAvailabilityTest extends TestCase
     private function invitation(Theme $theme): Invitation
     {
         return Invitation::create(['title' => 'Simulasi', 'theme_id' => $theme->id, 'user_id' => auth()->id()]);
+    }
+
+    public function test_private_preview_checks_access_and_uses_the_assigned_theme_without_guests(): void
+    {
+        $owner = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($owner);
+        $invitation = $this->invitation($this->theme('minangkabau-emas', false));
+        $url = route('invitations.preview', $invitation);
+        $this->get(route('admin.invitations.show', $invitation))->assertOk()
+            ->assertSee('href="'.$url.'"', false)->assertSee('<iframe src="'.$url.'"', false);
+        $response = $this->get($url.'?theme=elegant-white&mode=guest&token=ignored')->assertOk()
+            ->assertViewIs('templates.minang-premium.index')->assertViewHas('mode', 'preview')
+            ->assertViewHas('isPublic', false)->assertViewHas('invitationConfig', fn ($config) => $config['token'] === null);
+        $response->assertSee('Pratinjau pribadi')->assertSee('Belum diisi: data mempelai dan jadwal acara.')
+            ->assertSee(route('admin.invitations.show', $invitation))->assertDontSee('service_type')
+            ->assertDontSee('rsvpForm(')->assertDontSee('wishBoard(');
+        $this->assertNull($response->viewData('guest'));
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
+        $this->assertDatabaseCount('guests', 0);
+
+        auth()->logout();
+        $this->get($url)->assertRedirect(route('login'));
+        foreach (['admin', 'editor'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role, 'is_active' => true]))->get($url)->assertForbidden();
+        }
+        $this->actingAs(User::factory()->create(['role' => 'super_admin', 'is_active' => false]))
+            ->get($url)->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create(['role' => 'super_admin', 'is_active' => true]))->get($url)->assertOk();
+        $invitation->update(['theme_id' => $this->theme('missing-template')->id]);
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_public_demo_uses_only_sample_data_and_the_requested_design(): void
+    {
+        foreach (['minang-premium', 'elegant-white'] as $slug) {
+            $this->theme($slug);
+            $url = route('demo.show', ['slugTema' => $slug], false);
+            $this->assertSame("/demo/$slug", $url);
+            $this->get($url.'?mode=guest&token=ignored&theme=other')
+                ->assertOk()->assertViewIs("templates.$slug.index")
+                ->assertViewHas('mode', 'demo')
+                ->assertViewHas('invitation', fn (Invitation $invitation) => ! $invitation->exists)
+                ->assertViewHas('invitationConfig', fn (array $config) => $config['token'] === null)
+                ->assertSee('Arga Pradana')->assertSee('Laras Wulandari')
+                ->assertSee('Demo undangan')->assertSee('Pilih layanan untuk tema ini')
+                ->assertSee('self_service')->assertSee('full_service')->assertDontSee('Kembali ke editor')
+                ->assertSee('Contoh jawaban')->assertSee('Contoh ucapan')
+                ->assertDontSee('rsvpForm(')->assertDontSee('wishBoard(')
+                ->assertSee("themes/$slug/css/style.css");
+        }
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('invitations', 0);
+        $this->assertDatabaseCount('guests', 0);
+        $this->post('/demo/elegant-white')->assertMethodNotAllowed();
+    }
+
+    public function test_demo_requires_an_active_registered_theme_with_its_own_view(): void
+    {
+        $this->theme('minang-premium', false);
+        $this->theme('minangkabau-emas');
+        $this->theme('minangkabau-hijau');
+        $this->theme('classic-white');
+
+        foreach (['minang-premium', 'elegant-white', 'minangkabau-emas', 'minangkabau-hijau',
+            'classic-white', 'Elegant_White', 'elegant-white/extra'] as $slug) {
+            $this->get("/demo/$slug")->assertNotFound();
+        }
     }
 
     public function test_elegant_white_registration_preserves_existing_themes_and_admin_changes(): void
@@ -177,6 +246,72 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $invitation->musics()->create(['title' => 'Audio simulasi', 'file_path' => 'musik/simulasi.mp3']);
 
         return $invitation;
+    }
+
+    #[TestWith(['minang-premium'])]
+    #[TestWith(['minangkabau-emas'])]
+    #[TestWith(['minangkabau-hijau'])]
+    #[TestWith(['elegant-white'])]
+    public function test_preview_and_demo_preserve_published_content_and_guest_activity(string $slug): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+        $invitation = $this->populatedInvitation($slug);
+        $invitation->update(['published_at' => now(), 'is_active' => true]);
+        $invitation->settings()->create(['key' => 'allow_wishes', 'value' => false]);
+        $first = $invitation->guests()->create(['name' => 'Tamu belum membuka']);
+        $guest = $invitation->guests()->create(['name' => 'Tamu sudah menjawab']);
+        $params = [$invitation->slug, $guest->token];
+        $this->get(route('invitation.show', $params))->assertOk()->assertDontSee('Pilih layanan untuk tema ini');
+        $this->postJson(route('front.visitor.log', $params), ['duration' => 30])->assertOk();
+        $this->postJson(route('front.rsvp.store', $params), ['attendance' => 'hadir', 'guest_count' => 2])->assertOk();
+        $wish = $this->postJson(route('front.wishes.store', $params), ['message' => 'Pesan asli tamu'])->assertOk()->json('wish.id');
+        $this->postJson(route('front.wishes.like', $wish), ['token' => $guest->token])->assertOk();
+
+        $snapshot = fn () => collect(['invitations', 'themes', 'couples', 'events', 'stories', 'galleries', 'gifts',
+            'musics', 'invitation_music', 'settings', 'guests', 'visitor_logs', 'rsvps', 'wishes'])
+            ->mapWithKeys(fn ($table) => [$table => DB::table($table)->get()->toJson()])->all();
+        $before = $snapshot();
+        $this->travel(1)->hour();
+        $url = route('invitations.preview', $invitation);
+        $theme = $slug === 'elegant-white' ? $slug : 'minang-premium';
+        for ($i = 0; $i < 2; $i++) {
+            $this->get(route('admin.invitations.show', $invitation))->assertOk()
+                ->assertSee('href="'.$url.'"', false)->assertSee('<iframe src="'.$url.'"', false)->assertDontSee($first->token);
+            $this->get($url)->assertOk()->assertViewIs("templates.$theme.index")
+                ->assertSee('Ali Simulasi')->assertSee('Contoh jawaban')->assertDontSee('Contoh ucapan')
+                ->assertDontSee('service_type')->assertDontSee('rsvpForm(')->assertDontSee('wishBoard(')
+                ->assertDontSee($first->token)->assertDontSee($guest->token)->assertDontSee('Pesan asli tamu');
+            if ($slug === $theme) {
+                $this->get(route('demo.show', $slug))->assertOk()->assertSee('Arga Pradana')
+                    ->assertDontSee('Ali Simulasi')->assertDontSee($first->token)->assertDontSee('Pesan asli tamu');
+            }
+            $this->assertSame($before, $snapshot());
+        }
+    }
+
+    public function test_guest_actions_require_a_matching_invitation_and_guest(): void
+    {
+        $invitation = $this->invitation($this->theme('elegant-white'));
+        $guest = $invitation->guests()->create(['name' => 'Tamu']);
+        $other = $this->invitation($invitation->theme)->guests()->create(['name' => 'Tamu lain']);
+        $wish = $invitation->wishes()->create(['guest_id' => $guest->id, 'guest_name' => $guest->name,
+            'message' => 'Selamat', 'is_approved' => true, 'likes' => 3]);
+        $like = route('front.wishes.like', $wish);
+        $this->postJson($like)->assertNotFound();
+        foreach (['preview', $other->token] as $token) {
+            $params = [$invitation->slug, $token];
+            $this->postJson(route('front.rsvp.store', $params), ['attendance' => 'hadir', 'guest_count' => 1])->assertNotFound();
+            $this->getJson(route('front.wishes.index', $params))->assertNotFound();
+            $this->postJson(route('front.wishes.store', $params), ['message' => 'Uji'])->assertNotFound();
+            $this->postJson(route('front.visitor.log', $params))->assertNotFound();
+            $this->postJson($like, compact('token'))->assertNotFound();
+        }
+        $wish->update(['is_hidden' => true]);
+        $this->postJson($like, ['token' => $guest->token])->assertNotFound();
+        $this->assertSame(3, $wish->fresh()->likes);
+        $this->assertDatabaseCount('visitor_logs', 0);
+        $this->assertDatabaseCount('rsvps', 0);
+        $this->assertDatabaseCount('wishes', 1);
     }
 
     public function test_admin_can_switch_templates_both_ways_without_changing_content_or_sections(): void
@@ -460,7 +595,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $message = "Selamat menikah! \u{1F38A}";
         $id = $this->postJson($url, ['message' => $message])->assertOk()
             ->assertJsonPath('wish.guest_name', $guest->name)->json('wish.id');
-        $this->postJson(route('front.wishes.like', $id))->assertOk()->assertJsonPath('likes', 1);
+        $this->postJson(route('front.wishes.like', $id), ['token' => $guest->token])->assertOk()->assertJsonPath('likes', 1);
         foreach ([['is_hidden' => true], ['is_approved' => false]] as $flags) {
             $invitation->wishes()->create($flags + [
                 'guest_id' => $guest->id, 'guest_name' => $guest->name, 'message' => 'Tidak tampil',
@@ -490,7 +625,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $this->assertDatabaseHas('rsvps', ['invitation_id' => $invitation->id, 'guest_id' => $guest->id, 'guest_count' => 2]);
         $wishId = $this->postJson(route('front.wishes.store', $params), ['message' => 'Selamat menikah!'])
             ->assertOk()->json('wish.id');
-        $this->postJson(route('front.wishes.like', $wishId))->assertOk()->assertJsonPath('likes', 1);
+        $this->postJson(route('front.wishes.like', $wishId), ['token' => $guest->token])->assertOk()->assertJsonPath('likes', 1);
         $this->getJson(route('front.wishes.index', $params))->assertOk()
             ->assertJsonCount(1)->assertJsonPath('0.likes', 1)
             ->assertJsonFragment(['message' => 'Selamat menikah!', 'guest_name' => $guest->name]);

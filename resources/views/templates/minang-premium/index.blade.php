@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php
         $couple = $invitation->couple;
+        $isPreview = in_array($mode, ['demo', 'preview'], true);
         $groomNickname = filled($couple?->groom_nickname) ? $couple->groom_nickname : ($couple?->groom_name ?? 'Mempelai Pria');
         $brideNickname = filled($couple?->bride_nickname) ? $couple->bride_nickname : ($couple?->bride_name ?? 'Mempelai Wanita');
         $photos = $invitation->galleries->where('is_visible', true)->where('type', 'photo')
@@ -54,14 +55,19 @@
     <!-- Main Content -->
     <div x-show="invitationOpen" x-transition.opacity.duration.1000ms @if($sections['heroCountdown']) x-data="countdown(targetDate)" @endif>
         @include('templates.minang-premium.sections.hero')
+        @includeWhen($isPreview, 'front.invitation.preview-actions')
         @includeWhen($sections['couple'], 'templates.minang-premium.sections.couple-profile')
         @includeWhen($sections['timeline'], 'templates.minang-premium.sections.love-story')
         @includeWhen($sections['events'], 'templates.minang-premium.sections.event-info')
         @includeWhen($sections['countdown'], 'templates.minang-premium.sections.countdown')
         @includeWhen($sections['gallery'], 'templates.minang-premium.sections.gallery-masonry')
         @includeWhen($sections['gift'], 'templates.minang-premium.sections.wedding-gift')
-        @includeWhen($sections['rsvp'], 'templates.minang-premium.sections.rsvp-form')
-        @includeWhen($sections['wishes'], 'templates.minang-premium.sections.wish-board')
+        @if ($isPreview)
+            @include('front.invitation.preview-responses', ['partClass' => 'section-maroon px-6 py-16 text-center', 'headingClass' => 'font-playfair text-3xl mb-4'])
+        @else
+            @includeWhen($sections['rsvp'], 'templates.minang-premium.sections.rsvp-form')
+            @includeWhen($sections['wishes'], 'templates.minang-premium.sections.wish-board')
+        @endif
         @include('templates.minang-premium.sections.footer')
     </div>
 

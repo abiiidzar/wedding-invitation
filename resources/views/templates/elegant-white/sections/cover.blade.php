@@ -30,6 +30,9 @@
                 <x-front.icon name="mail" width="20" height="20" />
                 Buka Undangan
             </button>
+            @if ($isPreview)
+                <p class="mt-4 text-sm">{{ $mode === 'demo' ? 'Demo undangan' : 'Pratinjau pribadi' }}</p>
+            @endif
         </div>
     </div>
 </header>

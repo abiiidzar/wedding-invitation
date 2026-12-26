@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Front\InvitationController as FrontInvitationController;
+use App\Http\Controllers\Front\InvitationPreviewController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\RSVPController;
 use App\Http\Controllers\Front\WishController;
@@ -32,6 +33,8 @@ Route::get('/', function () {
 | Frontend Routes (Untuk Tamu Undangan)
 |--------------------------------------------------------------------------
 */
+Route::get('/demo/{slugTema}', [InvitationPreviewController::class, 'demo'])->name('demo.show');
+
 Route::get('/invitation/{slug}/{token}', [FrontInvitationController::class, 'show'])
     ->name('invitation.show')
     ->middleware('guest.token');
@@ -48,6 +51,10 @@ Route::post('/invitation/{slug}/{token}/log', [VisitorLogController::class, 'log
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'user.active'])->group(function () {
+    Route::get('/invitations/{invitation}/preview', [InvitationPreviewController::class, 'preview'])
+        ->middleware(['role:super_admin,admin', 'invitation.owner'])
+        ->name('invitations.preview');
+
 
     // Dashboard & Profile (Untuk semua role yang login)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

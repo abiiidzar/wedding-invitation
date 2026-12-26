@@ -82,6 +82,7 @@ test('failed like leaves count intact; retry uses server count only once', async
     await app.likeWish(wish);
     assert.equal(fetch.mock.callCount(), 2);
     assert.equal(fetch.mock.calls[1].arguments[0], '/wishes/7/like');
+    assert.deepEqual(JSON.parse(fetch.mock.calls[1].arguments[1].body), { token: 'simulasi' });
     assert.equal(wish.likes, 9);
     assert.equal(wish.liked, true);
     assert.equal(wish.liking, false);

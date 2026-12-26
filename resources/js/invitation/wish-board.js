@@ -69,7 +69,7 @@ export function wishBoard(slug, token) {
             wish.liking = true;
             wish.likeFailed = false;
             try {
-                const response = await post(`/wishes/${wish.id}/like`);
+                const response = await post(`/wishes/${wish.id}/like`, { token });
                 const data = await response.json();
                 if (!response.ok || !Number.isInteger(data.likes)) throw new Error();
                 wish.likes = data.likes;

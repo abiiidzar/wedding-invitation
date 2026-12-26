@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Models\Guest;
-use App\Models\Invitation;
 use App\Models\VisitorLog;
 use Illuminate\Http\Request;
 
@@ -15,12 +14,7 @@ class VisitorLogController extends Controller
      */
     public function log(Request $request, $slug, $token)
     {
-        $invitation = Invitation::where('slug', $slug)->first();
-        $guest = Guest::where('token', $token)->first();
-
-        if (!$invitation) {
-            return response()->json(['error' => 'Invalid invitation'], 404);
-        }
+        $guest = Guest::forInvitationLink($slug, $token)->firstOrFail();
 
         $validated = $request->validate([
             'duration' => 'nullable|integer',
@@ -28,8 +22,8 @@ class VisitorLogController extends Controller
         ]);
 
         VisitorLog::create([
-            'invitation_id' => $invitation->id,
-            'guest_id' => $guest?->id, // Bisa null jika tamu umum
+            'invitation_id' => $guest->invitation_id,
+            'guest_id' => $guest->id,
             'session_id' => session()->getId(),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
