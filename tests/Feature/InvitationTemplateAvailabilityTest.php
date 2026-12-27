@@ -142,7 +142,10 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $installed->update(['is_active' => true]);
         $this->get(route('admin.invitations.create'))->assertOk()->assertSee('Pilih tema undangan')
             ->assertSee($installed->name)->assertDontSee($missing->name)->assertDontSee($alias->name);
-        $this->followingRedirects()->post(route('admin.invitations.store'), ['title' => 'Baru', 'theme_id' => (string) $installed->id])
+        $customer = User::factory()->create(['role' => 'customer']);
+        $this->withSession(['pending_customers' => [auth()->id() => [$customer->id => $customer->email]]]);
+        $this->followingRedirects()->post(route('admin.invitations.store'), ['title' => 'Baru', 'theme_id' => (string) $installed->id,
+            'user_id' => $customer->id, 'service_type' => 'full_service', 'max_guests' => 50])
             ->assertOk()->assertViewIs('admin.invitations.show')->assertSee('selected>'.$installed->name.'</option>', false);
         $this->assertDatabaseHas('invitations', ['title' => 'Baru', 'theme_id' => $installed->id]);
     }

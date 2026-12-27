@@ -37,16 +37,19 @@ class AdminController extends Controller
 
     public function show(User $admin)
     {
+        abort_if($admin->isCustomer(), 404);
         return view('admin.admins.show', compact('admin'));
     }
 
     public function edit(User $admin)
     {
+        abort_if($admin->isCustomer(), 404);
         return view('admin.admins.edit', compact('admin'));
     }
 
     public function update(Request $request, User $admin)
     {
+        abort_if($admin->isCustomer(), 404);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,'.$admin->id,
@@ -66,6 +69,7 @@ class AdminController extends Controller
 
     public function destroy(User $admin)
     {
+        abort_if($admin->isCustomer(), 404);
         if(auth()->id() === $admin->id) {
             return back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
         }

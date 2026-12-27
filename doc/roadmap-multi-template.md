@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Phase 6 selesai (7/7). Phase 7 selesai (9/9). Total: 59/110 task (53,64%), tersisa 51. Penambahan 16 task di [Phase 10](#phase-10-dashboard-dan-ruang-kerja-undangan) memperluas cakupan tanpa mengurangi pekerjaan yang sudah selesai. Menunggu persetujuan untuk Task 8.1.
+**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Phase 6 selesai (7/7). Phase 7 selesai (9/9). Phase 8 selesai (5/5). Phase 9 selesai (5/5). Total: 69/110 task (62,73%), tersisa 41. Penambahan 16 task di [Phase 10](#phase-10-dashboard-dan-ruang-kerja-undangan) memperluas cakupan tanpa mengurangi pekerjaan yang sudah selesai. Menunggu persetujuan untuk Task 10.1.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -725,21 +725,163 @@ Edge Headless 16/16: dua tema, dua layanan, langsung atau melalui demo, 375 x 66
 
 **Hasil:** Admin menyediakan akses melalui satu sistem login. Pelanggan hanya dapat mengakses undangan miliknya.
 
-- [ ] **8.1** Petakan izin `super_admin`, `admin`, `editor`, dan `customer` serta cakupan pesanan admin.
-- [ ] **8.2** Tambahkan role `customer` dan pembuatan akun oleh admin tanpa mengubah role lama.
-- [ ] **8.3** Siapkan aktivasi lewat tautan dan pemulihan kata sandi. Nonaktifkan registrasi publik setelah alur admin siap.
-- [ ] **8.4** Pisahkan pemilik undangan dari admin pengelola dan terapkan pemeriksaan kepemilikan di server.
-- [ ] **8.5** Uji akses akun aktif, nonaktif, pemilik, bukan pemilik, dan admin sesuai cakupan.
+- [x] **8.1** Petakan izin `super_admin`, `admin`, `editor`, dan `customer` serta cakupan pesanan admin.
+- [x] **8.2** Tambahkan role `customer` dan pembuatan akun oleh admin tanpa mengubah role lama.
+- [x] **8.3** Siapkan aktivasi lewat tautan dan pemulihan kata sandi. Nonaktifkan registrasi publik setelah alur admin siap.
+- [x] **8.4** Pisahkan pemilik undangan dari admin pengelola dan terapkan pemeriksaan kepemilikan di server.
+- [x] **8.5** Uji akses akun aktif, nonaktif, pemilik, bukan pemilik, dan admin sesuai cakupan.
+
+### 8.1: Matriks izin dan cakupan pesanan admin
+
+#### Kondisi implementasi saat pemetaan 8.1
+
+- Role yang tersimpan baru `super_admin`, `admin` dan `editor`. `customer` belum tersedia.
+- `invitations.user_id` dipakai untuk kepemilikan. Saat admin biasa membuat undangan, `InvitationController::store()` menetapkan admin itu sebagai pemilik dan mengisi `is_paid` dengan `true`. Migrasi sudah memuat `is_paid`, `published_at`, `expired_at` dan `max_guests`. Ini belum merupakan alur konfirmasi pembayaran. `managed_by` dan `service_type` belum tersedia.
+- Grup pengelolaan pengguna saat ini menerima super admin dan admin. `UserController` memvalidasi role `admin` atau `editor` saat membuat dan memperbarui akun. Bedakan alur ini dari pembuatan akun pelanggan pada 8.2.
+- `RoleMiddleware` memberi super admin semua akses, lalu mencocokkan role persis dengan daftar middleware. `isEditor()` bersifat hierarkis di model, tetapi route admin belum memberikan akses kepada editor.
+- `CheckInvitationOwner` dan `InvitationController::authorizeOwner()` memberi super admin akses lintas undangan dan membatasi role lain pada `user_id` yang sama. Pemeriksaan ini harus tetap berada di server, bukan hanya pada menu.
+- Dashboard super admin mengagregasi seluruh data. Role selain super admin hanya menerima statistik dari relasi `user_id` miliknya. Route pratinjau pribadi saat ini membatasi `super_admin,admin` dan pemilik undangan.
+
+#### Matriks target Phase 8–11 (usulan, belum diterapkan)
+
+| Kemampuan | `super_admin` | `admin` | `editor` | `customer` |
+|---|---|---|---|---|
+| Membuat atau memilih akun pelanggan | Ya | Untuk pesanan yang ditangani, tanpa akses ke seluruh akun | Tidak | Tidak |
+| Mengelola admin dan role | Ya | Tidak | Tidak | Tidak |
+| Melihat pesanan | Semua | Hanya yang ditugaskan | Tidak | Hanya ringkasan pesanan miliknya |
+| Menetapkan akun, pemilik undangan, layanan dan template | Ya | Ya sesuai cakupan | Tidak | Tidak |
+| Mengganti template atas permintaan pelanggan | Semua pesanan | Hanya yang ditugaskan | Tidak | Tidak |
+| Mengubah isi undangan | Terima Beres | Terima Beres yang ditugaskan | Tidak | Buat Sendiri miliknya |
+| Mengelola tamu dan berbagi tautan | Semua | Sesuai penugasan | Tidak | Miliknya, kedua layanan |
+| Melihat RSVP, ucapan dan statistik | Semua | Sesuai penugasan | Tidak | Miliknya, kedua layanan |
+| Meminta revisi atau menyetujui hasil Terima Beres | Tidak mewakili pelanggan | Mencatat keputusan pelanggan bila dibantu tanpa login | Tidak | Miliknya |
+| Menerbitkan undangan | Terima Beres setelah persetujuan | Terima Beres yang ditugaskan setelah persetujuan | Tidak | Buat Sendiri miliknya sesuai ketentuan |
+| Menghapus undangan atau data | Ya dengan audit | Tidak secara default; perlu izin eksplisit | Tidak | Tidak |
+| Melihat pratinjau pribadi | Semua undangan | Undangan dalam cakupan | Tidak | Undangan miliknya |
+
+`customer` tidak boleh mengakses endpoint admin, akun lain, undangan yang bukan miliknya, data agregat global, atau mengganti template. Pengguna nonaktif ditolak oleh middleware akun aktif sebelum pemeriksaan kemampuan. Super admin tetap dapat melakukan pemulihan dan penugasan lintas cakupan, tetapi tindakan sensitif perlu dicatat pada task pengelolaan pesanan.
+
+#### Cakupan pesanan admin
+
+Pesanan manual dari katalog dan WhatsApp tidak membuat akun atau undangan otomatis. Setelah pembayaran dan data pelanggan dikonfirmasi, admin yang berwenang membuat atau memilih akun, lalu menetapkan:
+
+1. pemilik undangan (`invitations.user_id` tetap menunjuk ke akun pemilik);
+2. tema yang dipesan dan, bila ada permintaan sah, perubahan tema oleh admin;
+3. layanan per undangan (`self_service` atau `full_service`);
+4. admin penanggung jawab untuk kedua layanan (mekanisme penugasan, termasuk opsi `managed_by`, menunggu rancangan dan persetujuan 9.1);
+5. status pesanan, pembayaran, masa aktif, persetujuan dan catatan revisi.
+
+Usulan: admin yang menerima pesanan baru menjadi penanggung jawab awal. Hanya super admin dapat mengalihkan penugasan atau menangani pesanan tanpa pengelola. Setelah pengalihan, admin lama kehilangan akses tanpa mengganti pemilik. Satu pelanggan dapat memiliki dua undangan dengan pengelola dan layanan berbeda. Menangani satu undangan tidak membuka undangan lain milik pelanggan tersebut. Editor mempertahankan dashboard dan profil lama tanpa tambahan akses pesanan. Jangan menebak penugasan undangan lama dari `user_id`.
+
+#### Aturan batas server
+
+- Gunakan pemeriksaan kombinasi `active user`, role, kepemilikan pelanggan, penugasan admin dan layanan pada setiap endpoint, bukan pemeriksaan tampilan.
+- Terapkan cakupan yang sama pada daftar, statistik, detail, pratinjau serta data turunan milik undangan. Periksa pembayaran, masa aktif dan batas paket sebelum memberi akses sesuai 9.4. Sampai pemisahan akses siap, jangan membuka route admin kepada pelanggan.
+- Jangan memperluas `isEditor()` menjadi akses admin secara implisit. Kemampuan edit harus eksplisit per undangan dan per tugas.
+- Jangan menganggap `user_id` sebagai `managed_by`; pemilik dan pengelola adalah dua konsep berbeda.
+- Jangan memindahkan atau menghapus `invitations.user_id` sebelum pemetaan undangan lama, rencana nullability dan strategi rollback disetujui pada Task 9.1 atau task migrasi terkait.
+- Log tindakan admin yang mengubah pemilik, layanan, tema, status pembayaran, persetujuan, publikasi atau penghapusan untuk kebutuhan audit Phase 11.
+
+**Verifikasi 8.1:** Matriks dicocokkan dengan `PRODUCT.md`, `User`, `RoleMiddleware`, `CheckInvitationOwner`, `InvitationController`, `DashboardController`, route admin, route pratinjau dan rencana Phase 9–11. Pemeriksaan dokumentasi saja. Belum ada role `customer`, kolom baru, policy, perubahan middleware, endpoint pesanan atau migrasi.
+
+### 8.2: Pembuatan akun pelanggan
+
+Migrasi `2026_12_27_000002_add_customer_role_to_users.php` menambahkan `customer` pada enum `users.role` tanpa mengubah tiga role lama atau default `admin`. Rollback ditolak bila pelanggan masih ada. Jalankan migrasi sebelum menggunakan formulir pada database tujuan. `User::isCustomer()` dan label Pelanggan terpisah dari hierarki staf.
+
+Admin dan super admin aktif membuka **Tambah Pelanggan** (`GET /admin/customers/create`, `POST /admin/customers`). Nama dan email unik wajib, telepon opsional. Server menetapkan role pelanggan, kata sandi acak yang di-hash dan status nonaktif. Tidak ada email, undangan atau pesanan otomatis. Akun pelanggan tidak dikelola melalui formulir staf lama. Aktivasi dan registrasi publik menunggu 8.3, pemisahan kepemilikan menunggu 8.4.
+
+**Verifikasi 8.2:** `CustomerAccountTest` 4/4 (76 asersi, SQLite `:memory:`), termasuk data staf sebelum/sesudah migrasi, rollback, input tidak valid, duplikasi, pembatasan role dan akun nonaktif. Regresi terarah 55/55 (1.396 asersi). SQL MySQL diperiksa melalui simulasi grammar saja, bukan eksekusi pada MySQL. Route dan middleware diperiksa. Build Vite berhasil dengan peringatan lama `@import`. Edge Headless pada HTML Blade sintetis 375 x 800 dan 1440 x 800: formulir tanpa luapan horizontal dan tautan menu terjangkau. Detector UI `[]`, `git diff --check` lulus.
+
+### 8.3: Aktivasi dan pemulihan
+
+Setelah pesanan siap, kirim tautan secara manual dari Tambah Pelanggan. Admin biasa hanya untuk pelanggan yang dibuat dalam sesi admin tersebut; super admin dapat mengirim ulang lintas sesi. Hanya pelanggan nonaktif yang belum terverifikasi. URL bertanda tangan dan token broker Laravel berlaku 60 menit, diganti saat dikirim ulang dan dihapus setelah kata sandi dikonfirmasi. GET tidak mengaktifkan akun. Login dan pemulihan hanya untuk akun aktif. GET/POST registrasi publik dinonaktifkan. Form akun terpisah dari layout undangan tamu.
+
+**Verifikasi 8.3:** CustomerActivationTest, CustomerAccountTest, RegistrationTest dan PasswordResetTest 12/12 (124 asersi, SQLite `:memory:`), termasuk kedaluwarsa, pengiriman ulang, aktivasi, login dan pemulihan. Route aktivasi, build Vite dan `git diff --check` lulus. Notifikasi simulasi, bukan SMTP nyata. Pastikan konfigurasi email dan URL aplikasi benar sebelum digunakan. Migrasi 8.2 belum dijalankan pada MySQL.
+
+### 8.4: Kepemilikan dan cakupan pengelola
+
+`user_id` tetap pemilik. `Invitation::accessibleTo()` memisahkan hak pemilik lama dari penugasan eksplisit per ID undangan, ID pelanggan dan ID admin di `config/invitation_managers.php` (kosong secara default). Tidak ada penugasan otomatis. Pengelola tidak dapat menghapus undangan pelanggan. Super admin dapat mengakses semua undangan. Editor tetap hanya pada dashboard/profil lama. Pelanggan melihat statistik dan pratinjau sendiri tanpa endpoint admin. Daftar, detail, data tamu dan tujuan pemindahan mengikuti cakupan yang sama. Binding turunan memeriksa relasi induk, termasuk `musics`. Tema yang digunakan tidak dapat dihapus melalui controller. Penyimpanan penugasan di database, layanan dan pemetaan lama tetap menunggu 9.1; belum ada UI penugasan.
+
+**Verifikasi 8.4:** InvitationAccessTest, InvitationTemplateAvailabilityTest dan MusicUploadTest 27/27 (954 asersi). Dua undangan satu pelanggan, pembatasan pengelola, pengalihan, perubahan pemilik, regresi template dan audio HTTP 206 lulus. Middleware pratinjau dan `git diff --check` diperiksa.
+
+### 8.5: Pengujian akses
+
+Pengujian mencakup anonim, akun aktif/nonaktif, pelanggan pemilik dan bukan pemilik, editor, admin ditugaskan atau tidak, pengalihan dan super admin. Periksa dashboard, jumlah tamu, pratinjau, perubahan tamu lintas undangan, relasi acara, cerita, galeri, hadiah, musik, perlindungan tema terpakai dan penolakan pemulihan setelah akun dinonaktifkan. Tes logout, super admin dan editor lama kembali dijalankan dengan akun uji.
+
+**Verifikasi 8.5:** PHPUnit akun dan akses 24/24 (218 asersi), regresi 55/55 (1.396 asersi), total 79/79 (1.614 asersi, SQLite `:memory:`). Node 20/20. Edge Headless dengan Blade sintetis dan bundle lokal: form admin, aktivasi, lupa kata sandi dan reset pada 375 x 800 serta 1440 x 800, 8/8 tanpa luapan horizontal, tombol 46-48 px. Detector `[]`, build Vite lulus dengan peringatan lama `@import`, `git diff --check` lulus. Bukan uji SMTP, login browser langsung atau MySQL. Tidak ada migrasi tambahan pada 8.3-8.5.
 
 ## Phase 9: Aturan Buat Sendiri dan Terima Beres
 
 **Hasil:** Izin mengikuti layanan setiap undangan, bukan satu pengaturan untuk seluruh akun.
 
-- [ ] **9.1** Rancang dan minta persetujuan migrasi `service_type`, termasuk pemetaan pesanan lama dan kebutuhan `managed_by`.
-- [ ] **9.2** Terapkan penyimpanan layanan per undangan dan pertahankan pemilik, template serta URL lama.
-- [ ] **9.3** Batasi pembuatan undangan, perubahan template, layanan dan ketentuan pesanan pada admin berwenang di server.
-- [ ] **9.4** Terapkan izin edit konten dan publikasi sesuai layanan, status pembayaran, masa aktif dan batas paket.
-- [ ] **9.5** Uji kedua layanan pada satu akun, termasuk pembatasan perubahan tema dan akses pratinjau pribadi.
+- [x] **9.1** Rancang dan minta persetujuan migrasi `service_type`, termasuk pemetaan pesanan lama dan kebutuhan `managed_by`.
+- [x] **9.2** Terapkan penyimpanan layanan per undangan dan pertahankan pemilik, template serta URL lama.
+- [x] **9.3** Batasi pembuatan undangan, perubahan template, layanan dan ketentuan pesanan pada admin berwenang di server.
+- [x] **9.4** Terapkan izin edit konten dan publikasi sesuai layanan, status pembayaran, masa aktif dan batas paket.
+- [x] **9.5** Uji kedua layanan pada satu akun, termasuk pembatasan perubahan tema dan akses pratinjau pribadi.
+
+### 9.1: Rancangan layanan dan penanggung jawab per undangan
+
+**Keputusan 27 Desember 2026:** pengguna menyetujui rancangan dua kolom `service_type` dan `managed_by` dengan `user_id` tetap sebagai pemilik. Kedua kolom baru untuk data lama dimulai dengan `NULL` sampai dikonfirmasi. Persetujuan ini tidak mencakup implementasi 9.2 atau eksekusi migrasi pada MySQL.
+
+**Tujuan:** satu pelanggan dapat memiliki dua undangan dengan layanan dan admin berbeda. Simpan keputusan pesanan pada `invitations`, bukan pada akun atau tema. Pilihan dari katalog/WhatsApp hanya bahan konfirmasi, bukan perintah untuk menulis data. Tidak perlu tabel pesanan baru untuk tahap ini.
+
+| Kolom | Usulan | Arti dan batas |
+|---|---|---|
+| `user_id` | Pertahankan FK lama ke `users.id`, nullable, `ON DELETE SET NULL` | Pemilik, bukan penanggung jawab. Jangan ubah ID pemilik lama. |
+| `service_type` | Tambah enum nullable, default `NULL`: `self_service`, `full_service` | Buat Sendiri atau Terima Beres. `NULL` berarti belum dipetakan, bukan layanan ketiga. |
+| `managed_by` | Tambah `foreignId` nullable, default `NULL`, indeks dan FK ke `users.id` dengan `ON DELETE SET NULL` | Satu admin penanggung jawab untuk kedua jenis layanan. Penghapusan admin tidak menghapus undangan atau mengganti pemilik. |
+
+**Pesanan baru:** wajib memilih layanan dan pemilik ber-role `customer` secara eksplisit, termasuk pelanggan yang masih menunggu aktivasi. Admin penerima menjadi pengelola awal dari identitas sesi, bukan input klien. Super admin dapat memilih admin aktif atau membiarkan pesanan belum ditugaskan. Hanya super admin yang dapat mengalihkan atau mencabut penugasan. FK tidak memeriksa role/status: server harus memeriksanya pada penetapan dan setiap akses. Jangan memberikan hak pengelola bila pemilik kosong/bukan pelanggan atau admin tidak aktif/tidak lagi ber-role `admin`. Perubahan pemilik harus mengosongkan penugasan atau menetapkannya kembali secara eksplisit dalam transaksi yang sama. Tidak ada akses otomatis ke undangan lain dari pemilik yang sama.
+
+**Pemetaan data lama:** migrasi skema saja, tanpa pembaruan massal. Kedua kolom baru awalnya `NULL`. Jangan menebak dari `user_id`, tema, harga, `is_paid` (pernah diisi `true` otomatis), publikasi atau isi undangan.
+
+| Kondisi | Perlakuan |
+|---|---|
+| Milik staf lama | Pertahankan akses lama sesuai role dan kepemilikan, bukan penugasan tersirat. Jangan otomatis mengubah staf menjadi pelanggan. |
+| Milik pelanggan | Pertahankan statistik dan pratinjau pemilik. Tidak ada hak edit/publikasi baru selama layanan belum dikonfirmasi. |
+| Tanpa pemilik atau tanpa pengelola | Jangan menunjuk akun pengganti. Hanya super admin menangani pemetaan atau penugasan yang belum jelas; hak pemilik yang sah tetap berlaku. |
+| Ada penugasan eksplisit di konfigurasi lingkungan | Cocokkan ID undangan, pemilik pelanggan dan admin aktif. Tinjau dan setujui daftar sebelum menyalin penugasan. Bila tidak cocok, hentikan peralihan dan laporkan, jangan menebak atau menimpa. |
+
+Super admin meninjau bukti pesanan per undangan sebelum mengisi layanan. Jika bukti belum cukup, biarkan `NULL`. Buat Sendiri: pelanggan mengisi dan menerbitkan sesuai paket. Terima Beres: admin mengisi dan menerbitkan setelah persetujuan pelanggan. `managed_by` bukan izin publikasi. Aturan server rinci mengikuti 9.3-9.4. Migrasi tidak mengubah status aktif, pembayaran, tanggal, kuota, tema, slug, token, konten, pengaturan atau akses tamu yang sudah terbit.
+
+**Urutan penerapan yang diusulkan (belum dijalankan):**
+
+1. Pada 9.2, buat migrasi tambahan, jangan ubah migrasi lama. Uji SQLite terisolasi dan MySQL uji. Sebelum penerapan pada database berisi data, minta izin terpisah, periksa status migrasi termasuk role pelanggan 8.2, cadangan yang dapat dipulihkan, jumlah baris, relasi serta daftar penugasan per lingkungan. Jadwalkan perubahan tabel karena DDL MySQL dapat mengunci tabel dan tidak selalu dapat dibatalkan secara transaksional.
+2. Tambah kedua kolom sebelum kode baru membacanya. Bekukan perubahan penugasan saat rekonsiliasi. `config/invitation_managers.php` kosong di repositori, belum tentu kosong di lingkungan lain. Setelah penugasan terkonfirmasi cocok, alihkan `Invitation::accessibleTo()` ke database sebagai satu-satunya sumber. Jangan gabungkan dengan konfigurasi lama karena akses yang sudah dicabut bisa kembali.
+3. Bandingkan ID dan seluruh nilai lama sebelum/sesudah, termasuk `updated_at`, relasi tamu, RSVP, ucapan, musik dan pengaturan. Uji dua layanan pada satu pemilik dengan admin berbeda, akses lama, `NULL`, pergantian pemilik/admin, admin nonaktif/dihapus, penolakan nilai invalid, serta URL pratinjau dan tautan tamu sintetis. Jangan membuka tautan tamu nyata.
+
+**Rollback:** utamakan mengembalikan kode tanpa membuang kolom. Sebelum kembali ke kode lama, hentikan penulisan dan rekonsiliasi penugasan terbaru agar konfigurasi lama tidak memulihkan akses yang telah dicabut. `down()` harus menolak bila salah satu kolom masih berisi data. Jika keduanya kosong dan rollback disetujui, lepaskan FK dan indeks baru sebelum menghapus kedua kolom. Bila sudah terisi, simpan dan verifikasi pemetaan per ID serta ajukan rencana pemulihan terpisah; jangan mengosongkan data otomatis.
+
+**Verifikasi 9.1:** rancangan dicocokkan dengan `PRODUCT.md`, migrasi pembentukan dan penambahan kolom `invitations`, `Invitation::accessibleTo()`, `InvitationController::store()`, `config/invitation_managers.php`, `config/catalog.php` dan `CatalogController`. `git diff --check` lulus. Pemeriksaan dokumentasi saja, tanpa migrasi, pengujian runtime atau akses data pelanggan.
+
+### 9.2: Penyimpanan layanan dan pengelola
+
+Migrasi `2026_12_27_000003_add_service_and_manager_to_invitations.php` menambahkan enum `service_type` dan FK berindeks `managed_by` sesuai 9.1, tanpa mengisi data lama. Penghapusan admin menghasilkan `SET NULL`. Rollback ditolak jika salah satu kolom berisi data. SQLite menggunakan FK langsung pada kolom baru agar tabel induk yang berisi data tidak perlu dibangun ulang.
+
+`Invitation::manager()` terpisah dari `user()`. Penyimpanan melalui model memeriksa pelanggan dan admin aktif saat menetapkan pengelola, serta mengosongkan penugasan saat pemilik berubah. `accessibleTo()` hanya membaca penugasan dari database; sebelum kolom tersedia, akses kepemilikan lama tetap berjalan. Konfigurasi sementara kosong di repositori dan tidak lagi memberi izin. Jika lingkungan lain memiliki konfigurasi, bekukan dan cocokkan penugasan sebelum beralih sesuai 9.1. Tidak ada impor otomatis. Pembatasan input pesanan dan izin layanan tetap pada 9.3-9.4.
+
+**Verifikasi 9.2:** SQLite `:memory:` 29/29 (270 asersi) untuk penyimpanan, akses dan akun; regresi 55/55 (1.396 asersi), total 84/84 (1.666 asersi). Perbandingan delapan tabel sintetis mencakup kolom lama, pemilik, tema, slug, token, RSVP, ucapan, pengaturan dan musik. URL pratinjau dan tamu sintetis tetap berfungsi. Dua layanan, pengalihan dan pencabutan pengelola, penolakan nilai salah serta kedua kondisi rollback diuji. MySQL 8.0.30 pada instans sementara terpisah dengan tabel induk minimal dan migrasi undangan asli: preservasi baris, indeks, enum, penolakan rollback, `SET NULL` dan rollback kosong lulus. Instans dihentikan. Lint empat file PHP dan `git diff --check` lulus. Migrasi 8.2 dan 9.2 belum diterapkan pada database aplikasi `wedding_invitation`.
+
+### 9.3: Pengaturan pesanan oleh admin
+
+Pembuatan draf mewajibkan pelanggan, layanan, tema tersedia dan kuota eksplisit. Admin biasa memilih pelanggan dari sesi pembuatannya atau yang sudah ditangani; server menetapkan admin tersebut sebagai pengelola. Super admin dapat memilih seluruh pelanggan dan menetapkan atau mencabut admin aktif. Form perubahan tidak menerima penggantian pemilik atau `published_at`. Pembayaran tidak lagi otomatis lunas. Pengubahan judul, desain atau layanan pesanan terpetakan mengembalikan status ke draf. Pemetaan layanan pertama untuk undangan pelanggan lama dibatasi ke super admin. Tanpa migrasi 9.2, pembuatan pesanan ditolak.
+
+**Verifikasi 9.3:** InvitationOrderTest 2/2 (38 asersi), InvitationTemplateAvailabilityTest dan InvitationAccessTest 29/29 (1.000 asersi), SQLite terisolasi. Build berhasil dengan peringatan lama `@import`; `git diff --check` lulus.
+
+### 9.4: Izin konten, persetujuan dan publikasi
+
+Pesanan terpetakan harus aktif, lunas, belum kedaluwarsa dan dalam `max_guests` saat mengedit, menyetujui atau menerbitkan. Tanpa `expired_at` tidak ada tanggal akhir. Penambahan dan pemindahan tamu memeriksa kapasitas tujuan di dalam transaksi. Tidak ada kuota media atau harga baru yang diasumsikan. Buat Sendiri: hanya pemilik pelanggan melalui route konten non-admin dan publikasi. Terima Beres: admin dalam cakupan mengedit dan menerbitkan setelah pemilik menyetujui revisi saat ini. Perubahan konten berhasil mengembalikan pesanan ke draf dan membatalkan persetujuan. `settings` menyimpan `content_revision` dan `publication_approval`. Dashboard menampilkan tindakan pelanggan untuk undangan terbaru. Editor pelanggan lengkap dan alur revisi tetap Phase 10.
+
+Halaman tamu, jalur publik dan API respons untuk layanan terpetakan memerlukan publikasi, status aktif, pembayaran dan masa berlaku. Pratinjau pribadi tetap terpisah. `service_type = NULL` mempertahankan tautan lama dan akses editor staf lama tanpa memberi izin baru kepada pelanggan. Tidak ada perubahan skema atau migrasi MySQL aplikasi pada 9.3-9.4.
+
+**Verifikasi 9.4:** InvitationPublicationTest 3/3 (55 asersi), termasuk revisi kedaluwarsa, validasi gagal tanpa kehilangan persetujuan, draf, kuota, pembayaran dan masa aktif. Gabungan pesanan, publikasi, akun, akses dan penyimpanan 34/34 (363 asersi), regresi 55/55 (1.396 asersi), total 89/89 (1.759 asersi) SQLite `:memory:`. Node 20/20; build Vite lulus dengan peringatan lama `@import`; detector `[]`; `git diff --check` lulus. Edge Headless Blade sintetis 8/8: buat, edit, detail admin dan dashboard pada 375 x 800 dan 1440 x 800 tanpa luapan horizontal, kontrol layanan/pengelola dan tindakan pelanggan 44-46 px. Bukan pengujian login browser langsung.
+
+### 9.5: Dua layanan dalam satu akun
+
+Satu pelanggan sintetis memiliki Minang Premium (Buat Sendiri) dan Elegant White (Terima Beres) dengan admin berbeda. Tes memeriksa tindakan dashboard, pratinjau pribadi tanpa aktivitas tamu, pembatasan perubahan tema dan ketentuan, serta izin edit, persetujuan revisi dan publikasi. Perubahan satu undangan tidak mengubah data, tautan, tamu atau status undangan lainnya. Pembayaran, status aktif, kedaluwarsa dan kuota diuji per undangan.
+
+**Verifikasi 9.5:** `InvitationMixedServicesTest` 4/4 (84 asersi), pesanan dan akses 34/34 (363 asersi), regresi 55/55 (1.396 asersi). Total PHPUnit terarah 93/93 (1.843 asersi), SQLite `:memory:`. Node 20/20, lint PHP dan `git diff --check` lulus. Tes HTTP Laravel dengan data sintetis, bukan login browser atau MySQL aplikasi. Tidak ada perubahan kode aplikasi. Phase 9 selesai.
 
 ## Phase 10: Dashboard dan ruang kerja undangan
 

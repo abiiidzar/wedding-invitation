@@ -9,10 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#080508] text-white flex min-h-screen" style="font-family: 'Poppins', sans-serif;">
+<body class="bg-[#080508] text-white flex min-h-screen" style="font-family: 'Poppins', sans-serif;" x-data="{ open: false }" @keydown.escape.window="open = false">
 
     <!-- Sidebar -->
-    <aside class="fixed lg:static inset-y-0 left-0 z-50 w-64 glass-card border-r border-[#D4AF37]/10 transform -translate-x-full lg:translate-x-0 transition-transform duration-300" x-data="{ open: false }" :class="{ 'translate-x-0': open }">
+    <aside id="admin-menu" class="fixed lg:static inset-y-0 left-0 z-50 w-64 glass-card border-r border-[#D4AF37]/10 transform lg:translate-x-0 transition-transform duration-300" :class="open ? 'translate-x-0' : '-translate-x-full'">
         <div class="p-6 border-b border-[#D4AF37]/10">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
@@ -46,6 +46,10 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
                     Tema
                 </a>
+                <a href="{{ route('admin.customers.create') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium {{ request()->routeIs('admin.customers.*') ? 'bg-[#D4AF37]/10 text-[#D4AF37]' : 'text-white/70 hover:bg-white/5 hover:text-white' }}">
+                    <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 21v-2a6 6 0 0 0-12 0v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 10h6m-3-3v6"/></svg>
+                    Tambah Pelanggan
+                </a>
             </div>
             @endif
 
@@ -76,7 +80,7 @@
     <div class="flex-1 flex flex-col min-h-screen lg:ml-0">
         <!-- Topbar -->
         <header class="h-16 glass-card border-b border-[#D4AF37]/10 flex items-center justify-between px-6 sticky top-0 z-40">
-            <button @click="open = !open" class="lg:hidden text-white/50 hover:text-white">
+            <button @click="open = !open" aria-label="Menu admin" aria-controls="admin-menu" :aria-expanded="open" class="lg:hidden text-white/50 hover:text-white">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
 

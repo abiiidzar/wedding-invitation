@@ -13,6 +13,8 @@ class Invitation extends Model
     protected $table = 'invitations';
     protected $fillable = [
         'user_id',
+        'service_type',
+        'managed_by',
         'theme_id',
         'slug',
         'title',
@@ -28,6 +30,7 @@ class Invitation extends Model
         return [
             'is_active' => 'boolean',
             'is_paid' => 'boolean',
+            'managed_by' => 'integer',
             'published_at' => 'datetime',
             'expired_at' => 'datetime',
         ];
@@ -43,12 +46,100 @@ class Invitation extends Model
                 $invitation->slug = Str::slug($invitation->title ?? 'undangan') . '-' . Str::random(6);
             }
         });
+
+        static::saving(function (Invitation $invitation) {
+            if ($invitation->exists && $invitation->isDirty('user_id')) {
+                $invitation->managed_by = null;
+            }
+            if ($invitation->isDirty('managed_by') && $invitation->managed_by !== null) {
+                if (! $invitation->user()->where('role', 'customer')->exists() ||
+                    ! $invitation->manager()->where('role', 'admin')->where('is_active', true)->exists()) {
+                    throw new \InvalidArgumentException('Penugasan memerlukan pemilik pelanggan dan admin aktif.');
+                }
+            }
+        });
     }
 
-    // Relationships
+    public function scopeAccessibleTo($query, User $user)
+    {
+        if (! $user->isActive() || ! $user->exists) {
+            return $query->whereRaw('1 = 0');
+        }
+        if ($user->isSuperAdmin()) {
+            return $query;
+        }
+
+        // Ownership (including legacy staff invitations) never implies an assignment.
+        $query->where('user_id', $user->id);
+        if ($user->role === 'admin' && $this->getConnection()->getSchemaBuilder()->hasColumn('invitations', 'managed_by')) {
+            $query->orWhere(fn ($q) => $q->where('managed_by', $user->id)
+                ->whereRelation('user', 'role', 'customer'));
+        }
+
+        return $query;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function withinOrderLimits(): bool
+    {
+        return $this->is_active && $this->is_paid && (! $this->expired_at || $this->expired_at->isFuture())
+            && $this->max_guests > 0 && $this->guests()->count() <= $this->max_guests;
+    }
+
+    public function canEditContent(User $actor): bool
+    {
+        if (! $actor->isActive() || ! static::accessibleTo($actor)->whereKey($this)->exists()) {
+            return false;
+        }
+        if ($this->service_type === null) {
+            return $actor->isAdmin() && ! $this->user?->isCustomer();
+        }
+
+        return $this->user?->isCustomer() && $this->withinOrderLimits() && match ($this->service_type) {
+            'self_service' => $actor->isCustomer() && $this->user_id === $actor->id,
+            'full_service' => $actor->isAdmin(),
+            default => false,
+        };
+    }
+
+    public function returnToDraft(): void
+    {
+        $this->published_at = null;
+        $this->settings()->where('key', 'publication_approval')->delete();
+        Setting::setValue($this->id, 'content_revision', (string) Str::uuid());
+    }
+
+    public function revision(): string
+    {
+        return Setting::getValue($this->id, 'content_revision', 'initial');
+    }
+
+    public function hasOwnerApproval(): bool
+    {
+        $approval = Setting::getValue($this->id, 'publication_approval');
+        return $this->user_id !== null && ($approval['owner'] ?? null) === $this->user_id
+            && ($approval['revision'] ?? null) === $this->revision();
+    }
+
+    public function scopeVisibleToGuests($query)
+    {
+        // Legacy links must also work before the service migration is deployed.
+        if (! $this->getConnection()->getSchemaBuilder()->hasColumn('invitations', 'service_type')) {
+            return $query;
+        }
+
+        return $query->whereNull('service_type')->orWhere(fn ($order) => $order
+            ->whereIn('service_type', ['self_service', 'full_service'])->active()->published()
+            ->where('is_paid', true)->where(fn ($q) => $q->whereNull('expired_at')->orWhere('expired_at', '>', now())));
+    }
+
+    public function manager()
+    {
+        return $this->belongsTo(User::class, 'managed_by');
     }
 
     public function theme()
@@ -94,6 +185,11 @@ class Invitation extends Model
     public function wishes()
     {
         return $this->hasMany(Wish::class);
+    }
+
+    protected function childRouteBindingRelationshipName($childType)
+    {
+        return $childType === 'music' ? 'musics' : parent::childRouteBindingRelationshipName($childType);
     }
 
     public function musics()

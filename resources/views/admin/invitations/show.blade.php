@@ -36,15 +36,36 @@
             </div>
         @endif
 
+        @php $canEdit = $invitation->canEditContent(auth()->user()); @endphp
+        @if($invitation->service_type)
+            <div class="space-y-2 text-sm text-white/80">
+                @if($invitation->service_type === 'self_service')
+                    <p>Buat Sendiri: pelanggan mengedit dan menerbitkan undangan.</p>
+                @elseif(!$canEdit)
+                    <p>Konten terkunci. Periksa pemilik, pembayaran, status aktif, masa berlaku dan kuota tamu.</p>
+                @elseif($invitation->published_at)
+                    <p>Sudah terbit. Perubahan isi akan mengembalikan undangan ke draf.</p>
+                @elseif($invitation->hasOwnerApproval())
+                    <form method="POST" action="{{ route('invitations.publish', $invitation) }}">
+                        @csrf
+                        <button class="rounded-xl bg-[#D4AF37] px-5 py-3 text-black font-semibold">Terbitkan undangan yang disetujui</button>
+                    </form>
+                @else
+                    <p>Menunggu persetujuan pelanggan sebelum terbit. Perubahan isi memerlukan persetujuan baru.</p>
+                @endif
+            </div>
+        @endif
         <!-- Tab Navigation -->
         <div class="flex gap-2 border-b border-[#D4AF37]/10 overflow-x-auto">
             <button @click="tab='settings'" :class="tab === 'settings' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Pengaturan Dasar</button>
+            @if($canEdit)
             <button @click="tab='couple'" :class="tab === 'couple' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Data Mempelai</button>
             <button @click="tab='events'" :class="tab === 'events' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Rangkaian Acara</button>
             <button @click="tab='gallery'" :class="tab === 'gallery' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Galeri Foto</button>
             <button @click="tab='gift'" :class="tab === 'gift' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Hadiah</button>
             <button @click="tab='story'" :class="tab === 'story' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Cerita Cinta</button>
             <button @click="tab='music'" :class="tab === 'music' ? 'text-[#D4AF37] border-[#D4AF37]' : 'text-white/50 border-transparent'" class="px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap">Musik</button>
+            @endif
         </div>
 
         <!-- TAB: SETTINGS -->
@@ -68,13 +89,15 @@
                             <label class="block text-white/50 text-xs uppercase mb-2">Kapasitas Tamu</label>
                             <input type="number" name="max_guests" value="{{ old('max_guests', $invitation->max_guests) }}" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50" required>
                         </div>
+                        @include('admin.invitations.order-fields')
                         <div class="md:col-span-2">
+                            <input type="hidden" name="is_active" value="0">
                             <label class="flex items-center cursor-pointer">
                                 <input type="checkbox" name="is_active" value="1" class="sr-only" @checked(old('is_active', $invitation->is_active))>
                                 <span class="w-5 h-5 rounded border border-[#D4AF37]/30 bg-white/5 flex items-center justify-center mr-3">
                                     <svg class="w-3 h-3 text-[#D4AF37] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                                 </span>
-                                <span class="text-white/70 text-sm">Aktifkan Undangan (Bisa diakses tamu)</span>
+                                <span class="text-white/70 text-sm">Aktifkan pesanan</span>
                             </label>
                         </div>
                     </div>
@@ -85,6 +108,7 @@
             </div>
         </div>
 
+        @if($canEdit)
         <!-- TAB: COUPLE -->
         <div x-show="tab === 'couple'" x-transition.opacity style="display: none;">
             <div class="glass-card rounded-2xl p-6 md:p-8">
@@ -421,6 +445,7 @@
                 @endforelse
             </div>
         </div>
+        @endif
     </div>
 
     <!-- KANAN: Live Preview (1 Kolom) -->

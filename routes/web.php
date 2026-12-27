@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvitationPublicationController;
+use App\Http\Middleware\CheckInvitationContent;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\GuestController;
 use App\Http\Controllers\Admin\ThemeController;
@@ -56,8 +58,13 @@ Route::post('/invitation/{slug}/{token}/log', [VisitorLogController::class, 'log
 */
 Route::middleware(['auth', 'user.active'])->group(function () {
     Route::get('/invitations/{invitation}/preview', [InvitationPreviewController::class, 'preview'])
-        ->middleware(['role:super_admin,admin', 'invitation.owner'])
+        ->middleware(['role:super_admin,admin,customer', 'invitation.owner'])
         ->name('invitations.preview');
+
+    Route::post('/invitations/{invitation}/approve', [InvitationPublicationController::class, 'approve'])
+        ->middleware('role:customer')->name('invitations.approve');
+    Route::post('/invitations/{invitation}/publish', [InvitationPublicationController::class, 'publish'])
+        ->middleware('role:super_admin,admin,customer')->name('invitations.publish');
 
 
     // Dashboard & Profile (Untuk semua role yang login)
@@ -70,7 +77,7 @@ Route::middleware(['auth', 'user.active'])->group(function () {
     | Admin & Editor Routes
     | Menggunakan middleware role:super_admin,admin
     */
-    Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->scopeBindings()->group(function () {
 
         // Invitations Routes (Manual)
         Route::get('/invitations', [InvitationController::class, 'index'])->name('invitations.index');
@@ -80,7 +87,10 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::get('/invitations/{invitation}/edit', [InvitationController::class, 'edit'])->name('invitations.edit');
         Route::put('/invitations/{invitation}', [InvitationController::class, 'update'])->name('invitations.update');
         Route::delete('/invitations/{invitation}', [InvitationController::class, 'destroy'])->name('invitations.destroy');
-                // Tambahkan route ini di dalam group admin.invitations
+        Route::get('/invitations/{invitation}/musics/{music}/preview', [InvitationController::class, 'previewMusic'])->name('invitations.musics.preview');
+    });
+
+    $content = function () {
         Route::put('/invitations/{invitation}/couple', [InvitationController::class, 'updateCouple'])->name('invitations.couple.update');
         Route::post('/invitations/{invitation}/events', [InvitationController::class, 'storeEvent'])->name('invitations.events.store');
         Route::put('/invitations/{invitation}/events/{event}', [InvitationController::class, 'updateEvent'])->name('invitations.events.update');
@@ -99,9 +109,13 @@ Route::middleware(['auth', 'user.active'])->group(function () {
 
                 // Music Routes
         Route::post('/invitations/{invitation}/musics', [InvitationController::class, 'storeMusic'])->name('invitations.musics.store');
-        Route::get('/invitations/{invitation}/musics/{music}/preview', [InvitationController::class, 'previewMusic'])->name('invitations.musics.preview');
         Route::put('/invitations/{invitation}/musics/{music}', [InvitationController::class, 'updateMusic'])->name('invitations.musics.update');
         Route::delete('/invitations/{invitation}/musics/{music}', [InvitationController::class, 'destroyMusic'])->name('invitations.musics.destroy');
+    };
+    Route::middleware(['role:super_admin,admin', CheckInvitationContent::class])->prefix('admin')->name('admin.')->scopeBindings()->group($content);
+    Route::middleware(['role:customer', CheckInvitationContent::class])->scopeBindings()->group($content);
+
+    Route::middleware(['role:super_admin,admin'])->prefix('admin')->name('admin.')->scopeBindings()->group(function () {
         // Guests Routes (Manual)
         Route::get('/guests', [GuestController::class, 'index'])->name('guests.index');
         Route::get('/guests/create', [GuestController::class, 'create'])->name('guests.create');
@@ -119,6 +133,11 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::get('/themes/{theme}/edit', [ThemeController::class, 'edit'])->name('themes.edit');
         Route::put('/themes/{theme}', [ThemeController::class, 'update'])->name('themes.update');
         Route::delete('/themes/{theme}', [ThemeController::class, 'destroy'])->name('themes.destroy');
+
+        Route::view('/customers/create', 'admin.customers.create')->name('customers.create');
+        Route::post('/customers', [UserController::class, 'storeCustomer'])->name('customers.store');
+        Route::post('/customers/activation', [\App\Http\Controllers\Auth\CustomerActivationController::class, 'send'])
+            ->middleware('throttle:6,1')->name('customers.activation');
 
         // Users Routes (Manual)
         Route::get('/users', [UserController::class, 'index'])->name('users.index');

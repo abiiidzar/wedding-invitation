@@ -50,7 +50,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs(Auth::$user)->post('/logout'); // Perbaikan typo di sini
+        $response = $this->actingAs($user)->post('/logout');
 
         $this->assertGuest();
         $response->assertRedirect('/');
@@ -75,21 +75,17 @@ class AuthenticationTest extends TestCase
 
     public function test_super_admin_can_access_admin_panel(): void
     {
-        $this->markTestSkipped('UserController not created yet.');
-
         $user = User::factory()->create(['role' => 'super_admin']);
 
-        $response = $this->actingAs(Auth::$user)->get('/admin/users');
+        $response = $this->actingAs($user)->get('/admin/users');
         $response->assertStatus(200);
     }
 
     public function test_editor_cannot_access_admin_panel(): void
     {
-        $this->markTestSkipped('UserController not created yet.');
-
         $user = User::factory()->create(['role' => 'editor']);
 
-        $response = $this->actingAs(Auth::$user)->get('/admin/users');
+        $response = $this->actingAs($user)->get('/admin/users');
         $response->assertStatus(403);
     }
 }

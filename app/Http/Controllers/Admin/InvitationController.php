@@ -15,6 +15,9 @@ use App\Models\Music;
 use App\View\InvitationTemplateResolver;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 
 class InvitationController extends Controller
@@ -34,41 +37,89 @@ class InvitationController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $invitations = $user->isSuperAdmin()
-            ? Invitation::with(['user', 'theme'])->latest()->paginate(10)
-            : $user->invitations()->with(['theme'])->latest()->paginate(10);
+        $invitations = Invitation::accessibleTo($user)->with(['user', 'theme'])->latest()->paginate(10);
 
         return view('admin.invitations.index', compact('invitations'));
     }
 
-    public function create()
+    private function customers(Request $request): Collection
+    {
+        $admin = $request->user();
+        $customers = User::where('role', 'customer');
+        if (! $admin->isSuperAdmin()) {
+            $pending = $request->session()->get("pending_customers.{$admin->id}", []);
+            $customers->where(function ($query) use ($pending, $admin) {
+                $query->whereHas('invitations', fn ($q) => $q->where('managed_by', $admin->id));
+                foreach ($pending as $id => $email) {
+                    $query->orWhere(fn ($q) => $q->whereKey($id)->where('email', $email));
+                }
+            });
+        }
+
+        return $customers->orderBy('name')->get(['id', 'name', 'email']);
+    }
+
+    private function managers()
+    {
+        return auth()->user()->isSuperAdmin()
+            ? User::where('role', 'admin')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'email'])
+            : collect();
+    }
+
+    public function create(Request $request)
     {
         $themes = $this->availableThemes();
-        $users = User::where('is_active', true)->get();
-        return view('admin.invitations.create', compact('themes', 'users'));
+        $users = Schema::hasColumn('invitations', 'managed_by') ? $this->customers($request) : collect();
+        return view('admin.invitations.create', compact('themes', 'users') + ['managers' => $this->managers()]);
+    }
+
+    private function orderData(Request $request, ?Invitation $invitation = null): array
+    {
+        $creating = ! $invitation;
+        $mapped = $invitation?->service_type !== null;
+        $super = $request->user()->isSuperAdmin();
+        $customerOwned = $creating || $invitation->user?->isCustomer();
+        if (! $creating && $request->hasAny(['service_type', 'managed_by']) && ! Schema::hasColumns('invitations', ['service_type', 'managed_by'])) {
+            throw ValidationException::withMessages(['service_type' => 'Migrasi layanan belum diterapkan.']);
+        }
+        $rules = [
+            'title' => 'required|string|max:255',
+            'theme_id' => ['required', 'integer', Rule::in($this->availableThemes($invitation)->modelKeys())],
+            'user_id' => $creating ? ['required', 'integer', Rule::in($this->customers($request)->modelKeys())] : 'missing',
+            'managed_by' => $super && $customerOwned ? ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'admin')->where('is_active', true)] : 'missing',
+            'service_type' => $customerOwned && ($creating || $mapped || $super)
+                ? [$creating ? 'required' : ($mapped ? 'filled' : 'nullable'), Rule::in(['self_service', 'full_service'])] : 'missing',
+            'is_active' => 'boolean',
+            'is_paid' => 'boolean',
+            'expired_at' => 'nullable|date_format:Y-m-d\TH:i:s,Y-m-d\TH:i',
+            'max_guests' => [$creating ? 'required' : 'sometimes', 'integer', 'min:'.max(1, $invitation?->guests()->count() ?? 0), 'max:2147483647'],
+            'published_at' => 'missing',
+        ];
+        $validated = $request->validate($rules, [
+            'theme_id.in' => 'Tema tidak tersedia. Pilih tema lain.',
+            'user_id.in' => 'Pilih pelanggan yang Anda tangani.',
+            'service_type.required' => 'Pilih layanan pesanan.',
+            'max_guests.min' => 'Kapasitas minimal :min tamu.',
+        ]);
+
+        if ($creating) {
+            $validated['managed_by'] = $super ? ($validated['managed_by'] ?? null) : $request->user()->id;
+            $validated['is_paid'] = $request->boolean('is_paid');
+            $validated['is_active'] = $request->boolean('is_active');
+        }
+
+        return $validated;
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'theme_id' => ['required', 'integer', Rule::in($this->availableThemes()->modelKeys())],
-            'user_id' => 'nullable|exists:users,id',
-            'is_active' => 'boolean',
-            'max_guests' => 'integer|min:1',
-        ], ['theme_id.in' => 'Tema tidak tersedia. Pilih tema lain.']);
-
-        if (!auth()->user()->isSuperAdmin()) {
-            $validated['user_id'] = auth()->id();
+        if (! Schema::hasColumns('invitations', ['managed_by', 'service_type'])) {
+            return back()->withErrors(['service_type' => 'Migrasi layanan belum diterapkan. Hubungi super admin.']);
         }
-
-        $validated['is_active'] = $request->boolean('is_active');
-        $validated['is_paid'] = true;
-
-        $invitation = Invitation::create($validated);
+        $invitation = Invitation::create($this->orderData($request));
 
         return redirect()->route('admin.invitations.show', $invitation)
-            ->with('success', 'Undangan berhasil dibuat. Silakan lengkapi data pasangan dan acara.');
+            ->with('success', 'Draf undangan dibuat. Undangan belum diterbitkan.');
     }
 
     public function show(Invitation $invitation)
@@ -81,28 +132,27 @@ class InvitationController extends Controller
         // Ambil daftar tema untuk dropdown di tab Pengaturan Dasar
         $themes = $this->availableThemes($invitation);
 
-        return view('admin.invitations.show', compact('invitation', 'themes'));
+        return view('admin.invitations.show', compact('invitation', 'themes') + ['managers' => $this->managers()]);
     }
 
     public function edit(Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
         $themes = $this->availableThemes($invitation);
-        return view('admin.invitations.edit', compact('invitation', 'themes'));
+        return view('admin.invitations.edit', compact('invitation', 'themes') + ['managers' => $this->managers()]);
     }
 
     public function update(Request $request, Invitation $invitation)
     {
-        $this->authorizeOwner($invitation);
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'theme_id' => ['required', 'integer', Rule::in($this->availableThemes($invitation)->modelKeys())],
-            'is_active' => 'boolean',
-            'max_guests' => 'integer|min:1',
-        ], ['theme_id.in' => 'Tema tidak tersedia. Pilih tema lain.']);
-
-        $validated['is_active'] = $request->boolean('is_active');
-        $invitation->update($validated);
+        DB::transaction(function () use ($request, $invitation) {
+            $order = Invitation::lockForUpdate()->findOrFail($invitation->id);
+            $this->authorizeOwner($order);
+            $order->fill($this->orderData($request, $order));
+            if ($order->service_type && $order->isDirty(['service_type', 'theme_id', 'title'])) {
+                $order->returnToDraft();
+            }
+            $order->save();
+        });
 
         return redirect()->route('admin.invitations.show', $invitation)
             ->with('success', 'Data undangan berhasil diperbarui.');
@@ -111,6 +161,7 @@ class InvitationController extends Controller
     public function destroy(Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
+        abort_unless(auth()->user()->isSuperAdmin() || $invitation->user_id === auth()->id(), 403);
         $invitation->delete();
         return redirect()->route('admin.invitations.index')
             ->with('success', 'Undangan berhasil dihapus.');
@@ -118,9 +169,7 @@ class InvitationController extends Controller
 
     private function authorizeOwner(Invitation $invitation)
     {
-        if (!auth()->user()->isSuperAdmin() && $invitation->user_id !== auth()->id()) {
-            abort(403, 'ANDA TIDAK PUNYA AKSES KE UNDANGAN INI.');
-        }
+        abort_unless(Invitation::accessibleTo(auth()->user())->whereKey($invitation)->exists(), 403);
     }
 
 
@@ -146,12 +195,12 @@ class InvitationController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        $data = $request->except(['groom_photo_upload', 'groom_photo_url', 'bride_photo_upload', 'bride_photo_url']);
+        $data = \Illuminate\Support\Arr::except($validated, ['groom_photo_upload', 'groom_photo_url', 'bride_photo_upload', 'bride_photo_url']);
 
         // Handle Groom Photo
         if ($request->hasFile('groom_photo_upload')) {
             $file = $request->file('groom_photo_upload');
-            $data['groom_photo'] = $file->storeAs('couples', time() . '_groom_' . $file->getClientOriginalName(), 'public');
+            $data['groom_photo'] = $file->store('couples', 'public');
         } elseif ($request->filled('groom_photo_url')) {
             $data['groom_photo'] = $request->input('groom_photo_url');
         }
@@ -159,7 +208,7 @@ class InvitationController extends Controller
         // Handle Bride Photo
         if ($request->hasFile('bride_photo_upload')) {
             $file = $request->file('bride_photo_upload');
-            $data['bride_photo'] = $file->storeAs('couples', time() . '_bride_' . $file->getClientOriginalName(), 'public');
+            $data['bride_photo'] = $file->store('couples', 'public');
         } elseif ($request->filled('bride_photo_url')) {
             $data['bride_photo'] = $request->input('bride_photo_url');
         }
@@ -229,24 +278,25 @@ class InvitationController extends Controller
         $validated = $request->validate([
             'type' => 'nullable|in:photo,video', // Ubah jadi nullable
             'caption' => 'nullable|string',
+            'file_upload' => 'nullable|file|mimes:jpeg,png,webp,gif,mp4,webm,mov',
+            'file_url' => 'nullable|url:http,https',
         ]);
 
         $filePath = null;
 
         if ($request->hasFile('file_upload')) {
             $file = $request->file('file_upload');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $filePath = $file->storeAs('galleries', $fileName, 'public');
+            $filePath = $file->store('galleries', 'public');
         } elseif ($request->filled('file_url')) {
             $filePath = $request->input('file_url');
         } else {
-            return back()->withErrors(['file_upload' => 'Harap upload file atau masukkan URL gambar.'])->withInput();
+            throw ValidationException::withMessages(['file_upload' => 'Harap upload file atau masukkan URL gambar.']);
         }
 
         $invitation->galleries()->create([
             'type' => $validated['type'] ?? 'photo', // Default 'photo'
             'file_path' => $filePath,
-            'caption' => $validated['caption'],
+            'caption' => $validated['caption'] ?? null,
         ]);
 
         return back()->with('success', 'Foto galeri berhasil ditambahkan.');
@@ -320,24 +370,24 @@ class InvitationController extends Controller
             $file = $request->file('file_upload');
 
             if (!$file->isValid()) {
-                return back()->withErrors(['file_upload' => 'File musik gagal diupload. Mungkin ukurannya terlalu besar (Maks 20MB).'])->withInput();
+                throw ValidationException::withMessages(['file_upload' => 'File musik gagal diupload. Mungkin ukurannya terlalu besar (Maks 20MB).']);
             }
 
             $allowedExtensions = ['mp3', 'mpga', 'wav', 'ogg', 'mpeg'];
             $extension = strtolower($file->getClientOriginalExtension());
 
             if (!in_array($extension, $allowedExtensions, true)) {
-                return back()->withErrors(['file_upload' => 'Format file musik tidak didukung. Gunakan file MP3, MPGA, WAV, OGG, atau MPEG.'])->withInput();
+                throw ValidationException::withMessages(['file_upload' => 'Format file musik tidak didukung. Gunakan file MP3, MPGA, WAV, OGG, atau MPEG.']);
             }
 
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = \Illuminate\Support\Str::uuid().'.'.$extension;
             $filePath = $file->storeAs('musics', $fileName, 'public');
             $title = $title ?: pathinfo($fileName, PATHINFO_FILENAME);
         } elseif ($request->filled('file_url')) {
             $filePath = $request->input('file_url');
             $title = $title ?: 'External Music';
         } else {
-            return back()->withErrors(['file_upload' => 'Harap upload file atau masukkan URL musik.'])->withInput();
+            throw ValidationException::withMessages(['file_upload' => 'Harap upload file atau masukkan URL musik.']);
         }
 
         $music = Music::firstOrCreate(

@@ -70,6 +70,11 @@ class User extends Authenticatable
         return $this->role === 'editor' || $this->isAdmin();
     }
 
+    public function isCustomer(): bool
+    {
+        return $this->role === 'customer';
+    }
+
     // Accessors
     public function getRoleLabelAttribute(): string
     {
@@ -77,6 +82,7 @@ class User extends Authenticatable
             'super_admin' => 'Super Admin',
             'admin' => 'Admin',
             'editor' => 'Editor',
+            'customer' => 'Pelanggan',
         ][$this->role] ?? 'User';
     }
 

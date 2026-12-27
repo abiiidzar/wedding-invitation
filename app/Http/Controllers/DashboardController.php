@@ -42,17 +42,17 @@ class DashboardController extends Controller
         ];
     }
 
-        private function getUserStats($user)
+    private function getUserStats($user)
     {
-        // Perbaikan: Gunakan ->invitations()->pluck('id') agar lebih hemat memori (Query Optimize)
-        $invitationIds = $user->invitations()->pluck('id');
+        $invitations = Invitation::accessibleTo($user);
+        $invitationIds = (clone $invitations)->select('id');
 
         return [
-            'total_invitations' => $user->invitations()->count(),
+            'total_invitations' => $invitations->count(),
             'total_guests' => Guest::whereIn('invitation_id', $invitationIds)->count(),
             'total_rsvp' => Rsvp::whereIn('invitation_id', $invitationIds)->count(), // Pastikan nama model Rsvp
             'total_wishes' => Wish::whereIn('invitation_id', $invitationIds)->count(),
-            'recent_invitations' => $user->invitations()
+            'recent_invitations' => $invitations
                 ->with(['theme'])
                 ->latest()
                 ->take(5)

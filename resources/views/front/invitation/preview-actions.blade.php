@@ -14,6 +14,10 @@
         @if (!$invitation->couple || !$mainEvent)
             <p>Belum diisi: {{ collect(['data mempelai' => !$invitation->couple, 'jadwal acara' => !$mainEvent])->filter()->keys()->join(' dan ') }}.</p>
         @endif
-        <a x-show="window.self === window.top" class="inline-block py-3 underline underline-offset-4" href="{{ route('admin.invitations.show', $invitation) }}">Kembali ke editor</a>
+        @if(auth()->user()?->isCustomer())
+            <a class="inline-block py-3 underline underline-offset-4" href="{{ route('dashboard') }}">Kembali ke dashboard</a>
+        @else
+            <a x-show="window.self === window.top" class="inline-block py-3 underline underline-offset-4" href="{{ route('admin.invitations.show', $invitation) }}">Kembali ke editor</a>
+        @endif
     @endif
 </aside>

@@ -6,7 +6,7 @@
     <div class="flex items-center justify-between">
         <div>
             <h2 class="font-playfair text-2xl text-white">Buat Undangan</h2>
-            <p class="text-white/40 text-sm mt-1">Isi data dasar undangan. Anda bisa melengkapi detail pasangan setelah ini.</p>
+            <p class="text-white/70 text-sm mt-1">Pilih pelanggan dan layanan sesuai pesanan. Undangan disimpan sebagai draf.</p>
         </div>
         <a href="{{ route('admin.invitations.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
     </div>
@@ -37,19 +37,22 @@
 
                 <div>
                     <label for="max_guests" class="block text-white/50 text-xs tracking-[2px] uppercase mb-2">Kapasitas Tamu</label>
-                    <input type="number" id="max_guests" name="max_guests" value="{{ old('max_guests', 500) }}" required class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 transition-colors">
+                    <input type="number" id="max_guests" name="max_guests" min="1" value="{{ old('max_guests') }}" required class="w-full bg-white/5 border border-white/40 rounded-xl px-4 py-3 text-white text-sm focus:border-[#D4AF37]">
                 </div>
 
-                @if(auth()->user()->isSuperAdmin())
                 <div class="md:col-span-2">
-                    <label for="user_id" class="block text-white/50 text-xs tracking-[2px] uppercase mb-2">Pemilik Undangan (User)</label>
-                    <select id="user_id" name="user_id" class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 transition-colors">
+                    <label for="user_id" class="block text-white/80 text-sm mb-2">Pelanggan pemilik undangan</label>
+                    <select id="user_id" name="user_id" required class="w-full bg-white/5 border border-white/40 rounded-xl px-4 py-3 text-white text-sm focus:border-[#D4AF37]">
+                        <option value="" class="bg-[#080508]">Pilih pelanggan</option>
                         @foreach($users as $user)
                             <option value="{{ $user->id }}" class="bg-[#080508]" @selected(old('user_id') == $user->id)>{{ $user->name }} ({{ $user->email }})</option>
                         @endforeach
                     </select>
+                    @if($users->isEmpty())
+                        <p class="mt-2 text-sm text-white/80">Belum ada pelanggan yang dapat dipilih. <a class="underline" href="{{ route('admin.customers.create') }}">Tambah pelanggan</a> atau hubungi super admin.</p>
+                    @endif
                 </div>
-                @endif
+                @include('admin.invitations.order-fields')
 
                 <div class="md:col-span-2">
                     <label class="flex items-center cursor-pointer">
@@ -57,7 +60,7 @@
                         <span class="w-5 h-5 rounded border border-[#D4AF37]/30 bg-white/5 flex items-center justify-center mr-3">
                             <svg class="w-3 h-3 text-[#D4AF37] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                         </span>
-                        <span class="text-white/70 text-sm">Aktifkan Undangan (Bisa diakses tamu)</span>
+                        <span class="text-white/70 text-sm">Aktifkan pesanan (tidak langsung terbit)</span>
                     </label>
                 </div>
             </div>

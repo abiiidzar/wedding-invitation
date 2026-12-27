@@ -71,6 +71,7 @@ class ThemeController extends Controller
 
     public function destroy(Theme $theme)
     {
+        abort_if($theme->invitations()->exists(), 409, 'Tema masih digunakan oleh undangan.');
         $theme->delete();
         return redirect()->route('admin.themes.index')
             ->with('success', 'Tema berhasil dihapus.');

@@ -1,39 +1,19 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
+@extends('layouts.account')
+@section('title', ($activation ?? false) ? 'Aktifkan akun' : 'Atur ulang kata sandi')
+@section('form')
+    <form method="POST" action="{{ ($activation ?? false) ? $request->fullUrl() : route('password.store') }}" class="space-y-4">
         @csrf
-
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        @unless($activation ?? false)
+            <input type="hidden" name="token" value="{{ $request->route('token') }}">
+            <label for="email" class="block">Email</label>
+            <input type="email" id="email" name="email" autocomplete="username" required value="{{ $request->string('email') }}"
+                class="w-full bg-white/5 border border-white/40 rounded-xl px-4 py-3 focus:border-[#D4AF37]">
+        @endunless
+        @foreach(['password' => 'Kata sandi baru', 'password_confirmation' => 'Ulangi kata sandi'] as $field => $label)
+            <label for="{{ $field }}" class="block">{{ $label }}</label>
+            <input type="password" id="{{ $field }}" name="{{ $field }}" required autocomplete="new-password"
+                class="w-full bg-white/5 border border-white/40 rounded-xl px-4 py-3 focus:border-[#D4AF37]">
+        @endforeach
+        <button class="rounded-xl bg-[#D4AF37] px-5 py-3 font-semibold text-black">{{ ($activation ?? false) ? 'Aktifkan akun' : 'Simpan kata sandi' }}</button>
     </form>
-</x-guest-layout>
+@endsection

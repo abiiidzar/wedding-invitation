@@ -13,6 +13,7 @@
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
         <form method="POST" action="{{ route('admin.invitations.update', $invitation) }}">
+            @if($errors->any()) <p role="alert" class="text-red-300 mb-4">{{ $errors->first() }}</p> @endif
             @csrf
             @method('PUT')
 
@@ -35,13 +36,15 @@
                     <input type="number" id="max_guests" name="max_guests" value="{{ old('max_guests', $invitation->max_guests) }}" required class="w-full bg-white/5 border border-[#D4AF37]/20 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]/50 transition-colors">
                 </div>
 
+                @include('admin.invitations.order-fields')
                 <div class="md:col-span-2">
+                    <input type="hidden" name="is_active" value="0">
                     <label class="flex items-center cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" class="sr-only" @checked(old('is_active', $invitation->is_active))>
                         <span class="w-5 h-5 rounded border border-[#D4AF37]/30 bg-white/5 flex items-center justify-center mr-3">
                             <svg class="w-3 h-3 text-[#D4AF37] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
                         </span>
-                        <span class="text-white/70 text-sm">Aktifkan Undangan (Bisa diakses tamu)</span>
+                        <span class="text-white/70 text-sm">Aktifkan pesanan</span>
                     </label>
                 </div>
             </div>

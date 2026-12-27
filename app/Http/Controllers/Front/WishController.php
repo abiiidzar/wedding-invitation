@@ -59,7 +59,8 @@ class WishController extends Controller
     {
         $token = $request->input('token');
         abort_unless(is_string($token) && filled($token) && $wish->is_approved && ! $wish->is_hidden
-            && Guest::where('invitation_id', $wish->invitation_id)->where('token', $token)->exists(), 404);
+            && Guest::where('invitation_id', $wish->invitation_id)->where('token', $token)
+                ->whereHas('invitation', fn ($q) => $q->visibleToGuests())->exists(), 404);
 
         $wish->increment('likes');
 

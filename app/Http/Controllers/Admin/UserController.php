@@ -5,13 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $users = User::latest()->paginate(10);
+        $users = User::where('role', '!=', 'customer')->latest()->paginate(10);
         return view('admin.users.index', compact('users'));
     }
 
@@ -39,18 +39,50 @@ class UserController extends Controller
             ->with('success', 'User berhasil dibuat.');
     }
 
+    public function storeCustomer(Request $request)
+    {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'phone' => 'nullable|string|max:20',
+        ], [
+            'name.required' => 'Masukkan nama pelanggan.',
+            'email.required' => 'Masukkan email pelanggan.',
+            'email.email' => 'Periksa format email pelanggan.',
+            'email.unique' => 'Email sudah terdaftar. Jangan buat akun kedua.',
+            'phone.max' => 'Nomor telepon maksimal 20 karakter.',
+        ]);
+
+        $customer = User::create($validated + [
+            'role' => 'customer',
+            'is_active' => false,
+            'password' => Str::random(64),
+        ]);
+
+        $request->session()->put('pending_customers.'.$request->user()->id.'.'.$customer->id, $customer->email);
+
+        return redirect()->route('admin.customers.create')->with('activation_email', $customer->email)
+            ->with('success', 'Akun pelanggan dibuat dalam keadaan nonaktif. Belum ada tautan aktivasi yang dikirim.');
+    }
+
     public function show(User $user)
     {
+        abort_if($user->isCustomer(), 404);
         return view('admin.users.show', compact('user'));
     }
 
     public function edit(User $user)
     {
+        abort_if($user->isCustomer(), 404);
         return view('admin.users.edit', compact('user'));
     }
 
     public function update(Request $request, User $user)
     {
+        abort_if($user->isCustomer(), 404);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
@@ -73,6 +105,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        abort_if($user->isCustomer(), 404);
         $user->delete();
         return redirect()->route('admin.users.index')
             ->with('success', 'User berhasil dihapus.');

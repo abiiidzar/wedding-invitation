@@ -15,7 +15,7 @@ class InvitationController extends Controller
      */
     public function show($slug, $token, InvitationTemplateResolver $templates)
     {
-        $invitation = Invitation::where('slug', $slug)->firstOrFail();
+        $invitation = Invitation::visibleToGuests()->where('slug', $slug)->firstOrFail();
         $guest = $invitation->guests()->where('token', $token)->first();
         $data = InvitationTemplateData::make($invitation, $guest);
 

@@ -59,17 +59,43 @@
             <div class="lg:col-span-2 glass-card rounded-2xl p-6">
                 <div class="flex items-center justify-between mb-6">
                     <h3 class="font-playfair text-xl text-white">Undangan Terbaru</h3>
-                    <a href="{{ route('admin.invitations.index') }}" class="text-xs text-[#D4AF37]/70 hover:text-[#D4AF37]">Lihat Semua</a>
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.invitations.index') }}" class="text-xs text-[#D4AF37]/70 hover:text-[#D4AF37]">Lihat Semua</a>
+                    @endif
                 </div>
                 <div class="space-y-4">
                     @forelse($stats['recent_invitations'] as $invitation)
-                    <div class="flex items-center justify-between p-3 rounded-xl hover:bg-white/5 transition-colors">
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl hover:bg-white/5 transition-colors">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full bg-[#D4AF37]/10 flex items-center justify-center text-[#D4AF37]">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>
                             </div>
                             <div>
-                                <p class="text-sm text-white font-medium">{{ $invitation->title }}</p>
+                                @if(auth()->user()->isCustomer())
+                                    <a href="{{ route('invitations.preview', $invitation) }}" class="inline-block py-3 text-sm text-white underline underline-offset-4">Pratinjau: {{ $invitation->title }}</a>
+                                    @if($invitation->service_type)
+                                        @if(!$invitation->withinOrderLimits())
+                                            <p class="text-sm text-white/80">Publikasi belum tersedia. Hubungi admin.</p>
+                                        @elseif($invitation->published_at)
+                                            <p class="text-sm text-white/80">Sudah terbit</p>
+                                        @elseif($invitation->service_type === 'self_service')
+                                            <form method="POST" action="{{ route('invitations.publish', $invitation) }}">
+                                                @csrf
+                                                <button class="text-sm text-[#D4AF37] py-3 underline">Terbitkan undangan</button>
+                                            </form>
+                                        @elseif($invitation->hasOwnerApproval())
+                                            <p class="text-sm text-white/80">Disetujui, menunggu admin menerbitkan.</p>
+                                        @else
+                                            <form method="POST" action="{{ route('invitations.approve', $invitation) }}">
+                                                @csrf
+                                                <input type="hidden" name="revision" value="{{ $invitation->revision() }}">
+                                                <button class="text-sm text-[#D4AF37] py-3 underline">Setujui untuk diterbitkan admin</button>
+                                            </form>
+                                        @endif
+                                    @endif
+                                @else
+                                    <p class="text-sm text-white font-medium">{{ $invitation->title }}</p>
+                                @endif
                                 <p class="text-xs text-white/30">{{ $invitation->created_at->diffForHumans() }}</p>
                             </div>
                         </div>

@@ -79,7 +79,7 @@ class Guest extends Model
     // Scopes
     public function scopeForInvitationLink($query, string $slug, string $token)
     {
-        return $query->where('token', $token)->whereRelation('invitation', 'slug', $slug);
+        return $query->where('token', $token)->whereHas('invitation', fn ($q) => $q->visibleToGuests()->where('slug', $slug));
     }
 
     public function scopeUnopened($query)
