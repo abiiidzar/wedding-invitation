@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Front\InvitationController as FrontInvitationController;
 use App\Http\Controllers\Front\InvitationPreviewController;
+use App\Http\Controllers\Front\CatalogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Front\RSVPController;
 use App\Http\Controllers\Front\WishController;
@@ -33,6 +34,9 @@ Route::get('/', function () {
 | Frontend Routes (Untuk Tamu Undangan)
 |--------------------------------------------------------------------------
 */
+Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/katalog/{slug}/layanan', [CatalogController::class, 'services'])->name('catalog.services');
+Route::get('/katalog/{slug}/pesan', [CatalogController::class, 'services'])->name('catalog.order');
 Route::get('/demo/{slugTema}', [InvitationPreviewController::class, 'demo'])->name('demo.show');
 
 Route::get('/invitation/{slug}/{token}', [FrontInvitationController::class, 'show'])

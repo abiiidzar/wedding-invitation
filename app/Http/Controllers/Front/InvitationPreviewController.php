@@ -18,7 +18,10 @@ class InvitationPreviewController extends Controller
         $view = $templates->resolve($slugTema, allowLegacy: false);
         abort_unless($view && Theme::active()->where('slug', $slugTema)->exists(), 404);
 
-        return view($view, InvitationDemoData::make());
+        return view($view, InvitationDemoData::make() + [
+            'demoSlug' => $slugTema,
+            'filters' => CatalogController::filters(request()),
+        ]);
     }
 
     public function preview(Invitation $invitation, InvitationTemplateResolver $templates): Response

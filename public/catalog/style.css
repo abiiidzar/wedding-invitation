@@ -1,0 +1,74 @@
+:root {
+    --ink: #242320;
+    --muted: #625e58;
+    --bronze: #795633;
+    --rule: #dcd4c8;
+    color: var(--ink);
+    background: #fcfbf8;
+    font: 100%/1.55 system-ui, sans-serif;
+    accent-color: var(--bronze);
+    caret-color: var(--bronze);
+    scrollbar-color: var(--bronze) #fcfbf8;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none; }
+::selection { color: white; background: var(--bronze); }
+:focus-visible { outline: 3px solid #54391f; outline-offset: 4px; }
+body { margin: auto; width: min(91%, 64rem); padding-bottom: 5rem; overflow-wrap: anywhere; }
+header, .results, .price, .chosen { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+header { border-bottom: 1px solid var(--rule); padding: .6rem 0; }
+a { color: var(--bronze); text-underline-offset: .25em; display: inline-flex; align-items: center; min-height: 44px; }
+a:hover { color: #54391f; }
+.identity { font: 1.2rem Georgia, serif; color: var(--ink); text-decoration: none; gap: .6rem; }
+.identity svg { color: var(--bronze); flex: none; }
+h1, h2, legend, .option strong { font: normal 1.85rem/1.12 Georgia, serif; letter-spacing: -.025em; text-wrap: balance; }
+h1 { margin: .74em 0 .6em; font-size: clamp(2rem, 5vw, 3.75rem); }
+h2 { margin: .6em 0 .2em; }
+p { margin: .75rem 0 1.25rem; max-width: 70ch; }
+.meta, .results, label, .price { color: var(--muted); font-size: .925rem; }
+.meta { margin: 0 0 .8rem; }
+.filters, .gallery, .actions, .choices { display: grid; gap: .65rem; }
+.filters { grid-template-columns: 1fr 33% auto; align-items: end; }
+.filters:not(:has(select)) { grid-template-columns: 1fr auto; }
+input, select, textarea, button, .button {
+    font: inherit; font-size: 1rem; color: var(--ink); min-height: 46px;
+    background: white; padding: .6rem; border: 1px solid #958676; border-radius: 4px;
+}
+input:not([type=radio]), select, textarea { display: block; width: 100%; margin-top: .3rem; }
+input::placeholder { color: var(--muted); }
+button, .button {
+    cursor: pointer; background: var(--bronze); color: white; border-color: var(--bronze);
+    padding-inline: 1rem; justify-content: center; font-weight: 600; text-decoration: none; text-align: center;
+}
+.secondary { color: var(--bronze); background: transparent; }
+button:hover, .button:hover { background: #54391f; color: white; }
+.results { min-height: 54px; }
+.gallery { row-gap: 3rem; }
+article { display: flex; flex-direction: column; scroll-margin: 1rem; }
+.cover { display: grid; place-items: center; aspect-ratio: 4/5; width: 100%; background: #f3eee6; text-align: center; }
+.cover img { width: 100%; height: auto; }
+.price { flex-wrap: wrap; gap: .25rem; font-variant-numeric: tabular-nums; }
+.price strong { color: var(--ink); }
+.actions { grid-template-columns: 1fr 1fr; margin-top: auto; padding-top: 1rem; }
+.actions a { padding-inline: .4rem; }
+.chosen { justify-content: start; border-block: 1px solid var(--rule); padding-block: 1rem; }
+.chosen .cover { width: 6rem; flex: none; font-size: .85rem; }
+.chosen h2 { margin-top: 0; }
+fieldset { border: 0; margin: 2rem 0 0; padding: 0; }
+legend { margin-bottom: 1rem; padding: 0; font-size: 1.55rem; }
+.option { display: flex; align-items: start; padding: 1.25rem; gap: .9rem; cursor: pointer; border: 1px solid #958676; font-size: 1rem; }
+.option:has(:checked) { background: #f5efe6; outline: 2px solid var(--bronze); }
+.option input { margin: .25rem 0; min-height: 0; width: 1.3rem; height: 1.3rem; flex: none; }
+.option strong, .option b { display: block; color: var(--ink); }
+.option strong { font-size: 1.55rem; margin-bottom: .6rem; }
+.option b { margin-top: 1rem; }
+section { margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: .5rem; scroll-margin: 2rem; }
+textarea { max-width: 65ch; resize: vertical; }
+@media (min-width: 768px) {
+    .gallery, .choices { grid-template-columns: repeat(2, 1fr); column-gap: 2rem; }
+    .filters { grid-template-columns: 1fr 15rem 7rem; gap: 1rem; }
+    .identity { font-size: 1.45rem; }
+}
+@media (min-width: 1200px) {
+    .gallery:has(article:nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Phase 6 selesai (7/7). Total: 50/110 task (45,45%). Penambahan 16 task di [Phase 10](#phase-10-dashboard-dan-ruang-kerja-undangan) memperluas cakupan tanpa mengurangi pekerjaan yang sudah selesai. Menunggu persetujuan untuk Task 7.1.
+**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Phase 6 selesai (7/7). Phase 7 selesai (9/9). Total: 59/110 task (53,64%), tersisa 51. Penambahan 16 task di [Phase 10](#phase-10-dashboard-dan-ruang-kerja-undangan) memperluas cakupan tanpa mengurangi pekerjaan yang sudah selesai. Menunggu persetujuan untuk Task 8.1.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -647,15 +647,79 @@ Edge headless 10/10 dengan bundle akhir: delapan halaman pada 390 x 844 dan 1440
 
 **Hasil:** Pelanggan dapat membandingkan desain dan layanan sebelum mengirim pesanan ke admin. Katalog tidak mengubah tema undangan.
 
-- [ ] **7.1** Rancang tampilan dan alur penggunaan katalog.
-- [ ] **7.2** Siapkan gambar pratinjau setiap template.
-- [ ] **7.3** Buat halaman katalog untuk tema aktif yang tersedia.
-- [ ] **7.4** Tambahkan kategori tema.
-- [ ] **7.5** Tambahkan filter dan pencarian.
-- [ ] **7.6** Hubungkan tombol **Lihat Demo** dengan demo template.
-- [ ] **7.7** Tampilkan perbandingan Buat Sendiri dan Terima Beres beserta harga dan fitur untuk tema pilihan.
-- [ ] **7.8** Hubungkan **Pesan Tema** ke WhatsApp admin dengan nama, kode tema, dan layanan.
-- [ ] **7.9** Uji alur katalog sampai pesan WhatsApp untuk kedua layanan tanpa membuat akun atau mengubah undangan.
+- [x] **7.1** Rancang tampilan dan alur penggunaan katalog.
+- [x] **7.2** Siapkan gambar pratinjau setiap template.
+- [x] **7.3** Buat halaman katalog untuk tema aktif yang tersedia.
+- [x] **7.4** Tambahkan kategori tema.
+- [x] **7.5** Tambahkan filter dan pencarian.
+- [x] **7.6** Hubungkan tombol **Lihat Demo** dengan demo template.
+- [x] **7.7** Tampilkan perbandingan Buat Sendiri dan Terima Beres beserta harga dan fitur untuk tema pilihan.
+- [x] **7.8** Hubungkan **Pesan Tema** ke WhatsApp admin dengan nama, kode tema, dan layanan.
+- [x] **7.9** Uji alur katalog sampai pesan WhatsApp untuk kedua layanan tanpa membuat akun atau mengubah undangan.
+
+### 7.1: Rancangan katalog publik
+
+**Arah terkonfirmasi:** Langsung tampilkan desain di ponsel. Gunakan galeri editorial terang untuk membantu calon pelanggan membandingkan tema sebelum memilih siapa yang mengerjakan undangan. Pengunjung tidak perlu login. Usulan alamat `/katalog` terpisah dari `/` yang saat ini mengarahkan ke login atau dashboard.
+
+#### Susunan halaman
+
+1. **Kepala halaman:** identitas produk di kiri, Masuk atau Dashboard di kanan. Judul singkat **Pilih desain undangan**. Tanpa banner promosi, carousel otomatis atau penjelasan layanan panjang sebelum galeri.
+2. **Pencarian dan kategori:** satu baris ringkas setelah 7.4 dan 7.5 tersedia. Cari berdasarkan nama atau kode. Kategori bawaan Semua. Tampilkan jumlah hasil dan cara menghapus filter. Jangan menampilkan kontrol yang belum berfungsi.
+3. **Galeri:** gunakan latar kertas hangat, teks tinta gelap, judul serif, isi dan kontrol sans serif. Sisakan ruang putih di antara gambar, tanpa bingkai ponsel tebal. Warna khas tiap tema tetap berada di dalam pratinjau. Tampilkan Minang Premium dan Elegant White dengan ukuran dan bobot yang sama, memakai pasangan serta data contoh 6.2.
+4. **Setiap desain:** pratinjau sampul rasio 4:5 dengan nama pasangan utuh, nama tema, kode stabil (usulan: slug), kategori bila tersedia, harga kedua layanan bila terkonfirmasi, lalu **Lihat Demo** dan **Pilih Layanan**. Gambar juga membuka demo. Jangan jadikan seluruh kartu satu tautan yang membungkus kedua aksi.
+
+```text
+Ponsel                          Desktop
+Identitas              Masuk    Identitas                                 Masuk
+Pilih desain undangan           Pilih desain undangan
+[Cari nama/kode] [Kategori]     [Cari nama atau kode] [Kategori]   Jumlah hasil
+[Sampul tema pertama      ]     [Sampul Minang Premium]  [Sampul Elegant White]
+Nama tema dan kode              Minang Premium           Elegant White
+Harga per layanan               Kode dan harga           Kode dan harga
+Lihat Demo | Pilih Layanan      Lihat Demo | Pilih...    Lihat Demo | Pilih...
+```
+
+Satu kolom di ponsel, dua mulai 768 px, maksimal tiga pada layar lebar bila koleksi bertambah. Pada 375 x 667, bagian atas sampul pertama harus terlihat tanpa menggulir. Nama panjang dan aksi boleh turun baris. Gunakan target sentuh minimal 44 px, fokus keyboard terlihat, label kontrol eksplisit, kontras teks isi minimal 4,5:1 dan SVG untuk ikon.
+
+#### Dua jalur menuju pesanan
+
+- **Ingin mencoba:** Lihat Demo membuka `demo.show` di tab yang sama. Kembali ke katalog memulihkan pencarian, filter, posisi dan fokus pada tema asal. Dari demo langsung, sediakan jalur ke katalog tanpa bergantung pada riwayat browser. Hubungkan pilihan sementara 6.6 ke perbandingan dengan tema dan layanan pilihan tetap terisi.
+- **Sudah memilih desain:** Pilih Layanan langsung membuka perbandingan tanpa wajib melihat demo. Tampilkan nama, kode dan gambar kecil tema yang dipilih, lalu kedua layanan berdampingan di desktop atau berurutan di ponsel. Gunakan satu kelompok pilihan. Tanpa pilihan dari demo, jangan memilihkan layanan secara otomatis.
+- **Buat Sendiri:** pelanggan mengisi dan menerbitkan sesuai paket. **Terima Beres:** admin mengisi dan menerbitkan setelah pelanggan menyetujui. Bandingkan harga akhir, pelaksana, publikasi, fitur, batas dan revisi yang sudah ditetapkan. Keduanya menyediakan pengelolaan tamu dan berbagi undangan. Kembali ke galeri tidak mengganti tema undangan pelanggan.
+- **Pesan Tema:** setelah memilih layanan, tampilkan ringkasan tema, kode, layanan dan harga sebelum membuka draf WhatsApp admin. Pengunjung sendiri yang mengirim pesan. Jangan menyatakan pesanan berhasil, membuat akun, memberikan akses atau mengubah undangan. Konfirmasi admin tetap manual.
+
+#### Kondisi khusus dan penerimaan
+
+- Hanya tawarkan tema aktif dengan tampilan sendiri sesuai aturan demo, tanpa alias lama. Bila tema tidak lagi tersedia, hentikan pemesanan dan tawarkan kembali ke galeri. Jika gambar gagal, pertahankan nama dan aksi dengan keterangan gambar tidak tersedia, bukan sampul tema lain.
+- Bedakan katalog kosong, pencarian tanpa hasil (Hapus filter), dan kegagalan memuat (Coba lagi). Saat memuat, pertahankan ruang gambar agar tombol tidak bergeser.
+- `themes.price` tunggal dan `is_premium` belum menentukan harga per layanan. Jangan menampilkan angka bawaan nol sebagai Gratis. Gunakan **Harga belum tersedia** bila belum dikonfirmasi. Kategori, sumber harga per kombinasi, batas paket, jatah revisi dan nomor WhatsApp resmi perlu dipastikan sebelum fitur terkait diaktifkan. Jangan membuat tautan pemesanan jika tujuan atau penawaran belum siap.
+- Pada 7.9, uji kedua jalur untuk dua tema dan dua layanan di ponsel dan desktop, termasuk navigasi keyboard, pemulihan filter, keadaan kosong dan isi draf WhatsApp. Pastikan tidak perlu login dan tidak ada perubahan akun, undangan atau statistik tamu.
+
+**Verifikasi 7.1:** Rancangan dicocokkan dengan `PRODUCT.md`, alur 6.6, `routes/web.php`, skema `themes` dan cakupan 7.2 sampai 7.9. Pemeriksaan dokumentasi saja. Halaman, gambar dan integrasi WhatsApp belum dibuat.
+
+### 7.2: Gambar pratinjau katalog
+
+Dua aset pratinjau katalog dibuat dari sampul template sebenarnya menggunakan data demo sintetis Arga Pradana dan Laras Wulandari. Aset disimpan sebagai WebP lossless dengan ukuran 800 x 1000 px (rasio 4:5): `public/themes/minang-premium/preview.webp` berukuran 98.456 byte dan `public/themes/elegant-white/preview.webp` berukuran 13.574 byte. Render dilakukan melalui Edge Headless CDP pada viewport 800 x 1000, lalu diekspor dengan FFmpeg `libwebp`, `-lossless 1` dan `-compression_level 6`.
+
+**Verifikasi 7.2:** `ffprobe` mengonfirmasi codec `webp`, dimensi 800 x 1000 dan pixel format `argb` pada kedua aset. Pembacaan visual memastikan sampul utuh tanpa cropping, pasangan dan tombol terbaca, serta identitas Minang Premium (songket, Rumah Gadang, marun-emas) dan Elegant White (monogram, botani, editorial) tetap terlihat. Frame `rgba` hasil decode WebP memiliki checksum identik dengan PNG sumber final untuk masing-masing tema, sehingga ekspor lossless terverifikasi. Tes terarah `php vendor/bin/phpunit --do-not-cache-result tests/Feature/InvitationDemoDataTest.php tests/Unit/TemplateStructureTest.php` lulus 4/4 dengan 79 asersi. Tidak ada perubahan aplikasi, database atau dependency.
+
+### 7.3 sampai 7.6: Galeri dan demo
+
+`GET /katalog` terbuka tanpa login. `CatalogController` mengurutkan tema aktif dengan tampilan sendiri berdasarkan `order` dan nama, tanpa alias lama. Gambar dan Lihat Demo membuka `demo.show`. Pilih Layanan langsung ke `/katalog/{slug}/layanan`. Kategori deskriptif awal Adat Minang dan Botani berasal dari `config/catalog.php`, bukan kategori resmi di database. Filter `q` (nama atau kode) dan `category` dibawa melalui URL. Kembali ke katalog memakai fragmen tema serta posisi dan fokus di `sessionStorage` bila tersedia. Pilihan demo setelah hero kini membuka perbandingan dengan layanan tersebut terpilih, menggantikan simulasi 6.6.
+
+**Verifikasi 7.3-7.6:** Tes HTTP mencakup urutan, tema tanpa tampilan, alias, tema nonaktif, katalog kosong, hasil kosong, pencarian dan kategori. Edge memeriksa gambar pertama terlihat pada 375 x 667, fokus keyboard, hasil kosong, serta kembali ke tautan asal dengan filter dan posisi gulir terjaga pada kedua tema.
+
+### 7.7 sampai 7.8: Layanan dan WhatsApp
+
+Perbandingan menjelaskan pengisian, publikasi, persetujuan dan fitur bersama. Tanpa layanan dari demo, pengguna memilih sendiri sebelum melihat ringkasan. Kuota dan revisi perlu dikonfirmasi. Isi `CATALOG_WHATSAPP` dengan digit internasional tanpa tanda tambah dan harga akhir rupiah bulat positif melalui `CATALOG_MINANG_PREMIUM_SELF_PRICE`, `CATALOG_MINANG_PREMIUM_FULL_PRICE`, `CATALOG_ELEGANT_WHITE_SELF_PRICE`, `CATALOG_ELEGANT_WHITE_FULL_PRICE` setelah disepakati. Jangan gunakan `themes.price` sebagai harga layanan. Tanpa harga tampil Harga belum tersedia. Tanpa harga atau nomor valid hanya tersedia draf pertanyaan yang bisa disalin.
+
+**Verifikasi 7.7-7.8:** Tes memeriksa pilihan awal, layanan tidak valid, konfigurasi kosong atau salah, harga nol, perubahan harga dan tema dinonaktifkan. `/katalog/{slug}/pesan` memeriksa ulang ketersediaan dan harga sebelum mengarahkan ke `wa.me` dengan nama, kode, layanan dan harga. Pengiriman dan konfirmasi manual, tanpa pembuatan pesanan di aplikasi.
+
+### 7.9: Verifikasi alur katalog
+
+**Verifikasi 7.9:** `tests/Feature/CatalogTest.php` 4/4 (132 asersi), termasuk akun, undangan dan tamu sintetis tetap sama serta tidak ada log kunjungan baru. Regresi PHP terarah 51/51 (1.264 asersi), Node 20/20, build `npm run build -- --no-emptyOutDir` berhasil dengan peringatan lama `@import`, detector Impeccable `[]` dan `git diff --check` lulus.
+
+Edge Headless 16/16: dua tema, dua layanan, langsung atau melalui demo, 375 x 667 dan 1440 x 900. Server Laravel lokal memakai SQLite `:memory:` dan konfigurasi sintetis. Pemeriksaan berhenti pada respons pengalihan dan isi draf, tanpa membuka WhatsApp, mengirim pesan, menguji perangkat fisik atau mengaktifkan penawaran produksi.
 
 ## Phase 8: Akun dan hak akses pelanggan
 
