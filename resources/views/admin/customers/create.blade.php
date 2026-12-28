@@ -22,7 +22,7 @@
             </div>
         @endforeach
         <p class="text-sm text-white/70">Akun belum bisa digunakan untuk masuk. Menyimpan akun tidak mengirim email atau membuat undangan.</p>
-        <button type="submit" class="rounded-xl bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-black hover:bg-[#F0D060]">Buat akun pelanggan</button>
+        <x-workspace.button>Buat akun pelanggan</x-workspace.button>
     </form>
     <form method="POST" action="{{ route('admin.customers.activation') }}" class="space-y-3">
         @csrf
@@ -33,7 +33,7 @@
             value="{{ session('activation_email') ?? (is_string(old('activation_email')) ? old('activation_email') : '') }}"
             class="w-full bg-white/5 border border-white/40 rounded-xl px-4 py-3 focus:border-[#D4AF37]">
         @error('activation_email') <p role="alert" class="text-sm text-red-300">{{ $message }}</p> @enderror
-        <button class="rounded-xl border border-[#D4AF37] text-[#D4AF37] px-5 py-3 text-sm">Kirim tautan aktivasi</button>
+        <x-workspace.button variant="secondary">Kirim tautan aktivasi</x-workspace.button>
     </form>
 </div>
 @endsection

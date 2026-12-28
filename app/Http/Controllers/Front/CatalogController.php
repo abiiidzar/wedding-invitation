@@ -15,13 +15,35 @@ class CatalogController extends Controller
 {
     public function __construct(private InvitationTemplateResolver $templates) {}
 
+    private function availableDesigns(): \Illuminate\Support\Collection
+    {
+        return Theme::active()->orderBy('order')->orderBy('name')->get(['name', 'slug'])
+            ->filter(fn ($theme) => $this->templates->resolve($theme->slug, allowLegacy: false))
+            ->map(fn ($theme) => $this->design($theme));
+    }
+
+    public function home(): Response
+    {
+        try {
+            $designs = $this->availableDesigns()->take(2);
+        } catch (QueryException $error) {
+            report($error);
+            // Keep the service guide and login accessible when the catalog is offline.
+            $designs = null;
+        }
+
+        $number = (string) config('catalog.whatsapp');
+        return response()->view('front.catalog.home', [
+            'designs' => $designs,
+            'contact' => preg_match('/^[1-9][0-9]{7,14}$/D', $number) ? "https://wa.me/$number" : null,
+        ]);
+    }
+
     public function index(Request $request): Response
     {
         $filters = self::filters($request);
         try {
-            $available = Theme::active()->orderBy('order')->orderBy('name')->get(['name', 'slug'])
-                ->filter(fn ($theme) => $this->templates->resolve($theme->slug, allowLegacy: false))
-                ->map(fn ($theme) => $this->design($theme));
+            $available = $this->availableDesigns();
         } catch (QueryException $error) {
             report($error);
             return $this->failure(503);

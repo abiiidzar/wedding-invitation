@@ -8,12 +8,12 @@
             <h2 class="font-playfair text-2xl text-white">Edit Undangan</h2>
             <p class="text-white/40 text-sm mt-1">Ubah data dasar atau ganti tema undangan.</p>
         </div>
-        <a href="{{ route('admin.invitations.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
+        <x-workspace.button variant="secondary" :href="route('admin.invitations.index')">Kembali</x-workspace.button>
     </div>
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
         <form method="POST" action="{{ route('admin.invitations.update', $invitation) }}">
-            @if($errors->any()) <p role="alert" class="text-red-300 mb-4">{{ $errors->first() }}</p> @endif
+            <x-workspace.form-errors />
             @csrf
             @method('PUT')
 

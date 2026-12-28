@@ -8,10 +8,11 @@
             <h2 class="font-playfair text-2xl text-white">Edit Tema</h2>
             <p class="text-white/40 text-sm mt-1">Ubah palet warna dan tipografi.</p>
         </div>
-        <a href="{{ route('admin.themes.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
+        <x-workspace.button variant="secondary" :href="route('admin.themes.index')">Kembali</x-workspace.button>
     </div>
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
+        <x-workspace.form-errors />
         <form method="POST" action="{{ route('admin.themes.update', $theme) }}">
             @csrf
             @method('PUT')

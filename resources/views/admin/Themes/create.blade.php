@@ -6,17 +6,13 @@
     <div class="flex items-center justify-between">
         <div>
             <h2 class="font-playfair text-2xl text-white">Buat Tema Baru</h2>
-            <p class="text-white/40 text-sm mt-1">Atur kombinasi warna dan font untuk undangan.</p>
+            <p class="text-white/75 text-sm mt-1">Atur kombinasi warna dan font untuk undangan.</p>
         </div>
-        <a href="{{ route('admin.themes.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
+        <x-workspace.button variant="secondary" :href="route('admin.themes.index')">Kembali</x-workspace.button>
     </div>
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
-        @if ($errors->any())
-            <div class="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl p-4 mb-6">
-                {{ implode(' ', $errors->all()) }}
-            </div>
-        @endif
+        <x-workspace.form-errors />
 
         <form method="POST" action="{{ route('admin.themes.store') }}">
             @csrf

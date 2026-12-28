@@ -275,31 +275,69 @@ class InvitationController extends Controller
     {
         $this->authorizeOwner($invitation);
 
-        $validated = $request->validate([
-            'type' => 'nullable|in:photo,video', // Ubah jadi nullable
+        $validator = validator($request->all(), [
+            'type' => 'nullable|in:photo,video',
             'caption' => 'nullable|string',
-            'file_upload' => 'nullable|file|mimes:jpeg,png,webp,gif,mp4,webm,mov',
+            'file_upload' => 'required_without:file_url|nullable|file|mimes:jpeg,png,webp,gif,mp4,webm,mov',
             'file_url' => 'nullable|url:http,https',
         ]);
-
-        $filePath = null;
+        if ($request->expectsJson() && $validator->fails()) {
+            return response()->json(['message' => $validator->errors()->first(), 'errors' => $validator->errors()], 422);
+        }
+        $validated = $validator->validate();
 
         if ($request->hasFile('file_upload')) {
             $file = $request->file('file_upload');
             $filePath = $file->store('galleries', 'public');
-        } elseif ($request->filled('file_url')) {
-            $filePath = $request->input('file_url');
+            if (!$filePath) {
+                $message = 'Penyimpanan gagal. Coba lagi.';
+                if ($request->expectsJson()) {
+                    return response()->json(compact('message'), 503);
+                }
+                throw ValidationException::withMessages(['file_upload' => $message]);
+            }
         } else {
-            throw ValidationException::withMessages(['file_upload' => 'Harap upload file atau masukkan URL gambar.']);
+            $filePath = $validated['file_url'];
         }
 
-        $invitation->galleries()->create([
+        $gallery = $invitation->galleries()->create([
+            'order' => (int) $invitation->galleries()->max('order') + 1,
             'type' => $validated['type'] ?? 'photo', // Default 'photo'
             'file_path' => $filePath,
             'caption' => $validated['caption'] ?? null,
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json(['id' => $gallery->id, 'url' => $gallery->file_url, 'caption' => $gallery->caption], 201);
+        }
+
         return back()->with('success', 'Foto galeri berhasil ditambahkan.');
+    }
+
+    private function galleryIds(Request $request, Invitation $invitation, bool $all): array
+    {
+        $this->authorizeOwner($invitation);
+        $ids = $request->validate(['ids' => 'required|array|list', 'ids.*' => 'required|integer|distinct'])['ids'];
+        $current = $invitation->galleries()->pluck('id')->all();
+        if (array_diff($ids, $current) || ($all && count($ids) !== count($current))) {
+            throw ValidationException::withMessages(['ids' => 'Daftar foto tidak sesuai. Muat ulang galeri.']);
+        }
+        return $ids;
+    }
+
+    public function orderGalleries(Request $request, Invitation $invitation)
+    {
+        foreach ($this->galleryIds($request, $invitation, true) as $index => $id) {
+            $invitation->galleries()->whereKey($id)->update(['order' => $index + 1]);
+        }
+        return back()->with('success', 'Urutan galeri disimpan.');
+    }
+
+    public function deleteGalleries(Request $request, Invitation $invitation)
+    {
+        $ids = $this->galleryIds($request, $invitation, false);
+        $invitation->galleries()->whereKey($ids)->delete();
+        return back()->with('success', 'Foto terpilih dihapus.');
     }
 
     public function destroyGallery(Invitation $invitation, Gallery $gallery)
@@ -313,13 +351,24 @@ class InvitationController extends Controller
     public function storeGift(Request $request, Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
-        $validated = $request->validate([
-            'bank_name' => 'required|string',
-            'account_number' => 'required|string',
-            'account_holder' => 'required|string',
-        ]);
-        $invitation->gifts()->create($validated);
+        $invitation->gifts()->create($this->giftData($request));
         return back()->with('success', 'Rekening berhasil ditambahkan.');
+    }
+
+    public function updateGift(Request $request, Invitation $invitation, Gift $gift)
+    {
+        $this->authorizeOwner($invitation);
+        $gift->update($this->giftData($request));
+        return back()->with('success', 'Rekening berhasil diperbarui.');
+    }
+
+    private function giftData(Request $request): array
+    {
+        return $request->validate([
+            'bank_name' => 'required|string|max:255',
+            'account_number' => 'required|string|max:255',
+            'account_holder' => 'required|string|max:255',
+        ]);
     }
 
     public function destroyGift(Invitation $invitation, Gift $gift)
@@ -333,16 +382,27 @@ class InvitationController extends Controller
     public function storeStory(Request $request, Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
-        $validated = $request->validate([
-            'title' => 'required|string',
+        $invitation->stories()->create($this->storyData($request));
+        return back()->with('success', 'Cerita cinta berhasil ditambahkan.');
+    }
+
+    public function updateStory(Request $request, Invitation $invitation, Story $story)
+    {
+        $this->authorizeOwner($invitation);
+        $story->update($this->storyData($request));
+        return back()->with('success', 'Cerita berhasil diperbarui.');
+    }
+
+    private function storyData(Request $request): array
+    {
+        return $request->validate([
+            'title' => 'required|string|max:255',
             'description' => 'required|string',
             'date' => 'nullable|date',
-            'location' => 'nullable|string',
-            'photo' => 'nullable|url',
+            'location' => 'nullable|string|max:255',
+            'photo' => 'nullable|url:http,https|max:255',
             'type' => 'required|in:meeting,dating,proposal,engagement,prewedding,other',
         ]);
-        $invitation->stories()->create($validated);
-        return back()->with('success', 'Cerita cinta berhasil ditambahkan.');
     }
 
     public function destroyStory(Invitation $invitation, Story $story)
@@ -353,7 +413,7 @@ class InvitationController extends Controller
     }
 
 
-        public function storeMusic(Request $request, Invitation $invitation)
+    public function storeMusic(Request $request, Invitation $invitation)
     {
         $this->authorizeOwner($invitation);
 
@@ -395,10 +455,25 @@ class InvitationController extends Controller
             ['title' => $title, 'is_active' => true]
         );
 
+        if ($invitation->musics()->whereKey($music)->exists()) {
+            throw ValidationException::withMessages(['file_url' => 'Lagu sudah tersedia. Pilih Jadikan aktif.']);
+        }
         $order = (int) $invitation->musics()->max('invitation_music.order') + 1;
         $invitation->musics()->attach($music->id, ['order' => $order, 'is_autoplay' => true]);
 
         return back()->with('success', 'Musik berhasil ditambahkan ke undangan.')->with('musicTab', true);
+    }
+
+    public function activateMusic(Invitation $invitation, Music $music)
+    {
+        $this->authorizeOwner($invitation);
+        $tracks = $invitation->musics()->get();
+        abort_unless($tracks->contains($music), 404);
+        $order = 1;
+        foreach ($tracks as $track) {
+            $invitation->musics()->updateExistingPivot($track->id, ['order' => $music->is($track) ? 1 : ++$order]);
+        }
+        return back()->with('success', 'Lagu aktif diperbarui.');
     }
 
     public function previewMusic(Invitation $invitation, Music $music)

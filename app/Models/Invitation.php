@@ -69,14 +69,14 @@ class Invitation extends Model
             return $query;
         }
 
-        // Ownership (including legacy staff invitations) never implies an assignment.
-        $query->where('user_id', $user->id);
-        if ($user->role === 'admin' && $this->getConnection()->getSchemaBuilder()->hasColumn('invitations', 'managed_by')) {
-            $query->orWhere(fn ($q) => $q->where('managed_by', $user->id)
-                ->whereRelation('user', 'role', 'customer'));
-        }
-
-        return $query;
+        // Keep ownership and assignment inside one group before callers add more filters.
+        return $query->where(function ($q) use ($user) {
+            $q->where('user_id', $user->id);
+            if ($user->role === 'admin' && $this->getConnection()->getSchemaBuilder()->hasColumn('invitations', 'managed_by')) {
+                $q->orWhere(fn ($assigned) => $assigned->where('managed_by', $user->id)
+                    ->whereRelation('user', 'role', 'customer'));
+            }
+        });
     }
 
     public function user()

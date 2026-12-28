@@ -12,11 +12,15 @@ use Illuminate\Database\Eloquent\Collection;
 
 final class InvitationDemoData
 {
-    public static function make(): array
+    public static function make(string $slug): array
     {
+        $assets = "assets/demo/$slug";
         $invitation = new Invitation(['slug' => 'demo', 'title' => 'Pernikahan Arga & Laras']);
         $invitation->setRelation('theme', null);
         $invitation->setRelation('couple', new Couple([
+            'cover_image' => asset("$assets/cover.webp"),
+            'groom_photo' => asset("$assets/groom.webp"),
+            'bride_photo' => asset("$assets/bride.webp"),
             'groom_name' => 'Arga Pradana', 'groom_nickname' => 'Arga',
             'groom_parents' => 'Bapak Hendra dan Ibu Ratna',
             'bride_name' => 'Laras Wulandari', 'bride_nickname' => 'Laras',
@@ -36,18 +40,26 @@ final class InvitationDemoData
         $akad->id = -1;
         $reception->id = -2;
         $invitation->setRelation('events', new Collection([$akad, $reception]));
-        $invitation->setRelation('stories', new Collection([
-            new Story(['title' => 'Satu meja di tepi danau', 'date' => '2022-07-09',
-                'description' => 'Hujan membuat kami berbagi meja di sebuah kedai kecil. Dua cangkir kopi kemudian, hujan sudah reda, tetapi kami masih bercerita.']),
-            new Story(['title' => 'Kembali ke kedai itu', 'date' => '2025-07-09',
-                'description' => 'Tiga tahun kemudian kami duduk di meja yang sama. Kali ini, di antara dua cangkir kopi, ada sepasang cincin.']),
-        ]));
-        $invitation->setRelation('galleries', new Collection([
-            new Gallery(['type' => 'photo', 'file_path' => asset('demo/danau.svg'), 'is_visible' => true,
-                'is_cover' => true, 'alt_text' => 'Ilustrasi matahari terbenam di balik danau']),
-            new Gallery(['type' => 'photo', 'file_path' => asset('demo/cincin.svg'), 'is_visible' => true,
-                'alt_text' => 'Ilustrasi sepasang cincin di atas surat']),
-        ]));
+        $moments = $slug === 'minang-premium' ? [
+            ['2022-07-09', 'Pertemuan pertama', 'Kami berteduh di depan kedai yang sama. Hujan reda lebih dulu daripada obrolan kami.', 'Berdua di bangku depan kedai'],
+            ['2023-09-16', 'Mengenal lebih dekat', 'Setiap akhir pekan kami bergantian memilih tempat untuk dikunjungi. Giliran Arga, kami menyusuri kota tua.', 'Berjalan di depan gedung bersejarah'],
+            ['2025-07-09', 'Mengikat janji', 'Di taman tempat kami biasa berjalan sore, kami sepakat untuk mempertemukan kedua keluarga.', 'Pasangan bergandengan tangan di taman'],
+            ['2026-01-10', 'Menjelang hari bahagia', 'Saat mencoba busana adat bersama, kami akhirnya bisa membayangkan hari pernikahan kami.', 'Pasangan dalam busana adat Minangkabau'],
+        ] : [
+            ['2022-07-09', 'Secangkir kopi', 'Kami hanya berencana minum kopi sebentar. Saat pelayan mengangkat cangkir kedua, kami sudah membuat janji untuk bertemu lagi.', 'Berdua di meja kafe'],
+            ['2023-09-16', 'Menjelajah bersama', 'Kami bangun sebelum subuh untuk mengejar matahari terbit. Sampai sekarang, perjalanan itu masih jadi favorit kami.', 'Pasangan berjalan di antara bebatuan'],
+            ['2025-07-09', 'Sebuah janji', 'Tiga tahun setelah pertemuan pertama, kami kembali ke kedai itu. Kali ini ada cincin di antara dua cangkir kopi.', 'Cincin di jari mempelai'],
+            ['2026-01-10', 'Selamanya', 'Di sela persiapan pernikahan, kami menyisihkan satu sore untuk berjalan berdua dan membicarakan rumah pertama kami.', 'Pasangan berbaju putih di halaman rumah'],
+        ];
+        $stories = new Collection;
+        $gallery = new Collection;
+        foreach ($moments as $index => [$date, $title, $description, $alt]) {
+            $photo = asset(sprintf('%s/%02d.webp', $assets, $index + 1));
+            $stories->push(new Story(compact('date', 'title', 'description', 'photo')));
+            $gallery->push(new Gallery(['type' => 'photo', 'file_path' => $photo, 'is_visible' => true, 'alt_text' => $alt]));
+        }
+        $invitation->setRelation('stories', $stories);
+        $invitation->setRelation('galleries', $gallery);
         $invitation->setRelation('gifts', new Collection([
             new Gift(['is_active' => true, 'bank_name' => 'Contoh saja, bukan untuk transfer',
                 'account_number' => 'DEMO-XXXX', 'account_holder' => 'Arga dan Laras']),

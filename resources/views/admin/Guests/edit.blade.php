@@ -8,10 +8,11 @@
             <h2 class="font-playfair text-2xl text-white">Edit Tamu</h2>
             <p class="text-white/40 text-sm mt-1">Ubah data tamu undangan.</p>
         </div>
-        <a href="{{ route('admin.guests.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
+        <x-workspace.button variant="secondary" :href="route('admin.guests.index')">Kembali</x-workspace.button>
     </div>
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
+        <x-workspace.form-errors />
         <form method="POST" action="{{ route('admin.guests.update', $guest) }}">
             @csrf
             @method('PUT')

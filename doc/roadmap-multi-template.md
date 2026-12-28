@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1 selesai (5/5). Phase 2 selesai (6/6). Phase 3 selesai (8/8). Phase 4 selesai (7/7), termasuk penyempurnaan Kalender. Phase 5 selesai (17/17). Phase 6 selesai (7/7). Phase 7 selesai (9/9). Phase 8 selesai (5/5). Phase 9 selesai (5/5). Total: 69/110 task (62,73%), tersisa 41. Penambahan 16 task di [Phase 10](#phase-10-dashboard-dan-ruang-kerja-undangan) memperluas cakupan tanpa mengurangi pekerjaan yang sudah selesai. Menunggu persetujuan untuk Task 10.1.
+**Status:** Phase 1–10 selesai (Phase 10: 21/21), ditambah beranda publik LP.1 dan foto demo DEMO.1. Total: 92/112 task (82,14%), tersisa 20. Menunggu persetujuan untuk 11.1.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -607,7 +607,7 @@ Saat ini tombol Lihat Preview dan iframe admin memakai `guests->first()` dan `in
 
 ### 6.2: Data demo bersama
 
-`App\View\InvitationDemoData::make()` membuat model baru di memori setiap kali dipanggil. Gunakan hasilnya langsung sebagai data Blade untuk tema yang dipilih terpisah. Mode `demo` bukan jalur lama `public` (`isPublic` false); tamu dan token null. Data Arga dan Laras mencakup profil, kutipan, akad dan resepsi pada Sabtu setelah tiga bulan dari hari ini (WIB), dua cerita, dua ilustrasi lokal di `public/demo/` serta hadiah `DEMO-XXXX` tanpa QR. Pengaturan mengikuti bawaan bersama. Musik nonaktif karena belum ada audio demo. Jangan mengambil media pelanggan.
+`App\View\InvitationDemoData::make($slug)` membuat model baru di memori setiap kali dipanggil. Gunakan hasilnya langsung sebagai data Blade untuk tema yang dipilih terpisah. Mode `demo` bukan jalur lama `public` (`isPublic` false); tamu dan token null. Data Arga dan Laras mencakup profil, kutipan, akad dan resepsi pada Sabtu setelah tiga bulan dari hari ini (WIB), empat cerita, foto lokal per tema di `public/assets/demo/` serta hadiah `DEMO-XXXX` tanpa QR. Pengaturan mengikuti bawaan bersama. Musik nonaktif karena belum ada audio demo. Jangan mengambil media pelanggan.
 
 **Verifikasi 6.2:** `php vendor/bin/phpunit --do-not-cache-result tests/Feature/InvitationDemoDataTest.php` lulus (2 tes, 39 asersi), termasuk pergantian tahun, isolasi antarsalinan dan render Minang Premium serta Elegant White tanpa kueri database. PHPUnit terarah 42/42 (952 asersi), Node 20/20, lint PHP, pembacaan XML kedua SVG dan build `npm run build -- --no-emptyOutDir` berhasil. Peringatan lama `@import` di `resources/css/app.css:7` tetap ada. Render Blade tanpa Vite, belum menguji browser. Route, controller dan tampilan interaksi hanya-baca belum diterapkan.
 
@@ -887,7 +887,9 @@ Satu pelanggan sintetis memiliki Minang Premium (Buat Sendiri) dan Elegant White
 
 **Hasil:** Admin dan pelanggan memilih undangan sekali. Saat berpindah dari editor ke daftar tamu, membagikan tautan atau memeriksa RSVP, mereka tetap bekerja pada pasangan yang sama. Pekerjaan berulang seperti menambahkan ratusan nama tidak memerlukan satu formulir per orang.
 
-**Status:** Rencana, belum diimplementasikan. Nomor 10.1–10.5 tetap menjadi acuan hasil untuk pelanggan. Urutan kerja yang diusulkan: audit 10.6, rancangan 10.1, fondasi 10.7–10.9, tamu dan distribusi 10.10–10.15, editor 10.16–10.19, integrasi layanan 10.2–10.4, lalu 10.20, 10.5 dan 10.21. Setiap task tetap memerlukan persetujuan terpisah.
+**Status:** 21/21 selesai (10.1–10.21). Saat Phase 10 ditutup: 90/110 (81,82%), sebelum penambahan LP.1. Phase 11 belum disetujui.
+
+**Urutan:** audit 10.6, rancangan 10.1, fondasi 10.7–10.9, tamu dan distribusi 10.10–10.15, editor 10.16–10.19, integrasi 10.2–10.4, lalu uji dashboard 10.5. Setelah persetujuan masing-masing, 10.20 merapikan navigasi admin dan 10.21 menutup Phase 10 dengan uji transisi sintetis serta regresi gabungan.
 
 ### Pembagian halaman
 
@@ -901,42 +903,136 @@ Gunakan pratinjau pribadi Phase 6, izin Phase 8 dan aturan layanan Phase 9. Phas
 
 ### Hasil untuk pelanggan
 
-- [ ] **10.1** Rancang ringkasan pesanan, pemilihan undangan milik sendiri, status, masa aktif dan template terkunci.
-- [ ] **10.2** Sediakan editor konten, progres kelengkapan, pratinjau dan publikasi untuk Buat Sendiri.
-- [ ] **10.3** Sediakan pratinjau, permintaan revisi dan persetujuan untuk Terima Beres tanpa editor konten.
-- [ ] **10.4** Hubungkan fitur tamu, distribusi, RSVP, ucapan dan statistik dari 10.10–10.15 ke kedua layanan. Sediakan kontak admin.
-- [ ] **10.5** Uji dashboard ponsel dan desktop, termasuk perpindahan antarundangan dengan layanan berbeda.
+- [x] **10.1** Rancang ringkasan pesanan, pemilihan undangan milik sendiri, status, masa aktif dan template terkunci.
+- [x] **10.2** Sediakan editor konten, progres kelengkapan, pratinjau dan publikasi untuk Buat Sendiri.
+- [x] **10.3** Sediakan pratinjau, permintaan revisi dan persetujuan untuk Terima Beres tanpa editor konten.
+- [x] **10.4** Hubungkan fitur tamu, distribusi, RSVP, ucapan dan statistik dari 10.10–10.15 ke kedua layanan. Sediakan kontak admin.
+- [x] **10.5** Uji dashboard ponsel dan desktop, termasuk perpindahan antarundangan dengan layanan berbeda.
+
+**Status/verifikasi 10.5:** selesai. Edge Headless pada 375, 768, 1024 dan 1440 × 800 memakai HTML Laravel dari SQLite memori, aset build lokal dan data sintetis. Tangkapan layar ponsel dan desktop diperiksa; kartu satu/dua kolom. Navigasi dashboard → Buat Sendiri Minang Premium tanpa tamu → editor → kembali ke dashboard → Terima Beres Elegant White → daftar dan panel tambah, serta halaman distribusi, impor dan respons. Tidak ada luapan horizontal pada dokumen/main yang diukur. Fokus Tab terlihat, menu tertutup tidak menerima fokus. Tinggi kontrol utama yang terlihat atau label sentuh minimal 44 px. Pemilihan massal diuji dengan sentuhan emulasi 375/768 dan klik desktop. Pergantian bagian acara mengubah URL, dialog menampilkan pratinjau 375/390 dan 1280 px. Tidak ada exception JS pada pemeriksaan akhir. HTTPS eksternal diblokir; font jarak jauh, perangkat fisik dan pengiriman nyata tidak diuji. Penulisan dan isolasi diuji via PHPUnit, bukan server browser statis.
+
+**Regresi akhir:** PHPUnit terarah 124/124 (2.309 asersi), Node 22/22 `.js` dan 2/2 `.mjs`, lint PHP, Blade `view:cache`, 18 route workspace, `git diff --check` dan Impeccable `[]`. Konflik rename cache Blade Windows saat uji paralel tidak muncul pada pengulangan terpisah. `npm run build -- --no-emptyOutDir` lulus dengan peringatan lama urutan `@import` pada app.css:7. Tanpa penerapan migrasi MySQL aplikasi, perubahan dependensi atau template tamu.
+
+**Verifikasi 10.2:** selesai. `InvitationWorkspaceTest`, `InvitationEditorTest`, `InvitationPublicationTest` dan `InvitationMixedServicesTest` memeriksa progres nama, waktu dan lokasi, editor pemilik Buat Sendiri, pratinjau privat dan publikasi sesuai batas pesanan. Progres informatif, bukan aturan paket baru.
+
+**Verifikasi 10.3:** selesai. Pelanggan Terima Beres meninjau dan mengirim catatan terakhir (terenkripsi dalam settings), tanpa editor. `InvitationWorkspaceTest` memeriksa izin, batas, pencabutan persetujuan dan penolakan revisi kedaluwarsa; publikasi tetap oleh admin setelah persetujuan. Tidak ada riwayat revisi atau pengiriman eksternal otomatis.
+
+**Verifikasi 10.4:** selesai. `WorkspaceDistributionTest`, `InvitationWorkspaceGuestTest` dan `InvitationWorkspaceTest` memeriksa navigasi, data dan aksi per undangan, statistik serta kontak dari konfigurasi katalog atau arahan ke percakapan awal. Status pengiriman hanya membaca `is_sent`/`sent_at`. Regresi integrasi termasuk 10.2–10.4: 124/124 tes PHPUnit terarah, 2.309 asersi, SQLite `:memory:`. Bukan seluruh suite historis.
+
+### Rancangan 10.1: Ringkasan dan pemilihan undangan
+
+**Tujuan:** pelanggan dapat mengenali pesanan, memilih undangan yang akan dikerjakan, dan memahami tindakan yang tersedia tanpa mengubah layanan, pembayaran, paket, atau template. Dashboard menampilkan seluruh undangan dalam cakupan pengguna, bukan hanya lima terbaru. Jika hanya ada satu undangan, sediakan jalan langsung ke undangan itu; jika lebih dari satu, setiap kartu menjadi pilihan eksplisit. Ruang kerja yang dipilih selanjutnya dipertahankan melalui URL dan navigasi per undangan pada 10.9. Jangan menyimpan pilihan lintas akun atau menerima ID pilihan tanpa pemeriksaan cakupan server.
+
+**Isi kartu/ringkasan:** nama pasangan jika data tersedia, judul pesanan sebagai fallback, gambar dan nama template yang ditetapkan, layanan Buat Sendiri/Terima Beres, status pembayaran, status undangan/publikasi, jumlah tamu dibanding batas `max_guests`, serta masa aktif. Nama pelanggan atau tanggal pernikahan tidak boleh direka ketika data kosong. Harga dan nama paket tidak ditampilkan sampai nilai resminya ditetapkan. Tautan pratinjau tetap privat dan menggunakan URL undangan yang sudah ada.
+
+**Status yang diturunkan dari data:** tampilkan pembayaran belum dikonfirmasi/lunas dari `is_paid`; status operasional dari `is_active`; dan penerbitan sebagai belum terbit, menunggu persetujuan pelanggan, disetujui menunggu admin, atau sudah terbit berdasarkan `published_at`, `service_type` dan `hasOwnerApproval()`. Bila masa berlaku lewat atau jumlah tamu melebihi kuota, jelaskan sebab tindakan publikasi/edit tidak tersedia. Kuota tepat penuh hanya mencegah penambahan tamu (9.4). Status tidak boleh disimpulkan dari teks atau aksi pengguna. `service_type = NULL` ditampilkan sebagai layanan lama/belum dipetakan dan arahkan ke admin; jangan menebak layanan dari template atau konten. Ringkasan bukan bukti pembayaran dan tidak menggantikan pemeriksaan izin server.
+
+**Masa aktif:** tampilkan tanggal/waktu `expired_at` dalam timezone aplikasi jika diisi; nilai null ditulis sebagai tanpa batas waktu yang ditetapkan. Jangan menghitung tanggal baru atau mencampur status akun aktif dengan masa aktif pesanan. Jika pesanan tidak aktif atau kedaluwarsa, tetap tampilkan ringkasan dan alasan akses/tindakan yang dibatasi, tanpa mengubah pesanan otomatis.
+
+**Template terkunci:** pelanggan hanya melihat nama/preview template yang ditetapkan dan tidak memperoleh kontrol ganti template. Perubahan hanya lewat admin berwenang menurut 9.3; penolakan tetap ditegakkan server, bukan sekadar menyembunyikan kontrol. Harga, layanan, pembayaran, kuota dan masa aktif juga hanya-baca bagi pelanggan. Admin hanya melihat pesanan dalam cakupan izinnya; tindakan admin yang mengubah ketentuan tetap mengikuti izin yang sudah ditetapkan.
+
+**Aksesibilitas dan responsif:** kartu dapat dipilih dengan tautan bernama jelas dan fokus keyboard terlihat. Pada layar sempit susun satu kolom; pada layar lebar boleh memakai kisi tanpa mengubah urutan informasi atau bobot visual. Status harus memiliki teks, bukan warna saja. Jangan menambah ikon emoji bawaan. Pola visual implementasi tetap menunggu rancangan UI 10.7.
+
+**Batas task:** ini rancangan data dan perilaku dashboard/ringkasan saja. Pemilih persisten serta route workspace, editor, progres kelengkapan, permintaan revisi, fitur tamu, dan implementasi visual bukan bagian 10.1 dan tetap mengikuti task Phase 10 berikutnya. Tidak ada perubahan database atau penambahan status pesanan baru.
+
+**Verifikasi 10.1:** rancangan dicocokkan dengan `PRODUCT.md`, dashboard/controller yang ada, cakupan `Invitation::accessibleTo()`, aturan `withinOrderLimits()`/`hasOwnerApproval()` dan Task 9.3–9.5. Rancangan dokumentasi saja; belum mengubah perilaku aplikasi, UI, route atau database.
 
 ### Audit dan fondasi admin
 
-- [ ] **10.6** Petakan seluruh halaman admin, fitur, hak akses dan langkah kerja saat ini. Catat berapa kali pengguna harus memilih ulang pasangan, berpindah halaman atau mengulang input. Tentukan fitur yang dipertahankan, digabung atau diusulkan untuk dihapus, tanpa menghapusnya saat audit.
-- [ ] **10.7** Buat rancangan desktop dan ponsel untuk dashboard, ruang kerja dan editor. Bandingkan tampilan terang netral beraksen bronze dengan penyempurnaan tema gelap saat ini. Minta persetujuan visual sebelum implementasi. Desain admin tidak mengubah tampilan undangan tamu.
-- [ ] **10.8** Siapkan layout dan komponen Blade bersama: navigasi mobile, tabel, form berlabel, tombol, panel tambah/edit, keadaan kosong, indikator proses dan satu notifikasi per aksi. Tampilkan kesalahan pada kolom terkait dengan fokus keyboard yang jelas.
-- [ ] **10.9** Terapkan dashboard dan ruang kerja per undangan. Gunakan konteks URL, misalnya `/admin/invitations/{invitation}/guests`. Periksa hak akses dan hubungan data dengan undangan di server pada setiap aksi. Pertahankan bagian aktif, pencarian dan filter saat menyimpan, memuat ulang atau kembali.
+- [x] **10.6** Petakan seluruh halaman admin, fitur, hak akses dan langkah kerja saat ini. Catat berapa kali pengguna harus memilih ulang pasangan, berpindah halaman atau mengulang input. Tentukan fitur yang dipertahankan, digabung atau diusulkan untuk dihapus, tanpa menghapusnya saat audit.
+- [x] **10.7** Buat rancangan desktop dan ponsel untuk dashboard, ruang kerja dan editor. Bandingkan tampilan terang netral beraksen bronze dengan penyempurnaan tema gelap saat ini. Minta persetujuan visual sebelum implementasi. Desain admin tidak mengubah tampilan undangan tamu.
+- [x] **10.8** Siapkan layout dan komponen Blade bersama: navigasi mobile, tabel, form berlabel, tombol, panel tambah/edit, keadaan kosong, indikator proses dan satu notifikasi per aksi. Tampilkan kesalahan pada kolom terkait dengan fokus keyboard yang jelas.
+- [x] **10.9** Terapkan dashboard dan ruang kerja per undangan. Gunakan konteks URL, misalnya `/admin/invitations/{invitation}/guests`. Periksa hak akses dan hubungan data dengan undangan di server pada setiap aksi. Pertahankan bagian aktif, pencarian dan filter saat menyimpan, memuat ulang atau kembali.
+
+**Verifikasi lanjutan 10.9:** selesai. Pencarian judul/mempelai dalam cakupan akun, urutan `created_at DESC, id DESC`, gambar template dan tindakan masing-masing layanan sudah diuji. Role editor tetap di dashboard lama. `InvitationWorkspaceGuestTest` memeriksa pemisahan query dan input serta retensi halaman; `InvitationEditorTest` memeriksa bagian aktif setelah simpan dan validasi.
+
+**Audit 10.6:** `dashboard` menggabungkan statistik seluruh undangan yang dapat diakses dan membatasi kartu terbaru ke lima; pelanggan hanya mendapat pratinjau/tindakan publikasi. Admin membuka `admin.invitations.index` lalu detail untuk mengedit ketentuan dan konten di tab yang sama; editor konten saat ini berupa tab memanjang dengan beberapa operasi terpisah. Daftar tamu berada di `admin.guests.index`, memilih undangan melalui filter global, lalu membuka halaman terpisah untuk tambah/edit/detail. Route tamu global hanya untuk admin/super admin. Pelanggan memiliki route tulis konten berbasis ID undangan dan pratinjau pribadi, tetapi belum punya halaman editor atau daftar tamu ber-konteks. Beberapa kali pindah halaman: admin dari sidebar ke daftar undangan lalu detail (dua perpindahan setelah dashboard); pengelolaan tamu global memerlukan buka Tamu, memilih filter undangan, lalu tindakan/halaman yang dituju; pelanggan hanya dapat membuka dashboard dan pratinjau, tanpa jalan mengedit. Angka ini merupakan audit route/UI, bukan pengukuran pengguna nyata. Pertahankan data, fitur dan route lama selama migrasi. Jangan hapus fungsi global admin tanpa persetujuan.
+
+**Rancangan visual 10.7:** dibandingkan opsi terang netral/bronze dengan penyempurnaan tema gelap existing. Mengikuti instruksi mempertahankan UI yang sudah ada, pilih in-world refinement: latar gelap, aksen marun-emas, heading serif, isi sans-serif, panel `glass-card`, dan ikon SVG tema. Struktur dashboard memakai satu kolom pada ponsel dan kisi pada layar lebar; editor menjadi navigasi bagian dengan area kerja yang dapat ditumpuk sebelum breakpoint besar. Tidak mengganti sistem visual dan tidak menyentuh template undangan tamu. Keputusan visual terbatas pada perpanjangan pola existing, bukan persetujuan redesign.
+
+**Verifikasi 10.6–10.7:** audit dicocokkan dengan `php artisan route:list --path=admin`, `--path=dashboard`, `--path=invitations`, `DashboardController`, `GuestController`, Blade undangan/tamu dan middleware isi. Rancangan responsif mempertahankan pola existing; tidak ada implementasi visual atau penghapusan fitur pada langkah audit ini.
+
+**Verifikasi 10.8:** komponen Blade bersama tersedia untuk header undangan, navigasi workspace, label status, kolom berlabel dengan error per kolom, tombol dengan fokus/disabled, panel, tabel, empty state, ringkasan validasi dan indikator proses. Seluruh Blade lolos `php artisan view:cache`; layout workspace memakai shell admin existing. Pemakaian dan render visual tetap diperiksa di akhir Phase 10.
+
+**Verifikasi 10.9:** dashboard menampilkan daftar undangan yang terjangkau dalam halaman 12 kartu dan tautan konteks `/workspace/invitations/{invitation}`; ada ringkasan layanan/template/pembayaran/status publikasi/kuota/masa aktif dan tautan pratinjau privat. Route workspace memeriksa `user.active`, role dan `invitation.owner`; editor tambahan memeriksa `canEditContent()`. Memperbaiki grouping `Invitation::accessibleTo()` agar filter ID tidak tertembus oleh kondisi OR admin; regresi `InvitationWorkspaceTest` memastikan admin pemilik undangan lama tidak dapat membaca pesanan pelanggan yang tidak ditugaskan. Tes workspace/akses 7/7 (107 asersi), SQLite `:memory:`; view cache dan daftar route lulus. Tidak ada migrasi.
 
 ### Prioritas: daftar tamu dan distribusi
 
 **Alur utama:** pilih undangan → Daftar Tamu → tempel daftar → periksa hasil → simpan sekaligus → bagikan. Pengguna tidak wajib memiliki file Excel atau nomor WhatsApp. `GuestController::import()` saat ini baru menerima array sederhana dan belum terhubung ke route atau UI. Evaluasi sebelum digunakan kembali, bukan langsung membuka endpoint lama.
 
-- [ ] **10.10** Sediakan pencarian, filter kategori dan status RSVP, jumlah tamu serta sisa kuota. Tambah dan edit lewat panel di halaman yang sama. Nama wajib, nomor WhatsApp opsional, kategori dapat memakai nilai bawaan. Sediakan **Simpan & Tambah Lagi** tanpa memilih ulang pasangan.
-- [ ] **10.11** Terima tempelan satu nama per baris dari WhatsApp atau Notes dan beberapa kolom dari Excel atau Google Sheets. Sediakan kategori default untuk satu kelompok. Bersihkan spasi dan baris kosong, pertahankan nama asli dan normalisasi nomor tanpa kehilangan nol awal.
-- [ ] **10.12** Tampilkan hasil pemeriksaan sebelum menyimpan: jumlah valid, kemungkinan ganda, baris bermasalah dan sisa kuota. Periksa duplikasi di dalam daftar dan terhadap tamu undangan aktif. Izinkan koreksi, lewati baris atau konfirmasi dua orang bernama sama. Membatalkan tidak menulis data.
-- [ ] **10.13** Simpan hanya baris yang dikonfirmasi. Validasi ulang izin, data dan kuota di server saat menyimpan. Cegah duplikasi akibat klik ganda atau pengiriman ulang. Pastikan setiap tamu baru mendapat token unik dan tautan lama tetap berlaku. Laporkan jumlah tersimpan dan dilewati, lalu tawarkan **Bagikan Undangan**.
-- [ ] **10.14** Tambahkan impor CSV/XLSX dengan contoh berkas yang dapat diunduh. Gunakan pemeriksaan dan konfirmasi yang sama dengan tempel massal. Uji nama berkoma, karakter Indonesia, nomor dengan nol awal dan kolom kosong.
-- [ ] **10.15** Sediakan salin tautan dan buka WhatsApp per tamu dengan pratinjau pesan berisi nama tamu, pasangan dan URL personal. Untuk pilihan massal, sediakan salin tautan, ubah kategori, ekspor dan hapus dengan konfirmasi jumlah serta dampaknya. Tampilkan RSVP, ucapan dan statistik undangan aktif. Membuka WhatsApp bukan bukti pesan terkirim.
+- [x] **10.10** Sediakan pencarian, filter kategori dan status RSVP, jumlah tamu serta sisa kuota. Tambah dan edit lewat panel di halaman yang sama. Nama wajib, nomor WhatsApp opsional, kategori dapat memakai nilai bawaan. Sediakan **Simpan & Tambah Lagi** tanpa memilih ulang pasangan.
+
+**Verifikasi 10.10:** panel menggunakan daftar yang sama, kategori bawaan teman, status tautan hanya dibaca. `InvitationWorkspaceGuestTest` dan `InvitationWorkspaceTest` 10/10 (190 asersi), akses dan layanan campuran 8/8 (162 asersi) pada SQLite sintetis. Cakupan: dua layanan, peran, binding tamu, filter RSVP terpisah dari status tautan, halaman, token, kuota, validasi dan hapus beserta RSVP. Ucapan dan log memakai FK SET NULL. Redirect global kembali tanpa filter dari badan form.
+
+- [x] **10.11** Terima tempelan satu nama per baris dari WhatsApp atau Notes dan beberapa kolom dari Excel atau Google Sheets. Sediakan kategori default untuk satu kelompok. Bersihkan spasi dan baris kosong, pertahankan nama asli dan normalisasi nomor tanpa kehilangan nol awal.
+
+**Verifikasi 10.11, status selesai:** `GuestImportTest::test_paste_names_and_sheet_cells_without_writing` lulus (11 asersi, SQLite `:memory:`). Tempelan sintetis campuran CRLF/tab, nama berkoma, kategori bawaan dan per baris, spasi, nomor lokal dan internasional diperiksa tanpa menulis tamu.
+
+- [x] **10.12** Tampilkan hasil pemeriksaan sebelum menyimpan: jumlah valid, kemungkinan ganda, baris bermasalah dan sisa kuota. Periksa duplikasi di dalam daftar dan terhadap tamu undangan aktif. Izinkan koreksi, lewati baris atau konfirmasi dua orang bernama sama. Membatalkan tidak menulis data.
+
+**Verifikasi 10.12, status selesai:** `GuestImportTest --filter test_re` lulus (2 tes, 19 asersi, SQLite `:memory:`). Dua undangan sintetis, nama dan nomor ganda, nama kosong, nomor/kategori salah, kuota, tautan batal, koreksi, lewati dan konfirmasi diperiksa tanpa penambahan tamu. Tes HTTP, bukan klik browser.
+
+- [x] **10.13** Simpan hanya baris yang dikonfirmasi. Validasi ulang izin, data dan kuota di server saat menyimpan. Cegah duplikasi akibat klik ganda atau pengiriman ulang. Pastikan setiap tamu baru mendapat token unik dan tautan lama tetap berlaku. Laporkan jumlah tersimpan dan dilewati, lalu tawarkan **Bagikan Undangan**.
+
+**Verifikasi 10.13, status selesai:** `GuestImportTest --filter test_store` lulus (3 tes, 35 asersi, SQLite `:memory:`). Pengiriman ulang berurutan, 500 nama melalui satu bidang JSON, token unik, tautan lama, akses ditolak, kuota dan duplikasi yang berubah, data tidak valid, jumlah hasil serta URL Bagikan diuji. Kunci cache per pengguna/undangan/batch dan transaksi tanpa skema baru; belum ada uji konkurensi lintas proses.
+
+- [x] **10.14** Tambahkan impor CSV/XLSX dengan contoh berkas yang dapat diunduh. Gunakan pemeriksaan dan konfirmasi yang sama dengan tempel massal. Uji nama berkoma, karakter Indonesia, nomor dengan nol awal dan kolom kosong.
+
+**Verifikasi 10.14, status selesai:** `GuestImportTest --filter test_file` lulus (3 tes, 32 asersi, SQLite `:memory:`). Contoh CSV dan XLSX sintetis diunduh lalu diunggah kembali, diperiksa tanpa penulisan tamu dan dikonfirmasi melalui alur tempelan. Nama berkoma, karakter UTF-8, nol awal, kolom kosong, CSV titik koma, duplikasi, berkas rusak dan dua sumber sekaligus diuji. Bukan uji aplikasi Excel langsung.
+
+**Uji tambahan 10.13:** kegagalan insert kedua pada SQLite memori membatalkan seluruh transaksi, mengembalikan pilihan untuk koreksi dan mengizinkan percobaan ulang batch yang sama. Setelah percobaan ulang ada tepat dua tamu.
+
+- [x] **10.15** Sediakan salin tautan dan buka WhatsApp per tamu dengan pratinjau pesan berisi nama tamu, pasangan dan URL personal. Untuk pilihan massal, sediakan salin tautan, ubah kategori, ekspor dan hapus dengan konfirmasi jumlah serta dampaknya. Tampilkan RSVP, ucapan dan statistik undangan aktif. Membuka WhatsApp bukan bukti pesan terkirim.
+
+**Status dan verifikasi 10.15:** selesai. Bagikan Undangan mendukung pratinjau, WhatsApp tanpa penandaan terkirim, salin dengan alternatif manual dan aksi terkonfirmasi untuk maksimal 50 tamu per halaman. RSVP, ucapan dan statistik dibatasi ke undangan terpilih. `WorkspaceDistributionTest` dan `InvitationWorkspaceTest` lulus saat diuji ulang (12 tes, 171 asersi, SQLite `:memory:`); sebelumnya Windows menolak penggantian berkas Blade sementara pada tes editor. `node --test tests/js/workspace-distribution.test.js` lulus 2/2 dengan simulasi clipboard dan konfirmasi. Lint PHP, daftar route dan detektor Impeccable lulus. Data sintetis saja, tanpa pengiriman, kunjungan tautan tamu, build atau `view:cache`. Cek manual di browser masih diperlukan: bandingkan pratinjau daftar/detail, batalkan aksi massal dan cocokkan statistik dua undangan uji.
 
 ### Editor dan halaman admin lainnya
 
-- [ ] **10.16** Pisahkan Blade editor per bagian. Gunakan navigasi vertikal, form fleksibel dan pratinjau 360–400 px bila ruang mencukupi. Pada layar sempit gunakan pemilih bagian dan pratinjau layar penuh. Pertahankan bagian aktif setelah simpan, buka bagian yang gagal validasi dan peringatkan bila ada perubahan belum disimpan.
-- [ ] **10.17** Integrasikan pratinjau Phase 6 tanpa tamu pertama. Sediakan pilihan ukuran ponsel/desktop dan perbarui setelah simpan. Uji undangan tanpa tamu dan pastikan pratinjau tidak mencatat kunjungan atau respons nyata.
-- [ ] **10.18** Sederhanakan form mempelai, acara, cerita dan hadiah. Buka kolom tambahan saat diperlukan, ringkas acara yang tidak diedit, sediakan alamat serta tautan peta, dan izinkan koreksi cerita atau rekening tanpa menghapus lalu membuat ulang.
-- [ ] **10.19** Dukung pemilihan beberapa foto sekaligus, status per file, coba ulang kegagalan, pengurutan dan hapus terpilih dengan konfirmasi. Tampilkan lagu aktif lebih dahulu dan izinkan pergantian tanpa menghapus lagu lama. Pertahankan volume, detik mulai dan pratinjau audio per lagu.
-- [ ] **10.20** Terapkan pola navigasi dan komponen bersama ke halaman admin lain hasil audit, termasuk pengelolaan pengguna. Pisahkan menu global dari tindakan per undangan. Pertahankan akses lama selama transisi sampai penggantinya teruji; jangan menghapus fitur tanpa persetujuan.
-- [ ] **10.21** Uji alur lengkap dan migrasi bertahap dengan data sintetis. Bandingkan langkah sebelum/sesudah, cek isolasi dua undangan, kuota, pengiriman ulang, dan kompatibilitas URL, token, konten, media, pengaturan musik, RSVP serta ucapan lama.
+- [x] **10.16** Pisahkan Blade editor per bagian. Gunakan navigasi vertikal, form fleksibel dan pratinjau 360–400 px bila ruang mencukupi. Pada layar sempit gunakan pemilih bagian dan pratinjau layar penuh. Pertahankan bagian aktif setelah simpan, buka bagian yang gagal validasi dan peringatkan bila ada perubahan belum disimpan.
+
+**Status/verifikasi 10.16:** Selesai. Partial per bagian, navigasi vertikal atau pemilih, kolom pratinjau 390 px pada layar lebar dan menu admin lipat khusus editor. `InvitationEditorTest::test_10_16` (SQLite sintetis) memeriksa bagian dan isian setelah redirect gagal/berhasil serta pemisahan pengaturan admin. `tests/js/invitation-editor.test.mjs` menguji pembatalan pindah dan simpan form lain. Ukuran aktual dan sentuhan belum diuji di browser pada task ini.
+
+- [x] **10.17** Integrasikan pratinjau Phase 6 tanpa tamu pertama. Sediakan pilihan ukuran ponsel/desktop dan perbarui setelah simpan. Uji undangan tanpa tamu dan pastikan pratinjau tidak mencatat kunjungan atau respons nyata.
+
+**Status/verifikasi 10.17:** Selesai. Ponsel, desktop 1280 px dan layar penuh memakai `invitations.preview`. `InvitationEditorTest::test_10_17` lulus: isi berubah setelah simpan, tanpa tamu, log kunjungan, RSVP atau ucapan. Tes Node mengonfirmasi sinyal muat ulang setelah unggahan berhasil, termasuk percobaan ulang.
+
+- [x] **10.18** Sederhanakan form mempelai, acara, cerita dan hadiah. Buka kolom tambahan saat diperlukan, ringkas acara yang tidak diedit, sediakan alamat serta tautan peta, dan izinkan koreksi cerita atau rekening tanpa menghapus lalu membuat ulang.
+
+**Status/verifikasi 10.18:** Selesai. Form memakai bagian lipat, ringkasan acara dan koreksi langsung. `InvitationEditorTest::test_10_18` lulus untuk alamat/peta, isolasi nilai gagal pada satu cerita, pembaruan ID yang sama tanpa kehilangan foto lokal atau QR, serta penolakan baris undangan lain.
+
+- [x] **10.19** Dukung pemilihan beberapa foto sekaligus, status per file, coba ulang kegagalan, pengurutan dan hapus terpilih dengan konfirmasi. Tampilkan lagu aktif lebih dahulu dan izinkan pergantian tanpa menghapus lagu lama. Pertahankan volume, detik mulai dan pratinjau audio per lagu.
+
+**Status/verifikasi 10.19:** Selesai. Dua tes `InvitationEditorTest::test_10_19` lulus dengan penyimpanan palsu, validasi JSON, kembali ke draf hanya setelah sukses, urut/hapus terpilih terisolasi dan pergantian lagu tanpa mengubah pengaturan masing-masing. Simulasi Node: 20 foto, 1 gagal, 21 permintaan setelah mencoba ulang hanya yang gagal. Gabungan 10.16–10.19: `InvitationEditorTest` 5/5 (97 asersi), bersama regresi workspace, akses, publikasi, musik dan template 45/45 (1.280 asersi); Node 2/2. Tidak menjalankan build atau `view:cache` pada task editor.
+- [x] **10.20** Terapkan pola navigasi dan komponen bersama ke halaman admin lain hasil audit, termasuk pengelolaan pengguna. Pisahkan menu global dari tindakan per undangan. Pertahankan akses lama selama transisi sampai penggantinya teruji; jangan menghapus fitur tanpa persetujuan.
+
+**Status/verifikasi 10.20:** selesai. Menu global memisahkan pengelolaan undangan, semua tamu dan tema dari akun internal, pembuatan pelanggan serta administrasi staf khusus super admin. Tautan ruang kerja hanya pada konteks undangan terkait. Tabel responsif, panel akun, status, tombol, validasi dan tampilan kosong memakai komponen bersama. Detail pengguna, staf dan tema tersedia pada route lama. Tanpa perubahan controller, route, hak akses, data atau dependensi.
+
+`AdminNavigationTest` 2/2 (60 asersi) memeriksa tautan lama dan baru, formulir, validasi, peran serta pemisahan pelanggan. Gabungan PHPUnit terarah SQLite memori 126/126 (2.369 asersi), Node 24/24. Edge Headless dengan data sintetis: 11 halaman × 375/768/1024/1440 px tanpa luapan dokumen, konten utama atau tabel; buka menu dan Escape mengembalikan fokus pada 375/768. Tangkapan daftar pengguna ponsel/desktop dan form edit ponsel diperiksa. Blade, lint tes, Impeccable `[]`, build Vite tanpa mengosongkan output dan `git diff --check` lulus. Peringatan lama `@import` app.css:7 tetap ada. Bukan uji migrasi 10.21.
+
+**Catatan terpisah:** aturan lama hapus akun sendiri berbeda antara Pengguna dan Admin dan staf. Evaluasi kebijakan akun perlu persetujuan terpisah, bukan perubahan navigasi ini.
+
+- [x] **10.21** Uji alur lengkap dan migrasi bertahap dengan data sintetis. Bandingkan langkah sebelum/sesudah, cek isolasi dua undangan, kuota, pengiriman ulang, dan kompatibilitas URL, token, konten, media, pengaturan musik, RSVP serta ucapan lama.
+
+**Status/verifikasi 10.21:** selesai tanpa perubahan kode produksi. `WorkspaceTransitionTest` (2 tes, 94 asersi) menurunkan dan menerapkan ulang migrasi layanan di SQLite `:memory:`. Data lama tetap belum dipetakan hingga super admin menetapkan layanan dan pengelola. Pemetaan mengembalikan undangan ke draf: tautan tamu mengembalikan 404 hingga persetujuan pelanggan dan publikasi ulang. Setelah terbit, URL dan token lama berfungsi kembali; konten, referensi dan isi berkas uji, volume/detik mulai musik, pengaturan galeri, RSVP dan ucapan tetap sama. Route admin lama yang diuji tetap dapat diakses admin berwenang.
+
+Satu akun mengelola dua undangan uji: pelanggan mengedit dan menerbitkan Buat Sendiri; pada Terima Beres pelanggan meminta revisi dan menyetujui hasil, lalu admin menerbitkan. Impor mengisi tepat 100 tempat, menolak batch lintas undangan, konfirmasi ulang batch yang sama dan tamu ke-101. Membuka ulang pesan personal menampilkan URL/token tamu yang sama tanpa menandai terkirim, membuat aktivitas baru atau mengubah undangan lain. `GuestImportTest` memeriksa penandaan masalah sebelum simpan, koreksi, serta validasi ulang kuota saat simpan. `InvitationEditorTest` memeriksa bagian editor tetap aktif pada respons gagal validasi dan setelah simpan, serta pratinjau privat tanpa tamu baru.
+
+| Alur | Sebelum (audit kode lama) | Sesudah (data sintetis) |
+|---|---|---|
+| Dashboard ke undangan/editor | Dashboard berisi statistik dan pintasan pratinjau; editor lewat daftar/detail admin. | Satu aktivasi dari kartu ke ruang kerja, satu lagi ke editor Buat Sendiri. |
+| Editor ke daftar tamu | Kembali ke daftar tamu global dan pilih ulang undangan. | Satu aktivasi; ID undangan tetap sama. |
+| Menambahkan 100 nama | Jalur manual mengisi formulir per tamu. | Satu tempelan, periksa dan konfirmasi. |
+| Pesan WhatsApp personal | Buka detail tamu terlebih dahulu. | Satu aktivasi dari daftar; nama dan URL tamu terpilih terverifikasi. |
+| Galeri | Input unggah satu berkas. | Satu pemilihan sintetis 20 foto; hanya berkas gagal dicoba ulang. |
+| Pratinjau | Tautan dan iframe sudah tersedia. | Dialog ponsel/desktop satu aktivasi; layar penuh tetap tersedia. |
+
+Edge Headless lulus pada 375/768 px dengan sentuhan emulasi, dan 1024/1440 px dengan fokus programatik dan Enter. Dialog, alur editor ke tamu, 100 baris dan konfirmasinya, nama ganda, nomor salah, kelebihan kuota, serialisasi koreksi tanpa kehilangan baris lain, unggahan 20+1, serta tautan WhatsApp yang dicegat diperiksa. Perbandingan bukan pengukuran waktu pelanggan. Browser memakai HTML Laravel sintetis, unggahan dimock dan WhatsApp tidak dibuka; penulisan diuji dengan PHPUnit. Tidak ada uji perangkat fisik, decoding media fixture migrasi, atau migrasi MySQL aplikasi.
+
+Regresi terarah: PHPUnit 128/128 (2.463 asersi), Node 24/24, lint tes, `view:cache`, 18 route workspace dan `git diff --check` lulus. Build Vite tidak diulang karena tidak ada perubahan aset/UI pada 10.21. Temuan lama di luar cakupan: accessor `Event::getMapsEmbedAttribute()` gagal saat serialisasi model; uji preservasi membandingkan nilai mentah tersimpan tanpa mengubah accessor. Migrasi MySQL aplikasi 8.2 dan 9.2 tetap memerlukan persetujuan terpisah, pemeriksaan status, cadangan yang dapat dipulihkan dan verifikasi preservasi.
 
 ### Target penerimaan
 
-Target berikut belum merupakan hasil pengujian. Ukur pada lebar 375, 768, 1024 dan 1440 px, termasuk navigasi keyboard dan sentuh.
+Target berikut tetap menjadi acuan. Bukti dan batas pengujian pada lebar 375, 768, 1024 dan 1440 px dicatat pada verifikasi 10.21 di atas.
 
 | Skenario | Target |
 |---|---|
@@ -948,6 +1044,24 @@ Target berikut belum merupakan hasil pengujian. Ukur pada lebar 375, 768, 1024 d
 | Memeriksa hasil edit | Pratinjau satu klik tanpa membuat tamu. Setelah simpan atau gagal validasi, bagian terkait tetap terbuka. |
 
 **Usulan lanjutan di luar hitungan:** edit tamu seperti spreadsheet, simpan otomatis, tema terang/gelap yang dapat dipilih, serta pengiriman WhatsApp massal melalui layanan resmi. Evaluasi setelah alur utama teruji. Pertahankan Laravel, Blade, Tailwind dan Alpine.js sebagai dasar; tidak ada keputusan menambah framework pada tahap ini.
+
+## Tambahan: Beranda publik dan navigasi
+
+**Status:** 1/1 selesai. Opsi B disetujui terpisah dari Phase 11.
+
+- [x] **LP.1** Jadikan `/` beranda publik dengan akses katalog, demo, layanan, fitur, cara memesan, FAQ dan konsultasi bila nomor WhatsApp valid.
+
+**Verifikasi:** `home` menampilkan beranda untuk pengunjung maupun pengguna yang sudah masuk, dengan Masuk atau Dashboard sesuai sesi. Dua sampul pertama mengikuti urutan tema aktif yang didukung katalog. Identitas di header katalog kembali ke beranda. Tidak ada harga atau nomor rekaan, registrasi otomatis, perubahan template tamu, dependensi atau skema. Pengguna melaporkan migrasi 8.2 dan 9.2 berstatus `Ran` (batch 3 dan 4) setelah penutupan Phase 10; bukan hasil migrasi atau pemeriksaan preservasi pada LP.1.
+
+PHPUnit terarah 41/41 (1.140 asersi) mencakup beranda, katalog, demo, ketersediaan template dan autentikasi. Edge Headless 375/768/1024/1440 px: tanpa luapan horizontal, gambar termuat, fokus Tab terlihat, target tautan dan FAQ minimal 44 px tinggi, navigasi FAQ dan buka jawaban berhasil. Tangkapan 375 dan 1440 px diperiksa. HTTP 200 pada `/`, `/katalog`, dua demo dan dua halaman layanan melalui Artisan di port 8000. Lint, Blade, detektor Impeccable `[]` dan build Vite lulus dengan peringatan lama `@import` pada app.css:7. Tidak mengirim WhatsApp atau menguji perangkat fisik.
+
+## Tambahan: Foto demo per template
+
+**Status:** 1/1 selesai untuk penyesuaian foto lokal. Perubahan simulasi RSVP dan ucapan tidak termasuk.
+
+- [x] **DEMO.1** Sesuaikan sampul, potret, empat cerita fiktif dan galeri kedua demo dengan foto yang disediakan. Perbarui gambar katalog dan beranda dari tangkapan demo 800 × 1000.
+
+**Verifikasi:** 22 sumber tetap di `storage/app/demo-source/`. Delapan pasangan berkas cerita/galeri identik berdasarkan hash, sehingga tiap tema memakai tujuh WebP unik (Minang 883.166 byte, Elegant White 377.830 byte). Edge Headless pada 375, 768, 800, 1024 dan 1440 px memuat seluruh gambar demo setelah pemuatan gambar malas dipicu, tanpa luapan horizontal atau URL foto lintas tema. Kedua tangkapan sampul ditinjau. PHPUnit terarah 48/48 (1.387 asersi) termasuk isolasi demo, katalog, template dan pratinjau. Lint PHP lulus. Tidak ada perubahan skema, template tamu atau data pelanggan. Sumber dan izin penggunaan komersial perlu dikonfirmasi sebelum publikasi produksi.
 
 ## Phase 11: Pengelolaan pesanan admin
 

@@ -8,16 +8,11 @@
             <h2 class="font-playfair text-2xl text-white">Buat Undangan</h2>
             <p class="text-white/70 text-sm mt-1">Pilih pelanggan dan layanan sesuai pesanan. Undangan disimpan sebagai draf.</p>
         </div>
-        <a href="{{ route('admin.invitations.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
+        <x-workspace.button variant="secondary" :href="route('admin.invitations.index')">Kembali</x-workspace.button>
     </div>
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
-        @if ($errors->any())
-            <div class="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl p-4 mb-6">
-                Mohon perbaiki kesalahan berikut: <br>
-                {{ implode(' ', $errors->all()) }}
-            </div>
-        @endif
+        <x-workspace.form-errors />
 
         <form method="POST" action="{{ route('admin.invitations.store') }}">
             @csrf

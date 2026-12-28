@@ -6,18 +6,13 @@
     <div class="flex items-center justify-between">
         <div>
             <h2 class="font-playfair text-2xl text-white">Tambah Tamu Baru</h2>
-            <p class="text-white/40 text-sm mt-1">Sistem akan otomatis membuatkan link unik dan token untuk tamu ini.</p>
+            <p class="text-white/75 text-sm mt-1">Setiap tamu mendapat tautan pribadi untuk undangan yang dipilih.</p>
         </div>
-        <a href="{{ route('admin.guests.index') }}" class="text-sm text-white/50 hover:text-white">Kembali</a>
+        <x-workspace.button variant="secondary" :href="route('admin.guests.index')">Kembali</x-workspace.button>
     </div>
 
     <div class="glass-card rounded-2xl p-6 md:p-8">
-        @if ($errors->any())
-            <div class="bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl p-4 mb-6">
-                Mohon perbaiki kesalahan berikut: <br>
-                {{ implode(' ', $errors->all()) }}
-            </div>
-        @endif
+        <x-workspace.form-errors />
 
         <form method="POST" action="{{ route('admin.guests.store') }}">
             @csrf

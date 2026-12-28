@@ -7,16 +7,13 @@
     <div class="flex items-center justify-between flex-wrap gap-4">
         <div>
             <h2 class="font-playfair text-2xl text-white">Daftar Tema</h2>
-            <p class="text-white/40 text-sm mt-1">Pilih dan kelola template desain undangan.</p>
+            <p class="text-white/75 text-sm mt-1">Pilih dan kelola template desain undangan.</p>
         </div>
-        <a href="{{ route('admin.themes.create') }}" class="px-5 py-2.5 rounded-xl font-poppins font-semibold text-sm tracking-wider transition-all duration-300 hover:opacity-90 flex items-center gap-2" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            Buat Tema
-        </a>
+        <x-workspace.button :href="route('admin.themes.create')">Buat Tema</x-workspace.button>
     </div>
 
     <!-- Theme Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
         @forelse($themes as $theme)
         <div class="glass-card rounded-2xl overflow-hidden flex flex-col hover:border-[#D4AF37]/30 transition-all duration-300">
 
@@ -35,8 +32,8 @@
                 <div>
                     <div class="flex items-start justify-between mb-3">
                         <div>
-                            <h4 class="font-playfair text-lg text-white">{{ $theme->name }}</h4>
-                            <p class="text-white/30 text-xs">{{ $theme->slug }}</p>
+                            <h4 class="font-playfair text-lg text-white"><a class="hover:underline" href="{{ route('admin.themes.show', $theme) }}">{{ $theme->name }}</a></h4>
+                            <p class="text-white/70 text-xs">{{ $theme->slug }}</p>
                         </div>
                         <div class="flex flex-col items-end gap-1">
                             @if($theme->is_premium)

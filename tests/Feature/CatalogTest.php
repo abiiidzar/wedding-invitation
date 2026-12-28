@@ -25,6 +25,31 @@ class CatalogTest extends TestCase
         }
     }
 
+    public function test_home_connects_public_demos_services_and_account_without_creating_orders(): void
+    {
+        Theme::create(['slug' => 'classic-white', 'name' => 'Unsupported', 'order' => 0]);
+        $this->get('/')->assertOk()->assertViewIs('front.catalog.home')
+            ->assertSee(route('login'))->assertSee(route('catalog.index'))->assertDontSee('Unsupported')
+            ->assertSee(route('demo.show', 'minang-premium'))->assertSee(route('demo.show', 'elegant-white'))
+            ->assertSee(route('catalog.services', 'minang-premium'))->assertSee(route('catalog.services', 'elegant-white'))
+            ->assertSee('Buat Sendiri')->assertSee('Terima Beres')->assertDontSee('wa.me/');
+        $this->get('/katalog')->assertSee('href="'.route('home').'"', false);
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('invitations', 0);
+        config(['catalog.whatsapp' => '12025550123']);
+        $this->actingAs(User::factory()->create())->get('/')->assertOk()
+            ->assertSee(route('dashboard'))->assertDontSee(route('login'))->assertSee('https://wa.me/12025550123');
+    }
+
+    public function test_home_omits_inactive_demos_and_invalid_contact(): void
+    {
+        config(['catalog.whatsapp' => '+123']);
+        Theme::where('slug', 'minang-premium')->update(['is_active' => false]);
+        $this->get('/')->assertOk()->assertDontSee('minang-premium')->assertSee('elegant-white')->assertDontSee('wa.me/');
+        Theme::query()->update(['is_active' => false]);
+        $this->get('/')->assertOk()->assertSee('Belum ada desain')->assertDontSee('/demo/')->assertSee(route('login'));
+    }
+
     public function test_gallery_filters_only_available_designs(): void
     {
         foreach (['minangkabau-emas', 'classic-white'] as $slug) {

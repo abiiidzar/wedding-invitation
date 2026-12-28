@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationPublicationController;
+use App\Http\Controllers\InvitationWorkspaceController;
 use App\Http\Middleware\CheckInvitationContent;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\GuestController;
@@ -22,14 +23,7 @@ use App\Http\Controllers\Front\VisitorLogController;
 | Root Route (Gerbang Utama)
 |--------------------------------------------------------------------------
 */
-Route::get('/', function () {
-    // Jika user sudah login, arahkan ke dashboard
-    if (auth()->check()) {
-        return redirect()->route('dashboard');
-    }
-    // Jika belum login, arahkan ke halaman login
-    return redirect()->route('login');
-});
+Route::get('/', [CatalogController::class, 'home'])->name('home');
 
 /*
 |--------------------------------------------------------------------------
@@ -60,11 +54,40 @@ Route::middleware(['auth', 'user.active'])->group(function () {
     Route::get('/invitations/{invitation}/preview', [InvitationPreviewController::class, 'preview'])
         ->middleware(['role:super_admin,admin,customer', 'invitation.owner'])
         ->name('invitations.preview');
+    Route::get('/invitations/{invitation}/musics/{music}/preview', [InvitationController::class, 'previewMusic'])
+        ->middleware(['role:customer', 'invitation.owner'])->scopeBindings()->name('invitations.musics.preview');
 
     Route::post('/invitations/{invitation}/approve', [InvitationPublicationController::class, 'approve'])
         ->middleware('role:customer')->name('invitations.approve');
     Route::post('/invitations/{invitation}/publish', [InvitationPublicationController::class, 'publish'])
         ->middleware('role:super_admin,admin,customer')->name('invitations.publish');
+
+    Route::middleware(['role:super_admin,admin,customer', 'invitation.owner'])
+        ->prefix('workspace/invitations/{invitation}')->name('workspace.')
+        ->scopeBindings()->group(function () {
+            Route::controller(InvitationWorkspaceController::class)->group(function () {
+                Route::get('/', 'show')->name('show');
+                Route::post('/revision', 'requestRevision')->middleware('role:customer')->name('revision');
+                Route::get('/editor', 'editor')->name('editor');
+            });
+            Route::get('/responses', [\App\Http\Controllers\WorkspaceDistributionController::class, 'responses'])->name('responses');
+            Route::controller(GuestController::class)->prefix('/guests')->name('guests.')->group(function () {
+                Route::get('/', 'workspaceIndex')->name('index');
+                Route::get('/share', [\App\Http\Controllers\WorkspaceDistributionController::class, 'share'])->name('share');
+                Route::post('/bulk', [\App\Http\Controllers\WorkspaceDistributionController::class, 'bulk'])->name('bulk');
+                Route::get('/create', 'workspaceCreate')->name('create');
+                Route::post('/', 'workspaceStore')->name('store');
+                Route::get('/import', [\App\Http\Controllers\GuestImportController::class, 'create'])->name('import');
+                Route::post('/import', [\App\Http\Controllers\GuestImportController::class, 'preview'])->name('import.preview');
+                Route::post('/import/review', [\App\Http\Controllers\GuestImportController::class, 'recheck'])->name('import.review');
+                Route::post('/import/store', [\App\Http\Controllers\GuestImportController::class, 'recheck'])->name('import.store');
+                Route::get('/import/example/{format}', [\App\Http\Controllers\GuestImportController::class, 'example'])->whereIn('format', ['csv', 'xlsx'])->name('import.example');
+                Route::get('/{guest}', 'workspaceShow')->name('show');
+                Route::get('/{guest}/edit', 'workspaceEdit')->name('edit');
+                Route::put('/{guest}', 'workspaceUpdate')->name('update');
+                Route::delete('/{guest}', 'workspaceDestroy')->name('destroy');
+            });
+        });
 
 
     // Dashboard & Profile (Untuk semua role yang login)
@@ -97,18 +120,23 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::delete('/invitations/{invitation}/events/{event}', [InvitationController::class, 'destroyEvent'])->name('invitations.events.destroy');
                 // Gallery Routes
         Route::post('/invitations/{invitation}/galleries', [InvitationController::class, 'storeGallery'])->name('invitations.galleries.store');
+        Route::put('/invitations/{invitation}/galleries', [InvitationController::class, 'orderGalleries'])->name('invitations.galleries.order');
+        Route::delete('/invitations/{invitation}/galleries', [InvitationController::class, 'deleteGalleries'])->name('invitations.galleries.delete');
         Route::delete('/invitations/{invitation}/galleries/{gallery}', [InvitationController::class, 'destroyGallery'])->name('invitations.galleries.destroy');
 
         // Gift Routes
         Route::post('/invitations/{invitation}/gifts', [InvitationController::class, 'storeGift'])->name('invitations.gifts.store');
+        Route::put('/invitations/{invitation}/gifts/{gift}', [InvitationController::class, 'updateGift'])->name('invitations.gifts.update');
         Route::delete('/invitations/{invitation}/gifts/{gift}', [InvitationController::class, 'destroyGift'])->name('invitations.gifts.destroy');
 
         // Story Routes
         Route::post('/invitations/{invitation}/stories', [InvitationController::class, 'storeStory'])->name('invitations.stories.store');
+        Route::put('/invitations/{invitation}/stories/{story}', [InvitationController::class, 'updateStory'])->name('invitations.stories.update');
         Route::delete('/invitations/{invitation}/stories/{story}', [InvitationController::class, 'destroyStory'])->name('invitations.stories.destroy');
 
                 // Music Routes
         Route::post('/invitations/{invitation}/musics', [InvitationController::class, 'storeMusic'])->name('invitations.musics.store');
+        Route::put('/invitations/{invitation}/musics/{music}/activate', [InvitationController::class, 'activateMusic'])->name('invitations.musics.activate');
         Route::put('/invitations/{invitation}/musics/{music}', [InvitationController::class, 'updateMusic'])->name('invitations.musics.update');
         Route::delete('/invitations/{invitation}/musics/{music}', [InvitationController::class, 'destroyMusic'])->name('invitations.musics.destroy');
     };
