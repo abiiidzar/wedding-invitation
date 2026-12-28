@@ -64,7 +64,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="px-6 py-2.5 rounded-xl font-poppins font-semibold text-sm tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">
+                <button type="submit" class="panel-primary px-6 py-2.5">
                     Simpan Perubahan
                 </button>
             </div>

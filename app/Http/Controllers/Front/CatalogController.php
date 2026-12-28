@@ -75,14 +75,8 @@ class CatalogController extends Controller
     private function design(Theme $theme): array
     {
         $options = config('catalog.themes.'.$theme->slug, []);
-        $prices = [];
-        foreach (config('catalog.services') as $key => $_) {
-            $price = $options[$key] ?? null;
-            $prices[$key] = preg_match('/^[1-9][0-9]{0,11}$/D', (string) $price)
-                ? 'Rp'.number_format((int) $price, 0, ',', '.') : null;
-        }
         return [
-            'name' => $theme->name, 'slug' => $theme->slug, 'prices' => $prices,
+            'name' => $theme->name, 'slug' => $theme->slug, 'prices' => $theme->catalogPrices(),
             'category' => $options['category'] ?? null,
         ];
     }

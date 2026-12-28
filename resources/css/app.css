@@ -4,10 +4,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import 'tailwindcss';
-
-@source '../views/templates';
-
 /* =========================================
    TEMA WARNA DINAMIS (Diambil dari Database)
 ========================================= */

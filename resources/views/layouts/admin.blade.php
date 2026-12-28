@@ -3,30 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Panel') - Wedding Platform</title>
+    <title>@yield('title', 'Dashboard') | Undangan Pernikahan</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <x-ui-theme />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('catalog/panel.css') }}">
 </head>
-<body class="bg-[#080508] text-white flex min-h-screen" style="font-family: 'Poppins', sans-serif;" x-data="{ open: false, wide: window.innerWidth >= 1024, closeMenu() { this.open = false; this.$nextTick(() => this.$refs.menu.focus()) } }" @resize.window="wide = window.innerWidth >= 1024" @keydown.escape.window="if(open) closeMenu()">
+<body class="flex min-h-screen" x-data="{ open: false, wide: window.innerWidth >= 1024, closeMenu() { this.open = false; this.$nextTick(() => this.$refs.menu.focus()) } }" @resize.window="wide = window.innerWidth >= 1024" @keydown.escape.window="if(open) closeMenu()">
 
     <!-- Sidebar -->
     @php $editorMenu = request()->routeIs('workspace.editor', 'admin.invitations.show'); @endphp
-    <aside id="admin-menu" :inert="!open && {{ $editorMenu ? 'true' : '!wide' }}" class="fixed {{ $editorMenu ? '' : 'lg:static lg:translate-x-0' }} inset-y-0 left-0 z-50 w-64 shrink-0 glass-card border-r border-[#D4AF37]/10 transform transition-transform duration-300" :class="open ? 'translate-x-0' : '-translate-x-full'">
-        <div class="p-6 border-b border-[#D4AF37]/10">
-            <a href="{{ route('dashboard') }}" class="flex min-h-11 items-center gap-3">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
-                    <svg class="w-6 h-6 text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-                </div>
-                <div>
-                    <p class="font-playfair text-lg gold-text leading-none">{{ auth()->user()->isCustomer() ? 'Undangan Anda' : 'Wedding Admin' }}</p>
-                    <p class="text-white/65 text-[10px] tracking-wider mt-1">Premium Platform</p>
-                </div>
-            </a>
-        </div>
+    <aside id="admin-menu" :inert="!open && {{ $editorMenu ? 'true' : '!wide' }}" class="fixed {{ $editorMenu ? '' : 'lg:sticky lg:translate-x-0' }} inset-y-0 left-0 z-50 w-64 shrink-0 transform transition-transform duration-300" :class="open ? 'translate-x-0' : '-translate-x-full'">
+        <a class="panel-brand" href="{{ route('dashboard') }}"><x-envelope /> Undangan Pernikahan</a>
 
-        <nav aria-label="Menu global" class="p-4 space-y-1 overflow-y-auto h-[calc(100dvh-200px)] [&_a]:min-h-11 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-[#D4AF37]">
+        <nav aria-label="Menu global" class="p-4 space-y-1 overflow-y-auto">
             <button x-show="open" @click="closeMenu()" class="min-h-11 px-4 text-sm text-[#F3D878]" style="display:none">Tutup menu</button>
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-[#D4AF37]/10 text-[#D4AF37]' : 'text-white/50 hover:bg-white/5 hover:text-white' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
@@ -72,7 +62,7 @@
         </nav>
 
         <!-- Logout -->
-        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-[#D4AF37]/10">
+        <div class="p-4 border-t">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="w-full min-h-11 flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm text-red-300 hover:bg-red-500/10 transition-colors">
@@ -86,19 +76,19 @@
     <!-- Main Content -->
     <div :inert="open && {{ $editorMenu ? 'true' : '!wide' }}" class="flex-1 flex flex-col min-h-screen min-w-0 lg:ml-0">
         <!-- Topbar -->
-        <header class="h-16 glass-card border-b border-[#D4AF37]/10 flex items-center justify-between px-6 sticky top-0 z-40">
+        <header class="panel-bar flex items-center justify-between sticky top-0 z-40">
             <button x-ref="menu" @click="open = !open; if(open) $nextTick(() => document.querySelector('#admin-menu a').focus())" aria-label="Menu utama" aria-controls="admin-menu" :aria-expanded="open" class="{{ $editorMenu ? '' : 'lg:hidden' }} min-h-11 min-w-11 text-white/75 hover:text-white">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
 
-            <div class="hidden lg:block">
-                <h2 class="font-playfair text-xl text-white">@yield('title', 'Dashboard')</h2>
-            </div>
+            <p class="panel-title truncate">@yield('title', 'Dashboard')</p>
 
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-4 shrink-0">
+                <a class="catalog-link hidden sm:inline-flex" href="{{ route('catalog.index') }}">Katalog</a>
+                <x-theme-toggle />
                 <a href="{{ route('profile.edit') }}" aria-label="Profil" class="flex min-h-11 min-w-11 items-center gap-3 group">
                     <div class="text-right hidden md:block">
-                        <p class="text-sm text-white font-medium">{{ auth()->user()->name }}</p>
+                        <p class="text-sm font-medium truncate max-w-48">{{ auth()->user()->name }}</p>
                         <p class="text-xs text-[#D4AF37] capitalize">{{ auth()->user()->role }}</p>
                     </div>
                     <span class="relative grid h-10 w-10 place-items-center overflow-hidden rounded-full border border-[#D4AF37]/30 group-hover:border-[#D4AF37]">
@@ -112,7 +102,7 @@
         </header>
 
         <!-- Page Content -->
-        <main class="flex-1 min-w-0 p-4 sm:p-6">
+        <main class="panel-main flex-1 min-w-0">
             @if(session('error'))
                 <p role="alert" class="mb-5 rounded-xl bg-rose-500/10 p-4 text-rose-200">{{ session('error') }}</p>
             @endif
@@ -123,7 +113,7 @@
             @endif
 
             @if(request()->is('admin/*') && ! $editorMenu)
-                <div class="mx-auto max-w-7xl [overflow-wrap:anywhere] [&_:focus-visible]:outline [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-[#D4AF37] [&_button]:min-h-11 [&_a]:min-h-11 [&_a]:inline-flex [&_a]:items-center [&_label]:text-white/80 [&_label:has(input[type=checkbox])]:min-h-11 [&_input[type=color]]:min-h-11 [&_input[type=color]]:min-w-11">
+                <div class="mx-auto max-w-7xl [&_a]:inline-flex [&_a]:items-center [&_input[type=color]]:min-w-11">
                     @yield('content')
                 </div>
             @else

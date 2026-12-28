@@ -64,6 +64,11 @@ class UserController extends Controller
 
         $request->session()->put('pending_customers.'.$request->user()->id.'.'.$customer->id, $customer->email);
 
+        if ($request->boolean('from_order')) {
+            return redirect()->route('admin.invitations.create')->with('order_customer_id', $customer->id)
+                ->with('success', 'Akun baru dipilih untuk pesanan ini. Tautan aktivasi belum dikirim.');
+        }
+
         return redirect()->route('admin.customers.create')->with('activation_email', $customer->email)
             ->with('success', 'Akun pelanggan dibuat dalam keadaan nonaktif. Belum ada tautan aktivasi yang dikirim.');
     }

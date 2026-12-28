@@ -6,7 +6,7 @@
     <div class="space-y-6">
 
         @isset($stats['workspace_invitations'])
-        <section aria-labelledby="workspace-list-heading" class="space-y-5">
+        <section aria-labelledby="workspace-list-heading" class="dashboard-list space-y-5">
             <div>
                 <h1 id="workspace-list-heading" class="font-playfair text-2xl text-white">Undangan Anda</h1>
                 <p class="mt-1 text-sm text-white/65">Pilih undangan untuk melihat ringkasan dan melanjutkan pekerjaan.</p>
@@ -90,11 +90,11 @@
 
         @unless(auth()->user()->isCustomer())
         <!-- Stat Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="dashboard-totals grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
             <!-- Total Undangan -->
             <div class="glass-card rounded-2xl p-6 hover:border-[#D4AF37]/30 transition-colors">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
+                    <div class="stat-icon">
                         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </div>
                     <span class="text-[10px] font-medium text-green-400 bg-green-400/10 px-2 py-1 rounded-full">Active</span>
@@ -106,7 +106,7 @@
             <!-- Total Tamu -->
             <div class="glass-card rounded-2xl p-6 hover:border-[#D4AF37]/30 transition-colors">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
+                    <div class="stat-icon">
                         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
             <!-- RSVP Hadir -->
             <div class="glass-card rounded-2xl p-6 hover:border-[#D4AF37]/30 transition-colors">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
+                    <div class="stat-icon">
                         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
                 </div>
@@ -128,7 +128,7 @@
             <!-- Ucapan -->
             <div class="glass-card rounded-2xl p-6 hover:border-[#D4AF37]/30 transition-colors">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
+                    <div class="stat-icon">
                         <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                     </div>
                 </div>

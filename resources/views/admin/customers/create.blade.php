@@ -9,6 +9,10 @@
     </div>
     <form method="POST" action="{{ route('admin.customers.store') }}" class="glass-card rounded-2xl p-6 md:p-8 space-y-6">
         @csrf
+        @if(request()->boolean('from_order') || old('from_order') === '1')
+            <input type="hidden" name="from_order" value="1">
+            <p class="text-sm">Setelah akun dibuat, Anda akan kembali ke formulir pesanan dengan pelanggan ini terpilih.</p>
+        @endif
         @foreach (['name' => ['Nama lengkap', 'text', 255], 'email' => ['Email', 'email', 255], 'phone' => ['Nomor telepon (opsional)', 'tel', 20]] as $field => [$label, $type, $max])
             <div>
                 <label for="{{ $field }}" class="block text-sm text-white mb-2">{{ $label }}</label>

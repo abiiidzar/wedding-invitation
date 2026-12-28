@@ -1,0 +1,30 @@
+body { width: min(91%, 72rem); padding-bottom: 2rem; }
+header { flex-wrap: wrap; gap: 0 1rem; }
+main {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 32rem;
+    margin: auto;
+    padding-block: clamp(2rem, 8vh, 6rem);
+}
+h1 { margin: 0; font-size: clamp(2.65rem, 5.5vw, 4.9rem); line-height: 1.04; }
+h1 em { color: var(--bronze); }
+.account-intro p { color: var(--muted); font-size: 1.08rem; max-width: 39ch; margin: 1.25rem 0 0; }
+.account-form { background: var(--surface); border: 1px solid var(--rule); padding: clamp(1.25rem, 4vw, 3rem); }
+.account-form > a { margin-top: 1rem; }
+.account-form p { margin-top: 0; }
+[role=alert] { color: var(--danger); }
+[role=status] { color: var(--success); }
+label { display: block; color: var(--ink); font-weight: 500; }
+input + label { margin-top: 1.35rem; }
+input:not([type=checkbox]) { min-height: 48px; padding-inline: .85rem; }
+input[type=checkbox] { margin: 0; min-height: 0; width: 1.1rem; height: 1.1rem; }
+.preferences, .preferences label { display: flex; align-items: center; gap: 0 .6rem; flex-wrap: wrap; min-height: 44px; }
+.preferences { justify-content: space-between; margin-top: .85rem; font-size: .925rem; }
+.preferences label { cursor: pointer; font-weight: 400; }
+main button { width: 100%; min-height: 48px; margin-top: 1.35rem; }
+@media (min-width: 850px) {
+    main { grid-template-columns: 1fr minmax(24rem, 30rem); gap: 6%; max-width: 65rem; min-height: calc(90svh - 5rem); }
+    .account-intro { border-top: 1px solid var(--rule); padding-top: 2.25rem; }
+}

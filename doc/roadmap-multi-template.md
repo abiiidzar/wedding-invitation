@@ -1063,6 +1063,14 @@ PHPUnit terarah 41/41 (1.140 asersi) mencakup beranda, katalog, demo, ketersedia
 
 **Verifikasi:** 22 sumber tetap di `storage/app/demo-source/`. Delapan pasangan berkas cerita/galeri identik berdasarkan hash, sehingga tiap tema memakai tujuh WebP unik (Minang 883.166 byte, Elegant White 377.830 byte). Edge Headless pada 375, 768, 800, 1024 dan 1440 px memuat seluruh gambar demo setelah pemuatan gambar malas dipicu, tanpa luapan horizontal atau URL foto lintas tema. Kedua tangkapan sampul ditinjau. PHPUnit terarah 48/48 (1.387 asersi) termasuk isolasi demo, katalog, template dan pratinjau. Lint PHP lulus. Tidak ada perubahan skema, template tamu atau data pelanggan. Sumber dan izin penggunaan komersial perlu dikonfirmasi sebelum publikasi produksi.
 
+## Pemeliharaan UI: Mode terang dan gelap
+
+Di luar hitungan 112 task. Pilihan tema di header disimpan di `localStorage` untuk beranda, katalog, autentikasi, dashboard, admin, ruang kerja dan editor. Mode awal terang. Template, demo dan isi pratinjau tidak memuat sakelar tema.
+
+- Edge dengan data sintetis: 43 halaman pada 360 dan 1440 piksel dalam dua mode (172 kombinasi), tanpa luapan horizontal. Pilihan bertahan setelah muat ulang dan navigasi. Kedua demo dan pratinjau terisolasi. Dialog ponsel, desktop dan tutup lulus.
+- Build Vite, kompilasi Blade dan 24 tes JavaScript lulus, termasuk simulasi 20 foto dengan satu percobaan ulang. Vite memperingatkan urutan `@import` di `resources/css/app.css`.
+- PHPUnit: 142/145 lulus. Tiga tes `EmailVerificationTest` terhenti karena `UserFactory::unverified()` tidak tersedia. Regresi PHP belum sepenuhnya lulus.
+
 ## Phase 11: Pengelolaan pesanan admin
 
 **Hasil:** Admin dapat memproses pesanan WhatsApp sampai aktivasi dan publikasi tanpa checkout otomatis.

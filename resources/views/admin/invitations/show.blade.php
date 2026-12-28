@@ -15,7 +15,7 @@
     $active = $saved['section'] ?? request()->query('section');
     if (!is_string($active) || !isset($sections[$active])) $active = array_key_first($sections);
     $field = 'block mt-1 w-full min-w-0 rounded-xl border border-white/30 bg-[#171117] px-3 py-3 text-sm text-white focus:border-[#D4AF37]';
-    $primary = 'rounded-xl bg-[#D4AF37] px-5 py-3 text-black font-semibold disabled:opacity-50';
+    $primary = 'panel-primary px-5 py-3 font-semibold';
 @endphp
 <div class="space-y-5 text-sm [overflow-wrap:anywhere]" x-data="invitationEditor('{{ $active }}')"
      @input="mark($event)" @change="mark($event)" @submit="saving($event)"

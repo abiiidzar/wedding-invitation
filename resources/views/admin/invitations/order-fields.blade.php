@@ -18,6 +18,16 @@
             @endforeach
         </select>
     </div>
+    @if(!$order)
+        <div class="md:col-span-2 border-t border-b py-4">
+            <p class="text-sm text-white/70">Harga katalog</p>
+            <output id="catalog-price" for="theme_id service_type" class="block mt-1 font-medium" aria-live="polite">Lihat harga di katalog.</output>
+        </div>
+        <div>
+            <label for="max_guests" class="block text-sm mb-2">Kapasitas Tamu</label>
+            <input type="number" id="max_guests" name="max_guests" min="1" max="2147483647" value="{{ old('max_guests') }}" required class="{{ $field }}">
+        </div>
+    @endif
     @if($super)
         <div>
             <label class="block mb-2 text-sm" for="managed_by">Admin pengelola</label>

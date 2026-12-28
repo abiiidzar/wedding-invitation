@@ -4,7 +4,12 @@
     <div class="max-w-4xl mx-auto space-y-6">
 
         <div class="flex items-center gap-4 mb-6">
-            <img src="{{ auth()->user()->avatar_url }}" alt="Avatar" class="w-20 h-20 rounded-full object-cover border-2 border-[#D4AF37]/30">
+            <span aria-hidden="true" class="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full border text-2xl">
+                {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
+                @if(auth()->user()->avatar)
+                    <img src="{{ auth()->user()->avatar_url }}" alt="" onerror="this.hidden=true" class="absolute inset-0 h-full w-full object-cover">
+                @endif
+            </span>
             <div>
                 <h2 class="font-playfair text-2xl text-white">{{ auth()->user()->name }}</h2>
                 <p class="text-white/40 text-sm">{{ auth()->user()->email }}</p>
@@ -43,7 +48,7 @@
                 </div>
 
                 <div class="flex justify-end">
-                    <button type="submit" class="px-6 py-2.5 rounded-xl font-poppins font-semibold text-sm tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">
+                    <button type="submit" class="panel-primary px-6 py-2.5">
                         Simpan Perubahan
                     </button>
                 </div>

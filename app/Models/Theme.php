@@ -60,6 +60,19 @@ class Theme extends Model
         return $this->hasMany(Invitation::class);
     }
 
+    public function catalogPrices(): array
+    {
+        $options = config('catalog.themes.'.$this->slug, []);
+        $prices = [];
+        foreach (array_keys(config('catalog.services')) as $key) {
+            $price = $options[$key] ?? null;
+            $prices[$key] = preg_match('/^[1-9][0-9]{0,11}$/D', (string) $price)
+                ? 'Rp'.number_format((int) $price, 0, ',', '.') : null;
+        }
+
+        return $prices;
+    }
+
     // Scopes
     public function scopeActive($query)
     {
