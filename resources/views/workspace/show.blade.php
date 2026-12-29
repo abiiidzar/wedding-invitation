@@ -79,6 +79,48 @@
                 </div>
             </x-workspace.panel>
 
+            @if($full && ($serviceNotes->isNotEmpty() || (!$restriction && !$invitation->published_at)))
+                <x-workspace.panel title="Bahan dan keputusan pelanggan" description="Catatan dapat dibaca oleh pelanggan dan pengelola undangan ini.">
+                    @if(!$restriction && !$invitation->published_at)
+                        @php $assisted = auth()->user()->role === 'admin' && $invitation->managed_by === auth()->id(); @endphp
+                        <form method="POST" action="{{ route('workspace.service-notes', $invitation) }}" class="space-y-3" x-data="{ kind: 'materials' }">
+                            @csrf
+                            <input type="hidden" name="revision" value="{{ $invitation->revision() }}">
+                            @if($assisted)
+                                <label class="block text-sm">Jenis catatan
+                                    <select name="kind" x-model="kind" class="mt-1 w-full px-3">
+                                        <option value="materials">Bahan undangan</option>
+                                        <option value="revision">Permintaan revisi dari pelanggan</option>
+                                        <option value="approval">Persetujuan pelanggan untuk terbit</option>
+                                    </select>
+                                </label>
+                            @else
+                                <input type="hidden" name="kind" value="materials">
+                            @endif
+                            <label class="block text-sm" for="service-note" x-text="kind === 'materials' ? 'Rincian bahan yang diserahkan' : 'Salin keputusan pelanggan, kanal dan tanggal konfirmasi'">Rincian bahan yang diserahkan</label>
+                            <textarea id="service-note" name="note" rows="4" required maxlength="2000" class="w-full p-3"></textarea>
+                            <p class="text-sm text-white/70" x-show="kind === 'materials'">Kirim berkas melalui percakapan pemesanan. Bahan baru membatalkan persetujuan sebelumnya.</p>
+                            @if($assisted)
+                                <label class="flex items-center gap-3 text-sm" x-show="kind !== 'materials'" style="display:none">
+                                    <input type="checkbox" name="confirmed" value="1" :required="kind !== 'materials'" :disabled="kind === 'materials'">
+                                    Pelanggan sudah meninjau versi ini dan menyampaikan keputusan tersebut di luar aplikasi.
+                                </label>
+                            @endif
+                            <x-workspace.button variant="secondary">Simpan catatan</x-workspace.button>
+                        </form>
+                    @endif
+                    @if($serviceNotes->isNotEmpty())
+                        <h3 class="mt-5 font-medium">Catatan terbaru (maksimal 10)</h3>
+                        @foreach($serviceNotes as $entry)
+                            <div class="mt-3 border-t pt-3 text-sm">
+                                <p class="text-white/70">{{ ['materials' => 'Bahan', 'revision' => 'Revisi', 'approval' => 'Persetujuan'][$entry['kind']] }} · {{ $entry['role'] === 'customer' ? 'Pelanggan' : 'Admin' }} · {{ $entry['date'] }}</p>
+                                <p class="whitespace-pre-wrap">{{ $entry['text'] }}</p>
+                            </div>
+                        @endforeach
+                    @endif
+                </x-workspace.panel>
+            @endif
+
             @if($canReview || $note !== null)
                 <x-workspace.panel title="Permintaan revisi">
                     @if($note !== null)

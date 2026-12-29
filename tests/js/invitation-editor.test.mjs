@@ -10,6 +10,29 @@ function script(view, context) {
     return context
 }
 
+test('12.6: recolor existing previews and newly opened dialogs without navigation', () => {
+    const { invitationEditor } = script('show', {})
+    const editor = invitationEditor('colors', 'maroon-gold')
+    const frame = () => ({ contentDocument: { documentElement: {
+        hasAttribute: key => key === 'data-variant', dataset: { variant: 'maroon-gold' },
+    } } })
+    const preview = frame(), dialog = frame()
+    const form = {}, other = {}
+    editor.mark({ target: { form: other } })
+    editor.mark({ target: { form, name: 'variant', defaultChecked: false } })
+    assert.equal(editor.dirty.length, 2)
+    editor.mark({ target: { form, name: 'variant', defaultChecked: true } })
+    assert.equal(editor.dirty.length, 1)
+    assert.equal(editor.dirty[0], other)
+    editor.$root = { querySelectorAll: () => [preview, { contentDocument: null }] }
+    editor.changeColor('navy-gold')
+    editor.paint(dialog)
+    for (const item of [preview, dialog]) {
+        assert.equal(item.contentDocument.documentElement.dataset.variant, 'navy-gold')
+        assert.equal(item.src, undefined)
+    }
+})
+
 test('10.16: cancel navigation or another submit without discarding edits', () => {
     const { invitationEditor } = script('show', { confirm: () => false })
     const editor = invitationEditor('events')

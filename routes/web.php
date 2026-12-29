@@ -68,7 +68,9 @@ Route::middleware(['auth', 'user.active'])->group(function () {
             Route::controller(InvitationWorkspaceController::class)->group(function () {
                 Route::get('/', 'show')->name('show');
                 Route::post('/revision', 'requestRevision')->middleware('role:customer')->name('revision');
+                Route::post('/service-notes', 'recordServiceNote')->name('service-notes');
                 Route::get('/editor', 'editor')->name('editor');
+                Route::put('/color', 'updateColor')->name('color');
             });
             Route::get('/responses', [\App\Http\Controllers\WorkspaceDistributionController::class, 'responses'])->name('responses');
             Route::controller(GuestController::class)->prefix('/guests')->name('guests.')->group(function () {
@@ -106,6 +108,8 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::get('/invitations', [InvitationController::class, 'index'])->name('invitations.index');
         Route::get('/invitations/create', [InvitationController::class, 'create'])->name('invitations.create');
         Route::post('/invitations', [InvitationController::class, 'store'])->name('invitations.store');
+        Route::post('/invitations/{invitation}/access', [\App\Http\Controllers\Auth\CustomerActivationController::class, 'sendAccess'])
+            ->middleware('throttle:6,1')->name('invitations.access');
         Route::get('/invitations/{invitation}', [InvitationController::class, 'show'])->name('invitations.show');
         Route::get('/invitations/{invitation}/edit', [InvitationController::class, 'edit'])->name('invitations.edit');
         Route::put('/invitations/{invitation}', [InvitationController::class, 'update'])->name('invitations.update');
@@ -154,6 +158,8 @@ Route::middleware(['auth', 'user.active'])->group(function () {
         Route::delete('/guests/{guest}', [GuestController::class, 'destroy'])->name('guests.destroy');
 
         // Themes Routes (Manual)
+        Route::get('/prices', [ThemeController::class, 'prices'])->name('prices.index');
+        Route::put('/prices', [ThemeController::class, 'updatePrices'])->name('prices.update');
         Route::get('/themes', [ThemeController::class, 'index'])->name('themes.index');
         Route::get('/themes/create', [ThemeController::class, 'create'])->name('themes.create');
         Route::post('/themes', [ThemeController::class, 'store'])->name('themes.store');

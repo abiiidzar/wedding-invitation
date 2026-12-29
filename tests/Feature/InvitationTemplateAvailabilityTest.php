@@ -81,6 +81,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
                 ->assertViewHas('invitationConfig', fn (array $config) => $config['token'] === null)
                 ->assertSee('Arga Pradana')->assertSee('Laras Wulandari')
                 ->assertSee('Demo undangan')->assertSee('Pilih layanan untuk tema ini')
+                ->assertSee('Kami bisa menambahkan lagu pilihan Anda ke undangan.')
                 ->assertSee('self_service')->assertSee('full_service')->assertDontSee('Kembali ke editor')
                 ->assertSee('Contoh jawaban')->assertSee('Contoh ucapan')
                 ->assertDontSee('rsvpForm(')->assertDontSee('wishBoard(')
@@ -264,7 +265,8 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $first = $invitation->guests()->create(['name' => 'Tamu belum membuka']);
         $guest = $invitation->guests()->create(['name' => 'Tamu sudah menjawab']);
         $params = [$invitation->slug, $guest->token];
-        $this->get(route('invitation.show', $params))->assertOk()->assertDontSee('Pilih layanan untuk tema ini');
+        $this->get(route('invitation.show', $params))->assertOk()->assertDontSee('Pilih layanan untuk tema ini')
+            ->assertDontSee('Kami bisa menambahkan lagu pilihan Anda ke undangan.');
         $this->postJson(route('front.visitor.log', $params), ['duration' => 30])->assertOk();
         $this->postJson(route('front.rsvp.store', $params), ['attendance' => 'hadir', 'guest_count' => 2])->assertOk();
         $wish = $this->postJson(route('front.wishes.store', $params), ['message' => 'Pesan asli tamu'])->assertOk()->json('wish.id');
@@ -281,6 +283,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
             $this->get(route('admin.invitations.show', $invitation))->assertOk()
                 ->assertSee('href="'.$url.'"', false)->assertSee('<iframe src="'.$url.'"', false)->assertDontSee($first->token);
             $this->get($url)->assertOk()->assertViewIs("templates.$theme.index")
+                ->assertDontSee('Kami bisa menambahkan lagu pilihan Anda ke undangan.')
                 ->assertSee('Ali Simulasi')->assertSee('Contoh jawaban')->assertDontSee('Contoh ucapan')
                 ->assertDontSee('service_type')->assertDontSee('rsvpForm(')->assertDontSee('wishBoard(')
                 ->assertDontSee($first->token)->assertDontSee($guest->token)->assertDontSee('Pesan asli tamu');

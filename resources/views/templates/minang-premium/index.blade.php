@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-variant="{{ $previewVariant ?? $invitation->colorVariant() ?? 'maroon-gold' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,11 +34,13 @@
             return asset($path).'?v='.hash_file('xxh3', public_path($path));
         };
     @endphp
+    @include('front.invitation.theme-variables')
     <link rel="stylesheet" href="{{ $themeAsset('css/style.css') }}">
 </head>
 <body class="bg-black text-white" style="font-family: 'Poppins', sans-serif;"
       x-data="withMusic(invitationApp(@js($invitationConfig)))">
 
+    @includeWhen(isset($demoSlug), 'front.catalog.colors', ['slug' => $demoSlug ?? null, 'colors' => $demoColors ?? [], 'variant' => $previewVariant ?? null])
     <!-- Loading Screen -->
     <div x-show="!splashDone" x-transition.opacity class="fixed inset-0 z-[200] bg-black flex items-center justify-center">
         <div class="text-center">

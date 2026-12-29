@@ -31,7 +31,7 @@
     <form method="POST" action="{{ route('admin.customers.activation') }}" class="space-y-3">
         @csrf
         <h2 class="font-playfair text-xl">Kirim tautan aktivasi</h2>
-        <p class="text-sm text-white/70">Kirim setelah pesanan siap. Tautan baru menggantikan tautan sebelumnya. Untuk akun dari sesi lain, hubungi super admin.</p>
+        <p class="text-sm text-white/70">Kirim setelah pesanan aktif dan pembayaran dikonfirmasi. Tautan baru menggantikan tautan sebelumnya.</p>
         <label for="activation_email" class="block text-sm">Email pelanggan</label>
         <input type="email" required id="activation_email" name="activation_email" maxlength="255"
             value="{{ session('activation_email') ?? (is_string(old('activation_email')) ? old('activation_email') : '') }}"

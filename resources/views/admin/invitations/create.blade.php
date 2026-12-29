@@ -67,6 +67,28 @@
     (() => {
         const form = document.getElementById('order-form');
         const prices = @js($themes->mapWithKeys(fn ($theme) => [$theme->id => $theme->catalogPrices()]));
+        const palettes = @js($themes->mapWithKeys(fn ($theme) => [$theme->id => config('invitation-colors')[$theme->slug] ?? []]));
+        const color = form.elements.color_variant;
+        function showColors(previous) {
+            const options = Object.entries(palettes[form.elements.theme_id.value] ?? {});
+            const service = form.elements.service_type.value;
+            const limited = service === 'self_service' && form.elements.design_package.value !== 'premium';
+            color.disabled = !options.length || !service;
+            color.replaceChildren(new Option('Warna bawaan tema', ''));
+            const help = document.getElementById('color-help');
+            if (color.disabled) {
+                help.textContent = 'Pilih tema dan layanan terlebih dahulu.';
+                return;
+            }
+            color.replaceChildren(...options.slice(0, limited ? 1 : options.length).map(([key, [label]], i) =>
+                new Option(label + (i === 0 ? ' (bawaan)' : ''), key, false, key === previous)));
+            help.textContent = limited ? 'Buat Sendiri Gratis hanya mendukung warna bawaan.' : 'Sesuaikan dengan warna yang diminta di WhatsApp.';
+        }
+        form.addEventListener('change', event => {
+            if (['theme_id', 'service_type', 'design_package'].includes(event.target.name)) showColors(color.value);
+        });
+        showColors(@js(old('color_variant')));
+        window.addEventListener('pageshow', () => showColors(color.value));
         function showPrice() {
             const theme = form.elements.theme_id.value;
             const service = form.elements.service_type.value;

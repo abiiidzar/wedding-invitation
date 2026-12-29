@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1–10 selesai (Phase 10: 21/21), ditambah beranda publik LP.1 dan foto demo DEMO.1. Total: 92/112 task (82,14%), tersisa 20. Menunggu persetujuan untuk 11.1.
+**Status:** Phase 1–12 selesai, ditambah beranda publik LP.1 dan foto demo DEMO.1. Total: 110/118 task (93,22%), tersisa 8. Phase 13 belum dimulai dan menunggu persetujuan per subtask.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -711,7 +711,9 @@ Dua aset pratinjau katalog dibuat dari sampul template sebenarnya menggunakan da
 
 ### 7.7 sampai 7.8: Layanan dan WhatsApp
 
-Perbandingan menjelaskan pengisian, publikasi, persetujuan dan fitur bersama. Tanpa layanan dari demo, pengguna memilih sendiri sebelum melihat ringkasan. Kuota dan revisi perlu dikonfirmasi. Isi `CATALOG_WHATSAPP` dengan digit internasional tanpa tanda tambah dan harga akhir rupiah bulat positif melalui `CATALOG_MINANG_PREMIUM_SELF_PRICE`, `CATALOG_MINANG_PREMIUM_FULL_PRICE`, `CATALOG_ELEGANT_WHITE_SELF_PRICE`, `CATALOG_ELEGANT_WHITE_FULL_PRICE` setelah disepakati. Jangan gunakan `themes.price` sebagai harga layanan. Tanpa harga tampil Harga belum tersedia. Tanpa harga atau nomor valid hanya tersedia draf pertanyaan yang bisa disalin.
+Perbandingan menjelaskan pengisian, publikasi, persetujuan dan fitur bersama. Tanpa layanan dari demo, pengguna memilih sendiri sebelum melihat ringkasan. Kuota dan revisi perlu dikonfirmasi. Isi `CATALOG_WHATSAPP` dengan digit internasional tanpa tanda tambah. Tanpa harga atau nomor valid hanya tersedia draf pertanyaan yang bisa disalin.
+
+**Harga Template** (`/admin/prices`): admin dan super admin mengatur rupiah bulat positif per template untuk Buat Sendiri dan Terima Beres. Nilai `themes.settings.catalog_prices` diprioritaskan untuk katalog, draf WhatsApp dan referensi pesanan baru tanpa mengubah pesanan lama. Kolom kosong memakai harga bawaan layanan dari `CATALOG_MINANG_PREMIUM_SELF_PRICE`, `CATALOG_MINANG_PREMIUM_FULL_PRICE`, `CATALOG_ELEGANT_WHITE_SELF_PRICE` atau `CATALOG_ELEGANT_WHITE_FULL_PRICE`. Jika tidak ada harga valid, tampil Harga belum tersedia. Jangan gunakan `themes.price` sebagai harga layanan.
 
 **Verifikasi 7.7-7.8:** Tes memeriksa pilihan awal, layanan tidak valid, konfigurasi kosong atau salah, harga nol, perubahan harga dan tema dinonaktifkan. `/katalog/{slug}/pesan` memeriksa ulang ketersediaan dan harga sebelum mengarahkan ke `wa.me` dengan nama, kode, layanan dan harga. Pengiriman dan konfirmasi manual, tanpa pembuatan pesanan di aplikasi.
 
@@ -887,7 +889,7 @@ Satu pelanggan sintetis memiliki Minang Premium (Buat Sendiri) dan Elegant White
 
 **Hasil:** Admin dan pelanggan memilih undangan sekali. Saat berpindah dari editor ke daftar tamu, membagikan tautan atau memeriksa RSVP, mereka tetap bekerja pada pasangan yang sama. Pekerjaan berulang seperti menambahkan ratusan nama tidak memerlukan satu formulir per orang.
 
-**Status:** 21/21 selesai (10.1–10.21). Saat Phase 10 ditutup: 90/110 (81,82%), sebelum penambahan LP.1. Phase 11 belum disetujui.
+**Status:** 21/21 selesai (10.1–10.21). Saat Phase 10 ditutup: 90/110 (81,82%), sebelum penambahan LP.1 dan DEMO.1. Progres terkini tercantum di awal dokumen.
 
 **Urutan:** audit 10.6, rancangan 10.1, fondasi 10.7–10.9, tamu dan distribusi 10.10–10.15, editor 10.16–10.19, integrasi 10.2–10.4, lalu uji dashboard 10.5. Setelah persetujuan masing-masing, 10.20 merapikan navigasi admin dan 10.21 menutup Phase 10 dengan uji transisi sintetis serta regresi gabungan.
 
@@ -1065,7 +1067,7 @@ PHPUnit terarah 41/41 (1.140 asersi) mencakup beranda, katalog, demo, ketersedia
 
 ## Pemeliharaan UI: Mode terang dan gelap
 
-Di luar hitungan 112 task. Pilihan tema di header disimpan di `localStorage` untuk beranda, katalog, autentikasi, dashboard, admin, ruang kerja dan editor. Mode awal terang. Template, demo dan isi pratinjau tidak memuat sakelar tema.
+Di luar hitungan task roadmap. Pilihan tema di header disimpan di `localStorage` untuk beranda, katalog, autentikasi, dashboard, admin, ruang kerja dan editor. Mode awal terang. Template, demo dan isi pratinjau tidak memuat sakelar tema antarmuka.
 
 - Edge dengan data sintetis: 43 halaman pada 360 dan 1440 piksel dalam dua mode (172 kombinasi), tanpa luapan horizontal. Pilihan bertahan setelah muat ulang dan navigasi. Kedua demo dan pratinjau terisolasi. Dialog ponsel, desktop dan tutup lulus.
 - Build Vite, kompilasi Blade dan 24 tes JavaScript lulus, termasuk simulasi 20 foto dengan satu percobaan ulang. Vite memperingatkan urutan `@import` di `resources/css/app.css`.
@@ -1073,25 +1075,68 @@ Di luar hitungan 112 task. Pilihan tema di header disimpan di `localStorage` unt
 
 ## Phase 11: Pengelolaan pesanan admin
 
+**Status:** 5/5 selesai (11.1–11.5).
+
 **Hasil:** Admin dapat memproses pesanan WhatsApp sampai aktivasi dan publikasi tanpa checkout otomatis.
 
-- [ ] **11.1** Rancang form pesanan untuk akun baru atau lama, pilihan tema, layanan, harga, masa aktif dan kuota.
-- [ ] **11.2** Validasi ketersediaan tema, hak paket gratis atau premium, dan konfirmasi pembayaran sebelum memberikan akses.
-- [ ] **11.3** Hubungkan undangan dengan akun pelanggan, tetapkan tema dan layanan, lalu kirim akses yang sesuai.
-- [ ] **11.4** Kelola bahan, revisi, persetujuan dan publikasi Terima Beres. Dukung bantuan admin bagi pelanggan tanpa login.
-- [ ] **11.5** Uji kedua alur pesanan sampai distribusi, termasuk permintaan perubahan tema melalui admin tanpa kehilangan data.
+- [x] **11.1** Rancang form pesanan untuk akun baru atau lama, pilihan tema, layanan, harga, masa aktif dan kuota.
+- [x] **11.2** Validasi ketersediaan tema, hak paket gratis atau premium, dan konfirmasi pembayaran sebelum memberikan akses.
+- [x] **11.3** Hubungkan undangan dengan akun pelanggan, tetapkan tema dan layanan, lalu kirim akses yang sesuai.
+- [x] **11.4** Kelola bahan, revisi, persetujuan dan publikasi Terima Beres. Dukung bantuan admin bagi pelanggan tanpa login.
+- [x] **11.5** Uji kedua alur pesanan sampai distribusi, termasuk permintaan perubahan tema melalui admin tanpa kehilangan data.
+
+### 11.1: Form pesanan admin
+
+Pilih pelanggan dalam cakupan admin atau buat akun nonaktif terlebih dahulu. Form kembali dengan akun baru terpilih tanpa mengirim akses. Harga referensi mengikuti tema dan layanan di katalog, bukan nilai transaksi tersimpan. Harga yang belum ditetapkan tidak berarti gratis. Lengkapi judul, kuota, masa aktif dan status pesanan, lalu simpan sebagai draf.
+
+Verifikasi: 42 tes terkait lulus (1.262 asersi), build Vite dan kompilasi Blade berhasil. Edge 360 dan 1440 piksel, terang dan gelap: perubahan harga kedua layanan dan kondisi tanpa harga diperiksa dengan konfigurasi sintetis. Validasi hak paket dan pembayaran lanjutan tetap di 11.2.
+
+### 11.2–11.5: Pemrosesan dan verifikasi
+
+**11.2:** Paket desain per undangan (`settings.design_package`): Gratis hanya untuk tema nonpremium, Premium untuk kedua jenis. Pesanan lama tanpa nilai paket mengikuti desain yang sudah ditetapkan. Pembayaran layanan tetap dikonfirmasi manual untuk kedua paket. Pengiriman akses memeriksa pemilik, layanan, status aktif, pembayaran, masa berlaku, kuota, paket dan ketersediaan tema. Pratinjau pribadi tetap terpisah sesuai 9.4.
+
+**11.3:** Di detail pesanan yang siap, kirim tautan aktivasi untuk akun baru atau tautan ruang kerja untuk akun aktif. Aktivasi memeriksa kembali pesanan yang terikat pada URL bertanda tangan. Tautan aktivasi lama tanpa parameter pesanan perlu dikirim ulang. Form aktivasi berdasarkan email juga memerlukan pesanan siap dalam cakupan admin.
+
+**11.4:** Ruang kerja Terima Beres menampilkan 10 catatan bahan dan keputusan terbaru. Berkas tetap dikirim melalui percakapan pemesanan dan dimasukkan admin lewat editor. Hanya admin yang ditugaskan dapat mencatat keputusan eksternal pelanggan dengan konfirmasi eksplisit. Teks terenkripsi, pencatat, waktu, pemilik dan versi tercatat. Bahan baru, revisi dan perubahan konten membatalkan persetujuan. Publikasi tetap tindakan terpisah.
+
+**11.5:** Tes HTTP SQLite sintetis kedua layanan mencakup akses, pengisian, persetujuan, publikasi, distribusi, pergantian Elegant White ke Minang Premium oleh admin, draf dan penerbitan ulang. Data pasangan, tamu, tautan, RSVP, ucapan dan kunjungan tetap sama. Permintaan perubahan tema disampaikan melalui percakapan pemesanan. Notifikasi disimulasikan dan URL WhatsApp diperiksa tanpa pengiriman nyata.
+
+Regresi PHP 151/151 (2.686 asersi), termasuk tiga tes verifikasi email setelah penambahan state `unverified()` pada factory. Node 24/24, build Vite, kompilasi Blade dan `git diff --check` lulus. Edge sintetis: 44 halaman pada 360 dan 1440 piksel dalam dua mode (176 kombinasi), tanpa luapan horizontal, termasuk kontrol konfirmasi admin.
 
 ## Phase 12: Variasi warna
 
 **Hasil:** Dua template menyediakan delapan pilihan visual tanpa menggandakan folder template.
 
-- [ ] **12.1** Audit penggunaan variabel CSS.
-- [ ] **12.2** Tentukan cara menyimpan variasi warna per template dan pilihan per undangan.
-- [ ] **12.3** Buat variasi Minang Premium: Maroon Gold, Emerald Gold, Navy Gold, Black Gold.
-- [ ] **12.4** Buat variasi Elegant White: Ivory Champagne, White Silver, Cream Brown, White Sage.
-- [ ] **12.5** Batasi pilihan varian pada tema yang ditetapkan. Buat Sendiri mengikuti izin paket, Terima Beres melalui admin.
-- [ ] **12.6** Tampilkan perubahan warna dalam pratinjau langsung.
-- [ ] **12.7** Uji keterbacaan, izin penyimpanan, dan warna bawaan jika varian tidak cocok setelah admin mengganti tema.
+**Status:** 13/13 selesai (12.1–12.13), termasuk enam task tambahan untuk pemilihan warna sebelum pemesanan.
+
+- [x] **12.1** Audit penggunaan variabel CSS.
+- [x] **12.2** Tentukan cara menyimpan variasi warna per template dan pilihan per undangan.
+- [x] **12.3** Buat variasi Minang Premium: Maroon Gold, Emerald Gold, Navy Gold, Black Gold.
+- [x] **12.4** Buat variasi Elegant White: Ivory Champagne, White Silver, Cream Brown, White Sage.
+- [x] **12.5** Batasi pilihan varian pada tema yang ditetapkan. Buat Sendiri mengikuti izin paket, Terima Beres melalui admin.
+- [x] **12.6** Tampilkan perubahan warna dalam pratinjau langsung.
+- [x] **12.7** Uji keterbacaan, izin penyimpanan, dan warna bawaan jika varian tidak cocok setelah admin mengganti tema.
+
+**12.1–12.4:** Minang memakai warna tetap pada songket, gradasi, lapisan foto, navigasi dan latar bagian. Elegant White sudah memakai variabel untuk kertas, teks dan kontrol. CSS masing-masing template kini memakai `data-variant`, dengan prioritas palet valid, variabel tema terfilter (`Theme::css_variables`), lalu nilai desain. `config/invitation-colors.php` membatasi pilihan per slug; entri pertama (Maroon Gold atau Ivory Champagne) berlaku untuk undangan tanpa pilihan atau dengan nilai tidak cocok. Pilihan disimpan per undangan di `settings.color_variant` (grup `design`), tanpa migrasi atau duplikasi template.
+
+**12.5–12.6:** Asumsi izin Buat Sendiri: pemilik Premium dapat memilih, Gratis memakai bawaan. Terima Beres melalui admin yang ditugaskan atau super admin. Server memeriksa ulang akses, batas pesanan dan varian dalam transaksi. Pergantian tema atau layanan dan penurunan ke Gratis untuk Buat Sendiri membersihkan pilihan. Perubahan tampilan membatalkan persetujuan dan mengembalikan undangan ke draf. Pratinjau dan simpan warna yang sama tidak mengubah publikasi. Radio memperbarui iframe tanpa muat ulang; parameter `variant` hanya berlaku di pratinjau privat yang berizin. Mode UI tetap terpisah.
+
+**12.7:** PHPUnit 154/154 (2.803 asersi) termasuk izin, isolasi, batas pesanan, perubahan paket, pergantian tema, persetujuan dan tautan tamu. Node 25/25, lint PHP, Blade, build Vite dan Impeccable `[]` lulus. Edge Headless: 3 editor × 4 warna × 2 lebar (360/1440) × 2 mode = 48/48. Keyboard, fokus, dialog ponsel/desktop, tombol simpan, warna aktual, tanpa muat ulang atau luapan halaman; kembali ke warna awal membersihkan status perubahan pada 12/12 skenario. Kontras minimum sampel render: form terang 5,58:1, gelap 7,00:1, sampul Minang 6,59:1 dan Elegant White 6,33:1. HTML sintetis tanpa foto dan font eksternal; pengujian warna lapisan foto dan placeholder melalui perhitungan terpisah, bukan audit semua foto atau perangkat fisik. Penulisan diuji lewat HTTP Laravel dengan SQLite memori.
+
+### 12.8–12.13: Warna di katalog dan pemesanan
+
+- [x] **12.8** Tampilkan empat pilihan warna bernama pada setiap kartu katalog.
+- [x] **12.9** Ganti gambar sampul kartu sesuai warna pilihan.
+- [x] **12.10** Izinkan pengunjung mengganti warna langsung di demo tanpa login.
+- [x] **12.11** Pertahankan pilihan sampai halaman layanan, ringkasan dan pesan WhatsApp.
+- [x] **12.12** Tambahkan pilihan warna awal pada pembuatan pesanan admin.
+- [x] **12.13** Uji alur katalog sampai undangan diterbitkan.
+
+**12.8–12.10:** Kontrol radio dengan nama, indikator pilihan dan target 44 piksel memperbarui sampul, tautan dan warna demo tanpa memuat ulang halaman. Enam WebP 800 × 1000 dibuat dengan penyesuaian warna selektif dari sampul asli. Dua `preview.webp` bawaan tetap utuh. Demo menggunakan palet CSS template dan tidak mengubah undangan pelanggan.
+
+**12.11–12.12:** Parameter `variant` diperiksa terhadap daftar tema saat membuka demo, memilih layanan dan membentuk pesan. Filter katalog tetap dibawa. Harga dan nomor WhatsApp diperiksa ulang; bila belum tersedia, nama warna tetap tercantum dalam draf yang dapat disalin. Admin mencocokkan warna secara manual saat membuat pesanan. Buat Sendiri Gratis hanya menerima bawaan, Premium dan Terima Beres dapat memilih keempat warna. Server menolak varian lintas tema dan perubahan melalui form edit pesanan. Setelah pembuatan, aturan editor 12.5 berlaku.
+
+**12.13:** PHPUnit 156/156 (2.997 asersi) mencakup delapan warna × dua layanan, isi URL WhatsApp, penolakan input tidak valid, pembuatan draf, penerbitan dan tampilan tamu. Node 25/25, lint PHP, sintaks JS, kompilasi Blade, build Vite dan Impeccable `[]` lulus. Edge Headless: katalog, dua demo, layanan dan form admin pada 360/1440 piksel dalam mode terang/gelap (20 kombinasi), termasuk navigasi keyboard, kesesuaian gambar dan tautan serta batas paket, tanpa luapan horizontal. HTML sintetis dengan aset lokal; penulisan melalui tes HTTP SQLite memori, tanpa pengiriman WhatsApp atau uji perangkat fisik.
 
 ## Phase 13: Penambahan template
 

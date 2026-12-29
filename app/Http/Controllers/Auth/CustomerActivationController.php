@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Models\Invitation;
 use App\Notifications\CustomerActivation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,30 +23,50 @@ class CustomerActivationController extends Controller
         $customer = User::where('email', $email)->where('role', 'customer')
             ->where('is_active', false)->whereNull('email_verified_at')->first();
 
-        // Until assignments exist, ordinary admins may only invite customers created in this session.
-        if (! $customer || (! $admin->isSuperAdmin() &&
-            $request->session()->get("pending_customers.{$admin->id}.{$customer->id}") !== $email)) {
-            return back()->withErrors(['activation_email' => 'Akun tidak tersedia untuk aktivasi. Hubungi super admin.']);
+        $order = $customer?->invitations()->accessibleTo($admin)->latest('id')->get()
+            ->first(fn (Invitation $order) => $order->readyForAccess());
+        if (! $order) {
+            return back()->withErrors(['activation_email' => 'Akun tidak tersedia atau pesanan belum siap untuk aktivasi.']);
         }
 
-        $minutes = config('auth.passwords.users.expire');
-        $url = URL::temporarySignedRoute('customer.activate', now()->addMinutes($minutes), [
-            'customer' => $customer, 'token' => Password::createToken($customer),
-        ]);
+        return $this->deliver($order);
+    }
+
+    public function sendAccess(Request $request, Invitation $invitation)
+    {
+        abort_unless(Invitation::accessibleTo($request->user())->whereKey($invitation)->exists(), 403);
+        if (! $invitation->readyForAccess()) {
+            return back()->withErrors(['access' => 'Periksa layanan, tema, paket, pembayaran, masa aktif dan kuota sebelum mengirim akses.']);
+        }
+
+        return $this->deliver($invitation);
+    }
+
+    private function deliver(Invitation $order)
+    {
+        $customer = $order->user;
+        if (! $customer->isActive() && $customer->email_verified_at) {
+            return back()->withErrors(['access' => 'Akun pelanggan dinonaktifkan. Hubungi super admin.']);
+        }
+        $minutes = $customer->isActive() ? null : config('auth.passwords.users.expire');
+        $url = $customer->isActive() ? route('workspace.show', $order)
+            : URL::temporarySignedRoute('customer.activate', now()->addMinutes($minutes), [
+                'customer' => $customer, 'token' => Password::createToken($customer), 'order' => $order->id,
+            ]);
         try {
-            $customer->notify(new CustomerActivation($url, $minutes));
+            $customer->notify(new CustomerActivation($url, $minutes, $order->service_type));
         } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
             report($e);
             return back()->withInput()->withErrors(['activation_email' => 'Email gagal dikirim. Periksa layanan email lalu coba lagi.']);
         }
 
-        return back()->with('success', 'Tautan aktivasi diteruskan ke layanan email.')->with('activation_email', $email);
+        return back()->with('success', 'Tautan akses diteruskan ke layanan email.')->with('activation_email', $customer->email);
     }
 
     public function activate(Request $request, User $customer, string $token)
     {
         if (! $customer->isCustomer() || $customer->isActive() || $customer->email_verified_at ||
-            ! Password::tokenExists($customer, $token)) {
+            ! Password::tokenExists($customer, $token) || ! $customer->invitations()->find($request->integer('order'))?->readyForAccess()) {
             return redirect()->route('login')->with('status', 'Tautan tidak berlaku. Hubungi admin untuk meminta tautan baru.');
         }
 
@@ -59,6 +80,7 @@ class CustomerActivationController extends Controller
             $account = User::whereKey($customer)->where('role', 'customer')->where('is_active', false)
                 ->whereNull('email_verified_at')->lockForUpdate()->first();
             abort_unless($account && Password::tokenExists($account, $token), 403);
+            abort_unless($account->invitations()->lockForUpdate()->find($request->integer('order'))?->readyForAccess(), 403);
             $account->forceFill(['password' => $request->password, 'is_active' => true,
                 'email_verified_at' => now(), 'remember_token' => Str::random(60)])->save();
             Password::deleteToken($account);

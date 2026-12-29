@@ -1,5 +1,6 @@
-<aside class="mx-auto max-w-lg px-6 py-6 text-center text-base" aria-label="{{ $mode === 'demo' ? 'Demo undangan' : 'Pratinjau pribadi' }}">
+<aside @if($mode === 'demo') data-demo-links @endif class="mx-auto max-w-lg px-6 py-6 text-center text-base" aria-label="{{ $mode === 'demo' ? 'Demo undangan' : 'Pratinjau pribadi' }}">
     @if ($mode === 'demo')
+        <p class="mb-2 text-sm leading-relaxed">Kami bisa menambahkan lagu pilihan Anda ke undangan. Sampaikan judul lagu dan nama penyanyi kepada admin saat memesan lewat WhatsApp.</p>
         <details>
             <summary class="cursor-pointer py-3 font-semibold underline underline-offset-4">Pilih layanan untuk tema ini</summary>
             @foreach (config('catalog.services') as $value => [$label, $description])

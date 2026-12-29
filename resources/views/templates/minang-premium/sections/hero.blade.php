@@ -3,12 +3,12 @@
         @if($coverImage)
             <img src="{{ $coverImage }}" alt="" class="w-full h-full object-cover">
         @endif
-        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(8,4,0,0.75) 60%, rgba(0,0,0,0.9) 100%);"></div>
+        <div class="absolute inset-0 hero-shade"></div>
     </div>
 
     <div class="relative z-10 text-center px-6 w-full max-w-xl mx-auto">
         <div class="glass-card rounded-2xl px-6 py-4 mb-8 mx-auto max-w-sm">
-            <p class="text-sm mb-1 leading-relaxed italic font-playfair" style="color: var(--color-primary); opacity: 0.8;">
+            <p class="text-sm mb-1 leading-relaxed italic font-playfair gold-text">
                 @if(filled($couple?->quote))
                     {{ $couple->quote }}
                 @else

@@ -17,7 +17,7 @@ class CatalogController extends Controller
 
     private function availableDesigns(): \Illuminate\Support\Collection
     {
-        return Theme::active()->orderBy('order')->orderBy('name')->get(['name', 'slug'])
+        return Theme::active()->orderBy('order')->orderBy('name')->get(['name', 'slug', 'settings'])
             ->filter(fn ($theme) => $this->templates->resolve($theme->slug, allowLegacy: false))
             ->map(fn ($theme) => $this->design($theme));
     }
@@ -72,19 +72,32 @@ class CatalogController extends Controller
         return $filters;
     }
 
+    public static function variantQuery(string $slug, bool $strict = true): array
+    {
+        $variant = request()->query('variant');
+        if (is_string($variant) && isset(config('invitation-colors')[$slug][$variant])) {
+            return ['variant' => $variant];
+        }
+        abort_if($strict && $variant !== null, 404);
+
+        return [];
+    }
+
     private function design(Theme $theme): array
     {
         $options = config('catalog.themes.'.$theme->slug, []);
         return [
             'name' => $theme->name, 'slug' => $theme->slug, 'prices' => $theme->catalogPrices(),
             'category' => $options['category'] ?? null,
+            'colors' => config('invitation-colors')[$theme->slug] ?? [],
+            'variantQuery' => self::variantQuery($theme->slug, strict: false),
         ];
     }
 
     public function services(Request $request, string $slug): Response|RedirectResponse
     {
         try {
-            $theme = Theme::active()->where('slug', $slug)->first(['name', 'slug']);
+            $theme = Theme::active()->where('slug', $slug)->first(['name', 'slug', 'settings']);
         } catch (QueryException $error) {
             report($error);
             return $this->failure(503);
@@ -94,7 +107,9 @@ class CatalogController extends Controller
         }
 
         $design = $this->design($theme);
-        $filters = self::filters($request);
+        $filters = self::filters($request) + self::variantQuery($slug);
+        $variant = $filters['variant'] ?? array_key_first($design['colors']);
+        $color = $design['colors'][$variant][0] ?? null;
         $services = config('catalog.services');
         $selected = $request->query()['service_type'] ?? null;
         abort_if($selected !== null && (!is_string($selected) || !isset($services[$selected])), 404);
@@ -105,6 +120,9 @@ class CatalogController extends Controller
             $ready = $price && preg_match('/^[1-9][0-9]{7,14}$/D', (string) $number);
             $intent = $ready ? 'memesan' : 'menanyakan ketersediaan';
             $draft = "Halo Admin, saya ingin $intent tema {$theme->name} (kode: $slug).\nLayanan: {$services[$selected][0]}";
+            if ($color) {
+                $draft .= "\nWarna: $color";
+            }
             $draft .= $price ? "\nHarga: $price" : "\nMohon informasi harga.";
             if ($ready) {
                 if ($request->routeIs('catalog.order') && ($request->query()['price'] ?? null) === $price) {
@@ -114,7 +132,7 @@ class CatalogController extends Controller
                 $order = route('catalog.order', ['slug' => $slug, 'service_type' => $selected, 'price' => $price] + $filters);
             }
         }
-        return response()->view('front.catalog.services', compact('design', 'filters', 'services', 'selected', 'draft', 'order'))
+        return response()->view('front.catalog.services', compact('design', 'filters', 'services', 'selected', 'draft', 'order', 'variant', 'color'))
             ->header('Cache-Control', 'private, no-store');
     }
 

@@ -36,6 +36,127 @@ class InvitationWorkspaceTest extends TestCase
         ]);
     }
 
+    public function test_colors_are_scoped_to_the_order_and_preview_does_not_publish_or_save(): void
+    {
+        $owner = User::factory()->create(['role' => 'customer']);
+        $manager = User::factory()->create();
+        $other = $this->invitation($owner, 'self_service', $manager);
+        $this->actingAs($owner);
+        foreach ([
+            'elegant-white' => ['ivory-champagne', 'white-silver', 'cream-brown', 'white-sage'],
+            'minang-premium' => ['maroon-gold', 'emerald-gold', 'navy-gold', 'black-gold'],
+        ] as $slug => $variants) {
+            $order = $this->invitation($owner, 'self_service', $manager);
+            $theme = Theme::firstOrCreate(['slug' => $slug], ['name' => $slug, 'is_active' => true]);
+            $theme->update(['primary_color' => '#123456', 'font_family' => 'Invalid; color: pink']);
+            $order->update(['theme_id' => $theme->id]);
+            Setting::setValue($order->id, 'design_package', 'premium', 'order');
+            $url = route('workspace.color', $order);
+            $preview = route('invitations.preview', $order);
+            $editor = route('workspace.editor', $order).'?section=colors';
+            $this->get($editor)->assertOk()->assertSee('Warna undangan')->assertSee($url);
+            $this->assertSame($variants, array_keys($order->colorOptions()));
+            $this->assertSame($variants[0], $order->colorVariant());
+            $invalid = $slug === 'elegant-white' ? 'navy-gold' : 'white-sage';
+            $this->from($editor)->put($url, ['variant' => $invalid, 'theme_id' => $theme->id])
+                ->assertSessionHasErrors(['variant', 'theme_id']);
+            $this->get($preview.'?variant='.$invalid)->assertSee('data-variant="'.$variants[0].'"', false)
+                ->assertSee('--primary-color: #123456;', false)->assertDontSee('Invalid; color: pink');
+            foreach ($variants as $variant) {
+                $before = $order->fresh()->colorVariant();
+                $this->get($preview.'?variant='.$variant)->assertOk()->assertSee('data-variant="'.$variant.'"', false);
+                $this->assertSame($before, $order->fresh()->colorVariant());
+                $this->from($editor)->put($url, compact('variant'))->assertRedirect($editor)->assertSessionHas('success');
+                $this->get($preview)->assertSee('data-variant="'.$variant.'"', false);
+            }
+            Setting::setValue($order->id, 'color_variant', $invalid, 'design');
+            $this->assertSame($variants[0], $order->fresh()->colorVariant());
+        }
+        $this->assertNull(Setting::getValue($other->id, 'color_variant'));
+    }
+
+    public function test_only_an_authorized_manager_can_recolor_assisted_orders_and_only_changes_reset_approval(): void
+    {
+        $owner = User::factory()->create(['role' => 'customer']);
+        $manager = User::factory()->create();
+        $order = $this->invitation($owner, 'full_service', $manager);
+        $order->update(['published_at' => now()]);
+        $revision = $order->revision();
+        Setting::setValue($order->id, 'publication_approval', ['owner' => $owner->id, 'revision' => $revision]);
+        $url = route('workspace.color', $order);
+        $color = ['variant' => 'white-sage'];
+        $this->actingAs(User::factory()->create())->put($url, $color)->assertForbidden();
+        $this->actingAs($owner)->put($url, $color)->assertForbidden();
+        $this->get(route('invitations.preview', $order).'?variant=white-sage')->assertSee('data-variant="ivory-champagne"', false);
+        $this->actingAs($manager)->put($url, ['variant' => 'ivory-champagne'])->assertSessionHas('success');
+        $this->assertNotNull($order->refresh()->published_at);
+        $this->assertTrue($order->hasOwnerApproval());
+        $this->put($url, $color)->assertSessionHas('success');
+        $this->assertNull($order->refresh()->published_at);
+        $this->assertFalse($order->hasOwnerApproval());
+        $this->assertNotSame($revision, $order->revision());
+        $revision = $order->revision();
+        $order->update(['published_at' => now()]);
+        $this->put($url, $color)->assertSessionHas('success');
+        $this->assertSame($revision, $order->revision());
+        $this->assertNotNull($order->refresh()->published_at);
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))->put($url, ['variant' => 'white-silver'])->assertSessionHas('success');
+        $this->assertSame('white-silver', $order->fresh()->colorVariant());
+    }
+
+    public function test_self_service_requires_premium_owner_and_valid_order_and_resets_on_downgrade(): void
+    {
+        $owner = User::factory()->create(['role' => 'customer']);
+        $manager = User::factory()->create();
+        $order = $this->invitation($owner, 'self_service', $manager);
+        $url = route('workspace.color', $order);
+        $color = ['variant' => 'cream-brown'];
+        $this->actingAs($owner)->get(route('workspace.editor', $order))->assertOk()->assertDontSee($url);
+        $this->put($url, $color)->assertForbidden();
+        Setting::setValue($order->id, 'design_package', 'premium', 'order');
+        $this->actingAs($manager)->put($url, $color)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'customer']))->put($url, $color)->assertForbidden();
+        $this->actingAs($owner);
+        foreach (['is_paid' => false, 'is_active' => false, 'expired_at' => now()->subDay(), 'max_guests' => 0] as $field => $value) {
+            $previous = $order->$field;
+            $order->update([$field => $value]);
+            $this->put($url, $color)->assertForbidden();
+            $order->update([$field => $previous]);
+        }
+        $this->put($url, $color)->assertSessionHas('success');
+        $order->update(['published_at' => now()]);
+        $this->actingAs($manager)->put(route('admin.invitations.update', $order), [
+            'title' => $order->title, 'theme_id' => $order->theme_id, 'design_package' => 'free',
+        ])->assertSessionHasNoErrors();
+        $this->assertNull($order->refresh()->published_at);
+        $this->assertNull(Setting::getValue($order->id, 'color_variant'));
+        $this->assertSame('ivory-champagne', $order->colorVariant());
+    }
+
+    public function test_assisted_decisions_require_assigned_admin_and_current_customer_confirmation(): void
+    {
+        $owner = User::factory()->create(['role' => 'customer', 'is_active' => false]);
+        $manager = User::factory()->create();
+        $order = $this->invitation($owner, 'full_service', $manager);
+        $url = route('workspace.service-notes', $order);
+        $data = ['revision' => $order->revision(), 'kind' => 'approval', 'note' => 'Setuju melalui WhatsApp'];
+        $this->actingAs(User::factory()->create())->post($url, $data)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))->post($url, $data)->assertForbidden();
+        $this->actingAs($manager)->post($url, $data)->assertSessionHasErrors('confirmed');
+        $data['confirmed'] = '1';
+        $this->post($url, $data)->assertSessionHasNoErrors();
+        $this->assertTrue($order->hasOwnerApproval());
+        $this->post($url, ['kind' => 'revision', 'note' => 'Ubah jadwal'] + $data)->assertSessionHasNoErrors();
+        $this->assertFalse($order->hasOwnerApproval());
+        $this->post($url, $data)->assertStatus(409);
+        $this->get(route('workspace.show', $order))->assertOk()->assertSee('Ubah jadwal')->assertSee($data['note']);
+        $this->assertStringNotContainsString('WhatsApp', $order->settings()->where('group', 'service_notes')->first()->getRawOriginal('value'));
+        $this->post($url, ['revision' => $order->revision()] + $data)->assertSessionHasNoErrors();
+        $this->post(route('invitations.publish', $order))->assertSessionHas('success');
+        $this->post($url, $data)->assertForbidden();
+        $this->assertFalse($owner->fresh()->isActive());
+    }
+
     public function test_dashboard_lists_all_owned_invitations_with_individual_workspace_links(): void
     {
         $this->freezeTime();

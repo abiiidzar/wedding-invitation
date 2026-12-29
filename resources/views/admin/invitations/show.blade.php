@@ -10,6 +10,9 @@
     if ($canEdit) {
         $sections += ['couple' => 'Data Mempelai', 'events' => 'Rangkaian Acara', 'stories' => 'Cerita Cinta',
             'gifts' => 'Hadiah', 'galleries' => 'Galeri Foto', 'musics' => 'Musik'];
+        if ($invitation->canChooseColor(auth()->user())) {
+            $sections['colors'] = 'Warna undangan';
+        }
     }
     $saved = session('editor.'.$invitation->id);
     $active = $saved['section'] ?? request()->query('section');
@@ -17,13 +20,26 @@
     $field = 'block mt-1 w-full min-w-0 rounded-xl border border-white/30 bg-[#171117] px-3 py-3 text-sm text-white focus:border-[#D4AF37]';
     $primary = 'panel-primary px-5 py-3 font-semibold';
 @endphp
-<div class="space-y-5 text-sm [overflow-wrap:anywhere]" x-data="invitationEditor('{{ $active }}')"
+<div class="space-y-5 text-sm [overflow-wrap:anywhere]" x-data="invitationEditor('{{ $active }}'@if(isset($sections['colors'])), @js($invitation->colorVariant())@endif)"
      @input="mark($event)" @change="mark($event)" @submit="saving($event)"
      @beforeunload.window="if (dirty.length) { $event.preventDefault(); $event.returnValue = true }">
     @unless($workspaceEditor)
         <h2 class="font-playfair text-2xl">{{ $invitation->title }}</h2>
         <p>Slug: {{ $invitation->slug }} · <a class="underline" href="{{ route('workspace.show', $invitation) }}">Ruang kerja</a></p>
         <x-workspace.form-errors />
+        @if($invitation->service_type && $invitation->user?->isCustomer())
+            @if(!$invitation->readyForAccess())
+                <p>Pengiriman akses terkunci. Periksa status aktif, tema, paket, pembayaran, masa berlaku dan kuota.</p>
+            @elseif(!$invitation->user->isActive() && $invitation->user->email_verified_at)
+                <p>Akun dinonaktifkan. Hubungi super admin.</p>
+            @else
+                <form method="POST" action="{{ route('admin.invitations.access', $invitation) }}" class="flex flex-wrap items-center gap-3">
+                    @csrf
+                    <x-workspace.button variant="secondary">{{ $invitation->user->isActive() ? 'Kirim tautan ruang kerja' : 'Kirim tautan aktivasi' }}</x-workspace.button>
+                    <span>{{ $invitation->user->email }}</span>
+                </form>
+            @endif
+        @endif
     @endunless
     @if($invitation->service_type === 'self_service')
         <p>Buat Sendiri: pelanggan mengedit dan menerbitkan undangan. Template, layanan, pembayaran, kuota dan masa aktif dikelola oleh admin.</p>
@@ -54,7 +70,7 @@
                         :aria-current="tab === '{{ $key }}' ? 'page' : null" :class="tab === '{{ $key }}' && 'text-[#D4AF37] bg-white/10'"
                         @click="choose('{{ $key }}')">{{ $label }}</button>
             @endforeach
-            <a class="inline-block py-3 text-[#D4AF37] underline" href="{{ $previewUrl }}" target="_blank" rel="noopener">Pratinjau layar penuh</a>
+            <a class="inline-block py-3 text-[#D4AF37] underline" href="{{ $previewUrl }}" :href="variant ? '{{ $previewUrl }}?variant=' + variant : '{{ $previewUrl }}'" target="_blank" rel="noopener">Pratinjau layar penuh</a>
             <button class="block py-3 text-left" @click="visible = true; $refs.sizes.showModal()">Ponsel / desktop</button>
             <p role="status" x-show="dirty.length" style="display:none">Ada perubahan belum disimpan.</p>
         </nav>
@@ -78,11 +94,23 @@
     </div>
 </div>
 <script>
-function invitationEditor(tab) {
+function invitationEditor(tab, variant) {
     return {
-        tab, dirty: [], visible: false,
+        tab, variant, dirty: [], visible: false,
+        paint(frame) {
+            const root = frame.contentDocument?.documentElement
+            if (this.variant && root?.hasAttribute('data-variant')) root.dataset.variant = this.variant
+        },
+        changeColor(value) {
+            this.variant = value
+            this.$root.querySelectorAll('iframe[data-preview]').forEach(frame => this.paint(frame))
+        },
         mark(event) {
             const form = event.target.form
+            if (event.target.name === 'variant' && event.target.defaultChecked) {
+                this.dirty = this.dirty.filter(item => item !== form)
+                return
+            }
             if (form && !this.dirty.includes(form)) this.dirty.push(form)
         },
         choose(next) {

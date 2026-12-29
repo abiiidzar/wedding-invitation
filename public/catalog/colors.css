@@ -1,0 +1,39 @@
+[data-color-picker] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 .5rem;
+    font: 500 .925rem/1.5 system-ui, sans-serif;
+    margin-bottom: .75rem;
+}
+body > [data-color-picker] {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--background-color);
+    color: var(--ink, var(--cream));
+    justify-content: center;
+    margin: 0;
+    padding: .25rem .5rem;
+}
+[data-color-picker] > div { display: flex; }
+[data-color-picker] label { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+[data-color-picker] input[type=radio] {
+    appearance: none;
+    min-height: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid #958676;
+    background: linear-gradient(135deg, var(--swatch) 64%, var(--detail) 64%);
+    cursor: pointer;
+    box-shadow: none;
+}
+[data-color-picker] input[type=radio]:checked { outline: 2px solid var(--bronze, var(--primary-color)); outline-offset: 3px; }
+[data-color-picker] label:has(:focus-visible) { outline: 2px solid var(--deep-bronze, var(--primary-color)); outline-offset: -1px; }
+@media (forced-colors: active) {
+    [data-color-picker] input[type=radio] { appearance: auto; }
+}

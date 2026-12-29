@@ -16,6 +16,35 @@ class CustomerActivationTest extends TestCase
 
     private const PASSWORD = ['password' => 'new-password', 'password_confirmation' => 'new-password'];
 
+    private function readyOrder(User $customer, ?User $admin = null): \App\Models\Invitation
+    {
+        return $customer->invitations()->create([
+            'theme_id' => \App\Models\Theme::create(['name' => 'Elegant White', 'slug' => 'elegant-white'])->id,
+            'title' => 'Pesanan uji', 'service_type' => 'self_service', 'managed_by' => $admin?->id,
+            'is_active' => true, 'is_paid' => true, 'max_guests' => 10,
+        ]);
+    }
+
+    public function test_access_is_order_scoped_and_payment_is_rechecked_at_activation(): void
+    {
+        Notification::fake();
+        $admin = User::factory()->create();
+        $customer = User::factory()->unverified()->create(['role' => 'customer', 'is_active' => false]);
+        $order = $this->readyOrder($customer, $admin);
+        $url = route('admin.invitations.access', $order);
+        $this->actingAs(User::factory()->create())->post($url)->assertForbidden();
+        $order->update(['is_paid' => false]);
+        $this->actingAs($admin)->post($url)->assertSessionHasErrors('access');
+        Notification::assertNothingSent();
+        $order->update(['is_paid' => true]);
+        $this->post($url)->assertSessionHas('success');
+        $link = Notification::sent($customer, CustomerActivation::class)->first()->toMail($customer)->actionUrl;
+        $this->post('/logout');
+        $order->update(['is_paid' => false]);
+        $this->post($link, self::PASSWORD)->assertRedirect(route('login'));
+        $this->assertFalse($customer->fresh()->isActive());
+    }
+
     public function test_deactivation_blocks_existing_reset_links_and_login(): void
     {
         Notification::fake();
@@ -36,6 +65,8 @@ class CustomerActivationTest extends TestCase
         $email = 'new@example.test';
         $this->actingAs(User::factory()->create())->post('/admin/customers', ['name' => 'Uji', 'email' => $email]);
         $customer = User::whereEmail($email)->firstOrFail();
+        $this->post('/admin/customers/activation', ['activation_email' => $email])->assertSessionHasErrors('activation_email');
+        $this->readyOrder($customer, auth()->user());
         Notification::assertNothingSent();
         $this->post('/admin/customers/activation', ['activation_email' => $email])->assertSessionHas('success');
         $link = Notification::sent($customer, CustomerActivation::class)->first()->toMail($customer)->actionUrl;
@@ -64,8 +95,9 @@ class CustomerActivationTest extends TestCase
     public function test_scope_replacement_expiration_and_suspended_accounts(): void
     {
         Notification::fake();
-        $customer = User::factory()->create(['role' => 'customer', 'is_active' => false, 'email_verified_at' => null]);
+        $customer = User::factory()->unverified()->create(['role' => 'customer', 'is_active' => false]);
         $data = ['activation_email' => $customer->email];
+        $this->readyOrder($customer);
         $this->actingAs(User::factory()->create())->post('/admin/customers/activation', $data)->assertSessionHasErrors('activation_email');
         Notification::assertNothingSent();
         $this->actingAs(User::factory()->create(['role' => 'super_admin']));

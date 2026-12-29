@@ -5,7 +5,13 @@
     <h1>Pilih layanan</h1>
     <div class="chosen">
         <div class="cover">@include('front.catalog.image')</div>
-        <div><h2>{{ $design['name'] }}</h2>Kode: {{ $design['slug'] }}</div>
+        <div>
+            <h2>{{ $design['name'] }}</h2>Kode: {{ $design['slug'] }}
+            @if($color)
+                <div>Warna: <strong>{{ $color }}</strong></div>
+                <a href="{{ route('demo.show', [$design['slug']] + $filters) }}">Lihat demo dan ubah warna</a>
+            @endif
+        </div>
     </div>
     <form action="{{ route('catalog.services', $design['slug']) }}#ringkasan" method="get">
         @foreach ($filters as $key => $value)
@@ -17,7 +23,11 @@
                 @foreach ($services as $key => [$label, $description])
                     <label class="option">
                         <input type="radio" required name="service_type" value="{{ $key }}" @checked($selected === $key)>
-                        <span><strong>{{ $label }}</strong>{{ $description }}<b>{{ $design['prices'][$key] ?? 'Harga belum tersedia' }}</b></span>
+                        <span><strong>{{ $label }}</strong>{{ $description }}
+                            @if($key === 'self_service' && $variant !== array_key_first($design['colors']))
+                                Warna {{ $color }} memerlukan paket Premium.
+                            @endif
+                            <b>{{ $design['prices'][$key] ?? 'Harga belum tersedia' }}</b></span>
                     </label>
                 @endforeach
             </div>
@@ -29,7 +39,7 @@
         <section id="ringkasan" tabindex="-1" data-service="{{ $selected }}">
             <h2>Ringkasan pilihan</h2>
             <p>{{ $design['name'] }} ({{ $design['slug'] }}) / {{ $services[$selected][0] }} / {{ $design['prices'][$selected] ?? 'Harga belum tersedia' }}</p>
-            <label>Draf pesan<textarea readonly rows="4">{{ $draft }}</textarea></label>
+            <label>Draf pesan<textarea readonly rows="5">{{ $draft }}</textarea></label>
             @if ($order)
                 <p>Pesan Tema membuka WhatsApp. Kirim pesan sendiri, lalu tunggu konfirmasi pesanan dan pembayaran dari admin.</p>
                 <a class="button" href="{{ $order }}">Pesan Tema</a>

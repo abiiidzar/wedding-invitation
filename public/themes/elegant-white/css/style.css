@@ -1,6 +1,44 @@
 html:has(.elegant-white) {
     scroll-behavior: auto;
-    scrollbar-color: #75532e #faf8f4;
+    scrollbar-color: var(--primary-color, #75532e) var(--background-color, #faf8f4);
+}
+
+:root[data-variant="ivory-champagne"] {
+    --background-color: #faf8f4;
+    --primary-color: #75532e;
+    --secondary-color: #282621;
+    --accent-color: #553919;
+}
+
+:root[data-variant="white-silver"] {
+    --background-color: #f1f4f8;
+    --primary-color: #495b70;
+    --secondary-color: #202934;
+    --accent-color: #2b3c51;
+    --muted-ink: #536171;
+    --line-color: #c8d1dd;
+    --control-color: #768290;
+}
+
+:root[data-variant="cream-brown"] {
+    --background-color: #f4e6d4;
+    --primary-color: #743f26;
+    --secondary-color: #39251b;
+    --accent-color: #512916;
+    --muted-ink: #6c5649;
+    --line-color: #d6bca1;
+    --control-color: #8c715e;
+    --sheet-color: #fffaf1;
+}
+
+:root[data-variant="white-sage"] {
+    --background-color: #edf3eb;
+    --primary-color: #3d614b;
+    --secondary-color: #1e3027;
+    --accent-color: #284534;
+    --muted-ink: #526357;
+    --line-color: #c2d2c3;
+    --control-color: #718576;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -23,22 +61,27 @@ html:has(.elegant-white) {
 }
 
 .elegant-white {
-    --sheet: #fff;
-    --paper: #faf8f4;
-    --ink: #282621;
-    --secondary: #635e57;
-    --bronze: #75532e;
-    --bronze-dark: #553919;
+    --sheet: var(--sheet-color, #fff);
+    --paper: var(--background-color, #faf8f4);
+    --ink: var(--secondary-color, #282621);
+    --secondary: var(--muted-ink, #635e57);
+    --bronze: var(--primary-color, #75532e);
+    --bronze-dark: var(--accent-color, #553919);
     --success: #345e4a;
     --error: #933f38;
-    --control: #887f74;
-    --rule: #d9d1c5;
+    --control: var(--control-color, #887f74);
+    --rule: var(--line-color, #d9d1c5);
     margin: 0;
     background: var(--paper);
     color: var(--ink);
     font: 400 1rem/1.6 'Poppins', system-ui, sans-serif;
     overflow-wrap: anywhere;
     caret-color: var(--bronze);
+}
+
+.elegant-white :is(input, textarea)::placeholder {
+    color: var(--secondary);
+    opacity: 1;
 }
 
 .elegant-white ::selection {

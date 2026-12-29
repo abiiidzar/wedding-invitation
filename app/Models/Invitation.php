@@ -84,10 +84,59 @@ class Invitation extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function designPackage(): string
+    {
+        // Existing orders retain the rights of their previously assigned design.
+        $default = $this->theme?->is_premium ? 'premium' : 'free';
+
+        return $this->relationLoaded('settings')
+            ? ($this->settings->firstWhere('key', 'design_package')?->value ?? $default)
+            : Setting::getValue($this->id, 'design_package', $default);
+    }
+
+    public function allowsDesign(): bool
+    {
+        return $this->theme?->is_active && (! $this->theme->is_premium || $this->designPackage() === 'premium');
+    }
+
+    public function colorOptions(): array
+    {
+        return config('invitation-colors')[$this->theme?->slug] ?? [];
+    }
+
+    public function colorVariant(): ?string
+    {
+        $options = $this->colorOptions();
+        if (! $options) {
+            return null;
+        }
+
+        $choice = $this->settings->firstWhere('key', 'color_variant')?->value;
+        if ($this->service_type === 'self_service' && $this->designPackage() !== 'premium') {
+            return array_key_first($options);
+        }
+
+        return is_string($choice) && isset($options[$choice]) ? $choice : array_key_first($options);
+    }
+
+    public function canChooseColor(User $actor): bool
+    {
+        return $this->colorOptions() && $this->canEditContent($actor)
+            && ($this->service_type === 'full_service'
+                || ($this->service_type === 'self_service' && $this->designPackage() === 'premium'));
+    }
+
+    public function readyForAccess(): bool
+    {
+        return in_array($this->service_type, ['self_service', 'full_service'], true)
+            && $this->user?->isCustomer() && $this->withinOrderLimits()
+            && app(\App\View\InvitationTemplateResolver::class)->resolve($this->theme->slug) !== null;
+    }
+
     public function withinOrderLimits(): bool
     {
         return $this->is_active && $this->is_paid && (! $this->expired_at || $this->expired_at->isFuture())
-            && $this->max_guests > 0 && $this->guests()->count() <= $this->max_guests;
+            && $this->max_guests > 0 && $this->guests()->count() <= $this->max_guests && $this->allowsDesign();
     }
 
     public function canEditContent(User $actor): bool

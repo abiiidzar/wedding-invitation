@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
+use App\Models\Setting;
 use App\Models\Theme;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -91,6 +92,8 @@ class InvitationController extends Controller
                 ? [$creating ? 'required' : ($mapped ? 'filled' : 'nullable'), Rule::in(['self_service', 'full_service'])] : 'missing',
             'is_active' => 'boolean',
             'is_paid' => 'boolean',
+            'design_package' => $customerOwned ? ['sometimes', Rule::in(['free', 'premium'])] : 'missing',
+            'color_variant' => $creating ? 'nullable|string' : 'missing',
             'expired_at' => 'nullable|date_format:Y-m-d\TH:i:s,Y-m-d\TH:i',
             'max_guests' => [$creating ? 'required' : 'sometimes', 'integer', 'min:'.max(1, $invitation?->guests()->count() ?? 0), 'max:2147483647'],
             'published_at' => 'missing',
@@ -101,6 +104,28 @@ class InvitationController extends Controller
             'service_type.required' => 'Pilih layanan pesanan.',
             'max_guests.min' => 'Kapasitas minimal :min tamu.',
         ]);
+
+        if ($customerOwned && ($creating || $mapped || ! empty($validated['service_type']))) {
+            $package = $validated['design_package'] ?? $invitation?->designPackage() ?? 'free';
+            $theme = Theme::findOrFail($validated['theme_id']);
+            if ($theme->is_premium && $package !== 'premium') {
+                throw ValidationException::withMessages(['design_package' => 'Tema ini memerlukan paket Premium. Periksa pesanan pelanggan.']);
+            }
+            if (! $theme->is_active && ! $invitation?->is_paid && ! empty($validated['is_paid'])) {
+                throw ValidationException::withMessages(['theme_id' => 'Pilih tema aktif sebelum mengonfirmasi pembayaran.']);
+            }
+            $validated['design_package'] = $package;
+            if (isset($validated['color_variant'])) {
+                $colors = config('invitation-colors')[$theme->slug] ?? [];
+                $variant = $validated['color_variant'];
+                if (! isset($colors[$variant])) {
+                    throw ValidationException::withMessages(['color_variant' => 'Pilih warna yang tersedia untuk tema ini.']);
+                }
+                if ($validated['service_type'] === 'self_service' && $package !== 'premium' && $variant !== array_key_first($colors)) {
+                    throw ValidationException::withMessages(['color_variant' => 'Buat Sendiri Gratis hanya mendukung warna bawaan.']);
+                }
+            }
+        }
 
         if ($creating) {
             $validated['managed_by'] = $super ? ($validated['managed_by'] ?? null) : $request->user()->id;
@@ -116,7 +141,18 @@ class InvitationController extends Controller
         if (! Schema::hasColumns('invitations', ['managed_by', 'service_type'])) {
             return back()->withErrors(['service_type' => 'Migrasi layanan belum diterapkan. Hubungi super admin.']);
         }
-        $invitation = Invitation::create($this->orderData($request));
+        $invitation = DB::transaction(function () use ($request) {
+            $data = $this->orderData($request);
+            $package = \Illuminate\Support\Arr::pull($data, 'design_package');
+            $variant = \Illuminate\Support\Arr::pull($data, 'color_variant');
+            $order = Invitation::create($data);
+            Setting::setValue($order->id, 'design_package', $package, 'order');
+            if ($variant !== null) {
+                Setting::setValue($order->id, 'color_variant', $variant, 'design');
+            }
+
+            return $order;
+        });
 
         return redirect()->route('admin.invitations.show', $invitation)
             ->with('success', 'Draf undangan dibuat. Undangan belum diterbitkan.');
@@ -147,8 +183,19 @@ class InvitationController extends Controller
         DB::transaction(function () use ($request, $invitation) {
             $order = Invitation::lockForUpdate()->findOrFail($invitation->id);
             $this->authorizeOwner($order);
-            $order->fill($this->orderData($request, $order));
-            if ($order->service_type && $order->isDirty(['service_type', 'theme_id', 'title'])) {
+            $data = $this->orderData($request, $order);
+            $package = \Illuminate\Support\Arr::pull($data, 'design_package');
+            $order->fill($data);
+            $resetColor = $order->service_type === 'self_service' && $package === 'free';
+            $colorChanged = $resetColor && ! $order->isDirty(['theme_id', 'service_type'])
+                && $order->colorVariant() !== array_key_first($order->colorOptions());
+            if ($order->isDirty(['theme_id', 'service_type']) || $resetColor) {
+                $order->settings()->where('key', 'color_variant')->delete();
+            }
+            if ($package && $order->service_type) {
+                Setting::setValue($order->id, 'design_package', $package, 'order');
+            }
+            if ($order->service_type && ($colorChanged || $order->isDirty(['service_type', 'theme_id', 'title']))) {
                 $order->returnToDraft();
             }
             $order->save();

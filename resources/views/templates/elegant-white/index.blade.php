@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-variant="{{ $previewVariant ?? $invitation->colorVariant() ?? 'ivory-champagne' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,9 +32,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('front.invitation.theme-variables')
     <link rel="stylesheet" href="{{ $themeAsset('css/style.css') }}">
 </head>
 <body class="elegant-white" x-data="withMusic(@js($invitationConfig))">
+    @includeWhen(isset($demoSlug), 'front.catalog.colors', ['slug' => $demoSlug ?? null, 'colors' => $demoColors ?? [], 'variant' => $previewVariant ?? null])
     <div x-data="letterInvitation">
         @include('templates.elegant-white.sections.cover')
         <main class="wedding-letter" id="letter-content" x-ref="content" tabindex="-1" hidden :hidden="!opened">

@@ -60,14 +60,15 @@ class Theme extends Model
         return $this->hasMany(Invitation::class);
     }
 
-    public function catalogPrices(): array
+    public function catalogPrices(bool $defaultsOnly = false): array
     {
         $options = config('catalog.themes.'.$this->slug, []);
         $prices = [];
         foreach (array_keys(config('catalog.services')) as $key) {
-            $price = $options[$key] ?? null;
+            $price = $defaultsOnly ? null : ($this->settings['catalog_prices'][$key] ?? null);
+            $price ??= $options[$key] ?? null;
             $prices[$key] = preg_match('/^[1-9][0-9]{0,11}$/D', (string) $price)
-                ? 'Rp'.number_format((int) $price, 0, ',', '.') : null;
+                ? 'Rp. '.number_format((int) $price, 0, ',', '.') : null;
         }
 
         return $prices;

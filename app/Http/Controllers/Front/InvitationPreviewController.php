@@ -18,9 +18,13 @@ class InvitationPreviewController extends Controller
         $view = $templates->resolve($slugTema, allowLegacy: false);
         abort_unless($view && Theme::active()->where('slug', $slugTema)->exists(), 404);
 
+        $filters = CatalogController::filters(request()) + CatalogController::variantQuery($slugTema);
+        $colors = config('invitation-colors')[$slugTema] ?? [];
         return view($view, InvitationDemoData::make($slugTema) + [
             'demoSlug' => $slugTema,
-            'filters' => CatalogController::filters(request()),
+            'filters' => $filters,
+            'demoColors' => $colors,
+            'previewVariant' => $filters['variant'] ?? array_key_first($colors),
         ]);
     }
 
@@ -30,6 +34,10 @@ class InvitationPreviewController extends Controller
         abort_if($view === null, 404);
 
         $data = ['mode' => 'preview', 'isPublic' => false] + InvitationTemplateData::make($invitation, null);
+        $variant = request()->query('variant');
+        if (is_string($variant) && isset($invitation->colorOptions()[$variant]) && $invitation->canChooseColor(request()->user())) {
+            $data['previewVariant'] = $variant;
+        }
 
         return response()->view($view, $data)->header('Cache-Control', 'private, no-store');
     }

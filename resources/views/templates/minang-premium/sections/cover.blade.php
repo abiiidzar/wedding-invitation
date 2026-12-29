@@ -1,10 +1,11 @@
 <section id="home" class="relative min-h-svh flex items-center justify-center overflow-hidden">
     <!-- Cinematic Background -->
-    <div class="absolute inset-0 songket-backdrop">
+    <div @class(['absolute inset-0 songket-backdrop', 'demo-cover' => $mode === 'demo'])>
         @if($coverImage)
-            <img src="{{ $coverImage }}" alt="" fetchpriority="high" class="w-full h-full object-cover scale-105" style="animation: float-gentle 20s ease-in-out infinite;">
+            <img src="{{ $coverImage }}" alt="" fetchpriority="high" @class(['w-full h-full object-cover', 'scale-105' => $mode !== 'demo'])
+                 @if($mode !== 'demo') style="animation: float-gentle 20s ease-in-out infinite;" @endif>
         @endif
-        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(0,0,0,0.75) 0%, rgba(8,4,0,0.6) 40%, rgba(0,0,0,1) 100%);"></div>
+        <div class="absolute inset-0 cover-shade"></div>
     </div>
 
     <!-- Songket Pattern Overlay -->

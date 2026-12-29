@@ -1,6 +1,6 @@
 <aside class="hidden xl:block sticky top-20" aria-label="Pratinjau pribadi">
-    <iframe src="{{ $previewUrl }}" title="Pratinjau pribadi undangan" class="w-full h-[75vh] rounded-xl" @refresh-preview.window="$el.src = $el.src"></iframe>
-    <p class="mt-3 text-white/80">Pratinjau diperbarui setelah perubahan disimpan.</p>
+    <iframe src="{{ $previewUrl }}" data-preview @load="paint($el)" title="Pratinjau pribadi undangan" class="w-full h-[75vh] rounded-xl" @refresh-preview.window="$el.src = $el.src"></iframe>
+    <p class="mt-3 text-white/80" x-show="tab !== 'colors'">Pratinjau diperbarui setelah perubahan disimpan.</p>
 </aside>
 <dialog x-ref="sizes" aria-label="Ukuran pratinjau" @close="visible = false" class="m-auto w-screen h-dvh max-w-none max-h-none bg-[#080508] text-white">
     <div x-data="{ desktop: false }">
@@ -11,7 +11,7 @@
     </div>
     <div class="overflow-auto h-[calc(100dvh-4rem)]">
         <template x-if="visible">
-            <iframe src="{{ $previewUrl }}" title="Pratinjau pribadi sesuai ukuran" class="mx-auto h-full max-w-none"
+            <iframe src="{{ $previewUrl }}" data-preview @load="paint($el)" title="Pratinjau pribadi sesuai ukuran" class="mx-auto h-full max-w-none"
                     :style="{ width: desktop ? '1280px' : 'min(390px, 100%)' }" @refresh-preview.window="$el.src = $el.src"></iframe>
         </template>
     </div>

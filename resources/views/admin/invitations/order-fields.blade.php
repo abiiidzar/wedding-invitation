@@ -28,6 +28,23 @@
             <input type="number" id="max_guests" name="max_guests" min="1" max="2147483647" value="{{ old('max_guests') }}" required class="{{ $field }}">
         </div>
     @endif
+    <div>
+        <label class="block mb-2 text-sm" for="design_package">Paket desain</label>
+        <select id="design_package" name="design_package" class="{{ $field }}" required>
+            <option value="free" @selected(old('design_package', $order?->designPackage()) === 'free')>Gratis (tema nonpremium)</option>
+            <option value="premium" @selected(old('design_package', $order?->designPackage()) === 'premium')>Premium (semua tema)</option>
+        </select>
+        <p class="mt-2 text-sm text-white/70">Paket desain tidak menggantikan konfirmasi pembayaran layanan.</p>
+    </div>
+    @unless($order)
+        <div>
+            <label class="block mb-2 text-sm" for="color_variant">Warna awal undangan</label>
+            <select id="color_variant" name="color_variant" class="{{ $field }}" disabled aria-describedby="color-help">
+                <option value="">Warna bawaan tema</option>
+            </select>
+            <p id="color-help" class="mt-2 text-sm text-white/70" aria-live="polite">Pilih tema dan layanan terlebih dahulu.</p>
+        </div>
+    @endunless
     @if($super)
         <div>
             <label class="block mb-2 text-sm" for="managed_by">Admin pengelola</label>
