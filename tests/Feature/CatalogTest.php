@@ -134,6 +134,7 @@ class CatalogTest extends TestCase
                     $url = route('catalog.services', [$slug, 'service_type' => $service] + $query);
                     $preview->assertSee($url);
                     $page = $this->get($url)->assertOk()->assertSee('Warna: '.$label)->assertSee($demo);
+                    $page->assertSee('href="'.e($page->viewData('order')).'">Kirim ke WhatsApp Admin</a>', false);
                     $redirect = $this->get($page->viewData('order'))->assertRedirect();
                     $this->assertStringContainsString(rawurlencode("\nWarna: $label\n"), $redirect->headers->get('Location'));
                 }
@@ -152,8 +153,8 @@ class CatalogTest extends TestCase
         $url = '/katalog/minang-premium/layanan?service_type=self_service';
         foreach ([[null, 45000], ['+12345', 45000], ['12025550123', 0], ['12025550123', null]] as [$number, $price]) {
             config(['catalog.whatsapp' => $number, 'catalog.themes.minang-premium.self_service' => $price]);
-            $this->get($url)->assertOk()->assertSee('Salin draf')->assertDontSee('Pesan Tema')->assertDontSee('wa.me');
-            $this->get(str_replace('layanan', 'pesan', $url).'&price=Rp45.000')->assertOk()->assertDontSee('Pesan Tema');
+            $this->get($url)->assertOk()->assertSee('Salin draf')->assertDontSee('Kirim ke WhatsApp Admin')->assertDontSee('wa.me');
+            $this->get(str_replace('layanan', 'pesan', $url).'&price=Rp45.000')->assertOk()->assertDontSee('Kirim ke WhatsApp Admin');
         }
         $this->get($url.'x')->assertNotFound();
         $this->get('/katalog/minang-premium/layanan?service_type[]=x')->assertNotFound();
@@ -186,12 +187,12 @@ class CatalogTest extends TestCase
             $demo = route('demo.show', [$slug] + $filters);
             $direct = route('catalog.services', [$slug] + $filters);
             $this->get($catalog)->assertSee($direct)->assertSee($demo);
-            $this->get($direct)->assertOk()->assertDontSee(' checked', false)->assertDontSee('Pesan Tema');
+            $this->get($direct)->assertOk()->assertDontSee(' checked', false)->assertDontSee('Kirim ke WhatsApp Admin');
             foreach (['self_service' => 'Buat Sendiri', 'full_service' => 'Terima Beres'] as $key => $label) {
                 config(["catalog.themes.$slug.$key" => 45000]);
                 $url = route('catalog.services', [$slug, 'service_type' => $key] + $filters);
                 $this->get($demo)->assertSee($url)->assertSee($catalog.'#tema-'.$slug);
-                $page = $this->get($url)->assertOk()->assertSee('Pesan Tema')->assertSee('Rp45.000')->assertViewHas('selected', $key);
+                $page = $this->get($url)->assertOk()->assertSee('Kirim ke WhatsApp Admin')->assertSee('Rp45.000')->assertViewHas('selected', $key);
                 $order = $page->viewData('order');
                 $color = $slug === 'minang-premium' ? 'Maroon Gold' : 'Ivory Champagne';
                 $draft = "Halo Admin, saya ingin memesan tema {$theme->name} (kode: $slug).\nLayanan: $label\nWarna: $color\nHarga: Rp45.000";

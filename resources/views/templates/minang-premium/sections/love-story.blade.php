@@ -1,5 +1,5 @@
-<section id="timeline" class="relative py-20 px-6 section-dark overflow-hidden" x-data="{ inView: false }" x-on:reveal.once="inView = true">
-    <div class="max-w-2xl mx-auto transition-all duration-1000" :class="inView ? 'opacity-100' : 'opacity-0'">
+<section id="timeline" class="relative py-20 px-6 section-dark overflow-hidden">
+    <div class="max-w-2xl mx-auto">
         <div class="text-center mb-12">
             <p class="text-[#D4AF37]/60 text-[10px] tracking-[6px] uppercase font-poppins mb-2">Perjalanan Cinta</p>
             <h2 class="font-playfair text-3xl md:text-4xl text-white">Kisah Kita</h2>
@@ -11,11 +11,11 @@
         </div>
 
         <div class="relative">
-            <div class="absolute left-2 md:left-1/2 top-0 bottom-0 w-px -translate-x-1/2" style="background: linear-gradient(to bottom, transparent, #D4AF37 10%, #D4AF37 90%, transparent);"></div>
+            <div class="story-thread absolute left-2 md:left-1/2 top-0 bottom-0 w-px -translate-x-1/2" aria-hidden="true"></div>
 
             @foreach($invitation->stories as $i => $item)
             <div class="relative grid pl-8 md:pl-0 md:grid-cols-2 gap-10 mb-12 items-center">
-                <div class="glass-card rounded-2xl p-5 {{ $i % 2 === 0 ? '' : 'md:col-start-2' }} hover:scale-[1.02] transition-all duration-500" :class="inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'" style="transition-delay: {{ $i * 150 }}ms;">
+                <div class="glass-card rounded-2xl p-5 {{ $i % 2 === 0 ? '' : 'md:col-start-2' }} hover:scale-[1.02] transition-transform duration-500">
                     @if(filled($item->photo))
                         <img src="{{ $item->photo_url }}" alt="{{ $item->title }}" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl mb-4">
                     @endif

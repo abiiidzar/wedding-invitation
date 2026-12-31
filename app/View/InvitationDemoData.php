@@ -31,6 +31,7 @@ final class InvitationDemoData
         $venue = [
             'date' => now('Asia/Jakarta')->addMonthsNoOverflow(3)->next('Saturday')->toDateString(),
             'timezone' => 'Asia/Jakarta', 'location' => 'Taman Seroja', 'location_detail' => 'Padang, Sumatera Barat',
+            'maps_url' => 'https://www.google.com/maps/search/?api=1&query=Padang%2C%20Sumatera%20Barat',
         ];
         $akad = new Event(['type' => 'akad', 'name' => 'Akad Nikah', 'is_main' => true,
             'time_start' => '09:00:00', 'time_end' => '10:00:00'] + $venue);

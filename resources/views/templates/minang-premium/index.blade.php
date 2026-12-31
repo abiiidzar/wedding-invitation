@@ -37,8 +37,11 @@
     @include('front.invitation.theme-variables')
     <link rel="stylesheet" href="{{ $themeAsset('css/style.css') }}">
 </head>
-<body class="bg-black text-white" style="font-family: 'Poppins', sans-serif;"
-      x-data="withMusic(invitationApp(@js($invitationConfig)))">
+<body class="bg-black text-white" style="font-family: 'Poppins', sans-serif;
+      --pucuak: url('{{ $themeAsset('ornaments/pucuak.svg') }}'); --itiak: url('{{ $themeAsset('ornaments/itiak.svg') }}');"
+      x-data="withMusic(invitationApp(@js($invitationConfig)))"
+      :class="{ 'effects-paused': effectsPaused || pageHidden }"
+      @visibilitychange.document="pageHidden = document.hidden">
 
     @includeWhen(isset($demoSlug), 'front.catalog.colors', ['slug' => $demoSlug ?? null, 'colors' => $demoColors ?? [], 'variant' => $previewVariant ?? null])
     <!-- Loading Screen -->
@@ -55,7 +58,7 @@
     </div>
 
     <!-- Main Content -->
-    <div x-show="invitationOpen" x-transition.opacity.duration.1000ms @if($sections['heroCountdown']) x-data="countdown(targetDate)" @endif>
+    <div x-show="invitationOpen" style="display: none" @if($sections['heroCountdown']) x-data="countdown(targetDate)" @endif>
         @include('templates.minang-premium.sections.hero')
         @includeWhen($isPreview, 'front.invitation.preview-actions')
         @includeWhen($sections['couple'], 'templates.minang-premium.sections.couple-profile')
@@ -73,12 +76,19 @@
         @include('templates.minang-premium.sections.footer')
     </div>
 
+    <div class="gold-dust" aria-hidden="true">
+        @for($i = 0; $i < 24; $i++)
+            <i style="--lane: {{ ($i * 7) % 12 }}; --drift: {{ ($i * 5) % 13 - 6 }}px; --duration: {{ 10 + ($i * 3) % 8 }}s; --offset: -{{ ($i * 17) % 23 }}s"></i>
+        @endfor
+    </div>
+
     <!-- Floating Navigation -->
     @include('templates.minang-premium.sections.navigation')
 
     <!-- Audio Element (Jika ada musik) -->
     @if($sections['music'])
     @include('front.invitation.audio', ['publicPlayer' => false])
+    @include('templates.minang-premium.sections.music-player')
     @endif
 
     <!-- Script Khusus Template Ini -->

@@ -12,10 +12,9 @@
 
         <div class="grid md:grid-cols-2 gap-8">
             <!-- Groom -->
-            <div class="glass-card rounded-3xl p-8 text-center hover:scale-[1.02] transition-transform duration-500" style="animation: glow-pulse 3s ease-in-out infinite;">
+            <div class="glass-card rounded-3xl p-8 text-center hover:scale-[1.02] transition-transform duration-500">
                 @if(filled($couple->groom_photo))
                 <div data-photo-frame class="relative mx-auto w-36 h-36 mb-6">
-                    <div class="absolute inset-0 rounded-full border-2 border-[#D4AF37]/40 animate-ping" style="animation-duration: 3s;"></div>
                     <img src="{{ $couple->groom_photo_url }}" alt="{{ $couple->groom_name }}" loading="lazy" decoding="async" class="w-full h-full rounded-full object-cover">
                 </div>
                 @endif
@@ -28,10 +27,9 @@
             </div>
 
             <!-- Bride -->
-            <div class="glass-card rounded-3xl p-8 text-center hover:scale-[1.02] transition-transform duration-500" style="animation: glow-pulse 3s ease-in-out 1.5s infinite;">
+            <div class="glass-card rounded-3xl p-8 text-center hover:scale-[1.02] transition-transform duration-500">
                 @if(filled($couple->bride_photo))
                 <div data-photo-frame class="relative mx-auto w-36 h-36 mb-6">
-                    <div class="absolute inset-0 rounded-full border-2 border-[#D4AF37]/40 animate-ping" style="animation-duration: 3s; animation-delay: 1s;"></div>
                     <img src="{{ $couple->bride_photo_url }}" alt="{{ $couple->bride_name }}" loading="lazy" decoding="async" class="w-full h-full rounded-full object-cover">
                 </div>
                 @endif

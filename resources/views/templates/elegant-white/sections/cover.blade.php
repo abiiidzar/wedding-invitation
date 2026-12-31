@@ -1,7 +1,4 @@
-@php
-    $initial = static fn (string $name) => mb_strtoupper(Str::match('/^\X/u', $name));
-@endphp
-<header class="letter-cover" :hidden="opened" aria-labelledby="cover-title">
+<header class="letter-cover" :hidden="opened || opening" aria-labelledby="cover-title">
     <div class="letter-fold">
         @if (filled($coverImage))
             <img class="letter-portrait" src="{{ $coverImage }}" alt="" fetchpriority="high"

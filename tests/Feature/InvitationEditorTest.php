@@ -83,6 +83,73 @@ class InvitationEditorTest extends TestCase
         $this->put(route('admin.invitations.gifts.update', [$this->other, $gift]))->assertNotFound();
     }
 
+    public function test_editor_saves_one_verified_coordinate_pair_and_clears_it_when_replacing_the_link(): void
+    {
+        $store = route('invitations.events.store', $this->order);
+        $data = ['name' => 'Akad', 'type' => 'akad', 'location' => 'Aula', 'date' => '2028-01-01', 'time_start' => '10:00'];
+        foreach ([['latitude' => 0], ['longitude' => 1], ['latitude' => 91, 'longitude' => 0], ['latitude' => 0, 'longitude' => -181]] as $bad) {
+            $this->post($store, $bad + $data)->assertSessionHasErrors();
+        }
+        $this->assertDatabaseCount('events', 0);
+        $this->post($store, $data + ['latitude' => 0, 'longitude' => 100.1234567])->assertSessionHasNoErrors();
+        $event = $this->order->events()->sole();
+        $this->assertSame('https://www.google.com/maps?q=0.000000,100.123457', $event->maps_url);
+        $this->assertSame([0.0, 100.123457], \App\View\EventMap::make($event)['point']);
+        $this->get($this->editor)->assertOk()->assertSee('Ubah titik di peta')->assertSee('100.123457');
+        $update = route('invitations.events.update', [$this->order, $event]);
+        $this->put($update, $data + ['latitude' => 0, 'longitude' => 100.123457, 'maps_url' => 'https://maps.app.goo.gl/new'])->assertSessionHasNoErrors();
+        $this->assertNull($event->refresh()->latitude);
+        $this->assertNull($event->longitude);
+        $this->assertSame('https://maps.app.goo.gl/new', $event->maps_url);
+        $this->put($update, $data + ['latitude' => -90, 'longitude' => 180])->assertSessionHasNoErrors();
+        $this->assertSame([-90.0, 180.0], \App\View\EventMap::make($event->refresh())['point']);
+        $this->put($update, $data + ['longitude' => null])->assertSessionHasNoErrors();
+        $this->assertNull($event->refresh()->latitude);
+        $this->assertNull($event->longitude);
+        $this->put($update, $data + ['latitude' => 90, 'longitude' => -180])->assertSessionHasNoErrors();
+        $longUrl = 'https://www.google.com/maps?q='.str_repeat('x', 300);
+        $this->put($update, $data + ['maps_url' => $longUrl])->assertSessionHasNoErrors();
+        $this->assertSame($longUrl, $event->refresh()->maps_url);
+        $this->assertNull($event->latitude);
+        $this->assertNull($event->longitude);
+        $this->actingAs($this->admin)->post(route('admin.invitations.events.store', $this->other),
+            $data + ['latitude' => -1, 'longitude' => 102])->assertSessionHasNoErrors();
+        $this->assertSame('https://www.google.com/maps?q=-1.000000,102.000000', $this->other->events()->sole()->maps_url);
+    }
+
+    public function test_place_lookup_requires_edit_rights_and_limits_uncached_searches_across_editors(): void
+    {
+        $http = \Illuminate\Support\Facades\Http::class;
+        $http::preventStrayRequests();
+        $http::fake(['https://nominatim.openstreetmap.org/search*' => $http::response([
+            ['lat' => '0', 'lon' => '100.5', 'name' => 'Aula', 'display_name' => 'Aula, Jalan Uji'],
+            ['lat' => 200, 'lon' => 1, 'display_name' => 'Invalid'],
+        ])]);
+        $url = route('workspace.places', $this->order);
+        $this->order->forceFill(['published_at' => now()])->save();
+        $this->postJson(route('workspace.places', $this->other), ['query' => 'Aula'])->assertForbidden();
+        $this->postJson($url, ['lat' => 0])->assertUnprocessable();
+        $http::assertNothingSent();
+        for ($i = 0; $i < 2; $i++) {
+            $this->postJson($url, ['query' => 'Aula'])->assertOk()->assertExactJson([
+                ['lat' => 0, 'lon' => 100.5, 'location' => 'Aula', 'location_detail' => 'Aula, Jalan Uji'],
+            ]);
+        }
+        $this->assertNotNull($this->order->fresh()->published_at);
+        $this->actingAs($this->admin)->postJson(route('workspace.places', $this->other), ['lat' => 1, 'lon' => 2])->assertStatus(429);
+        $http::assertSentCount(1);
+    }
+
+    public function test_reverse_lookup_returns_nearby_details_without_writing_the_event(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['https://nominatim.openstreetmap.org/reverse*' => \Illuminate\Support\Facades\Http::response([
+            'lat' => '1.01', 'lon' => '101', 'display_name' => 'Alamat Uji',
+        ])]);
+        $this->postJson(route('workspace.places', $this->order), ['lat' => 1, 'lon' => 101])->assertOk()
+            ->assertJsonPath('0.location_detail', 'Alamat Uji');
+        $this->assertDatabaseCount('events', 0);
+    }
+
     public function test_10_19_gallery_retry_draft_order_and_scoped_selection(): void
     {
         Storage::fake('public');

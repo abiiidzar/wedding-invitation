@@ -130,5 +130,125 @@ function invitationEditor(tab, variant) {
         },
     }
 }
+
+function eventMapLookup(endpoint, placesEndpoint, lat, lon) {
+    let timer, controller, revision = 0, applying = false
+    const touched = {}, generated = {}
+    const fields = ['location', 'location_detail']
+    return {
+        loading: false, message: '', picker: false, query: '', results: [], settingLink: false,
+        point: [lat, lon].every((v, i) => v != null && v !== '' && Math.abs(Number(v)) <= (i ? 180 : 90)) ? [Number(lat), Number(lon)] : null,
+        edited(field) {
+            if (!applying) touched[field] = true
+        },
+        cancelLookup() {
+            clearTimeout(timer)
+            controller?.abort()
+            revision++
+            this.loading = false
+        },
+        destroy() { this.cancelLookup() },
+        resetSource() {
+            this.cancelLookup()
+            this.message = ''
+            this.results = []
+            // Drop only our own uncorrected values when their source link changes.
+            for (const field of fields) {
+                if (!touched[field] && this.$refs[field].value === generated[field]) this.setField(field, '')
+                delete generated[field]
+            }
+        },
+        scheduleLookup() {
+            this.resetSource()
+            this.point = null
+            if (this.$refs.mapsUrl.value.trim()) timer = setTimeout(() => this.lookup(), 500)
+        },
+        locate() {
+            this.cancelLookup()
+            const current = revision
+            const unavailable = () => {
+                if (current === revision) this.message = 'Lokasi perangkat tidak tersedia. Pilih titik di peta atau isi manual.'
+            }
+            if (!navigator.geolocation) return unavailable()
+            this.message = 'Menunggu lokasi perangkat...'
+            navigator.geolocation.getCurrentPosition(({ coords }) => {
+                if (current === revision) this.selectPoint([coords.latitude, coords.longitude])
+            }, unavailable, { timeout: 10000, enableHighAccuracy: true })
+        },
+        searchPlaces() {
+            if (this.loading || this.query.trim().length < 3) return
+            this.results = []
+            return this.lookup({ query: this.query.trim() })
+        },
+        selectPoint(coords, place) {
+            this.resetSource()
+            this.point = coords.map(v => Number(v.toFixed(6)))
+            this.settingLink = true
+            try {
+                this.setField('mapsUrl', 'https://www.google.com/maps?q=' + this.point.map(v => v.toFixed(6)).join(','))
+            } finally { this.settingLink = false }
+            if (place) return this.fillDetails(place)
+            return this.lookup({ lat: this.point[0], lon: this.point[1] })
+        },
+        fillDetails(data) {
+            let filled = 0
+            for (const field of fields) {
+                if (!touched[field] && !this.$refs[field].value.trim() && typeof data[field] === 'string' && data[field].trim()) {
+                    generated[field] = data[field]
+                    this.setField(field, data[field])
+                    filled++
+                }
+            }
+            this.message = filled
+                ? 'Periksa nama tempat dan alamat sebelum menyimpan. Alamat dari pin bisa merujuk ke tempat terdekat.'
+                : 'Tidak ada kolom yang diisi otomatis. Isian Anda tetap dipertahankan; lengkapi manual bila perlu.'
+        },
+        setField(field, value) {
+            applying = true
+            try {
+                this.$refs[field].value = value
+                this.$refs[field].dispatchEvent(new Event('input', { bubbles: true }))
+            } finally { applying = false }
+        },
+        async lookup(params = null) {
+            this.cancelLookup()
+            const current = revision, url = this.$refs.mapsUrl.value.trim()
+            if (!params && !url) { this.message = ''; return }
+            this.loading = true
+            this.message = 'Membaca detail lokasi...'
+            controller = new AbortController()
+            try {
+                const response = await fetch(params ? placesEndpoint : endpoint, {
+                    method: 'POST', credentials: 'same-origin', signal: controller.signal,
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json',
+                        'X-CSRF-TOKEN': this.$refs.mapsUrl.form.elements._token.value },
+                    body: JSON.stringify(params ?? { url }),
+                })
+                if (current !== revision || url !== this.$refs.mapsUrl.value.trim()) return
+                if (!response.ok) {
+                    this.message = response.status === 429
+                        ? 'Terlalu sering meminta detail lokasi. Tunggu sebentar atau isi lokasi manual.'
+                        : params ? 'Pencarian lokasi gagal. Coba lagi atau isi manual.'
+                        : 'Detail belum dapat dibaca. Tautan tetap ada; isi lokasi dan alamat manual.'
+                    return
+                }
+                const data = await response.json()
+                if (current !== revision || url !== this.$refs.mapsUrl.value.trim()) return
+                if (params?.query) {
+                    this.results = data
+                    this.message = data.length ? 'Pilih salah satu hasil pencarian.' : 'Tempat tidak ditemukan. Coba alamat lain.'
+                } else {
+                    this.fillDetails(params ? data[0] ?? {} : data)
+                }
+            } catch (error) {
+                if (current === revision && error.name !== 'AbortError') {
+                    this.message = 'Detail belum dapat dibaca. Tautan tetap ada; isi lokasi dan alamat manual.'
+                }
+            } finally {
+                if (current === revision) this.loading = false
+            }
+        },
+    }
+}
 </script>
 @endsection

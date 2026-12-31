@@ -1,4 +1,8 @@
-<section id="hero" class="relative min-h-screen flex items-center justify-center py-20 bg-flow-1">
+<section id="hero" tabindex="-1" aria-label="Ringkasan undangan" class="relative min-h-screen flex items-center justify-center py-20 bg-flow-1">
+    <div class="songket-curtain" aria-hidden="true" @animationcancel="$el.parentElement.classList.remove('opening')">
+        <div></div>
+        <div></div>
+    </div>
     <div class="absolute inset-0 songket-backdrop">
         @if($coverImage)
             <img src="{{ $coverImage }}" alt="" class="w-full h-full object-cover">
@@ -6,7 +10,10 @@
         <div class="absolute inset-0 hero-shade"></div>
     </div>
 
-    <div class="relative z-10 text-center px-6 w-full max-w-xl mx-auto">
+    <div class="hero-details relative z-10 text-center px-6 w-full max-w-xl mx-auto">
+        @if($couple)
+            <h2 class="font-great-vibes gold-text mb-6">{{ $groomNickname }} &amp; {{ $brideNickname }}</h2>
+        @endif
         <div class="glass-card rounded-2xl px-6 py-4 mb-8 mx-auto max-w-sm">
             <p class="text-sm mb-1 leading-relaxed italic font-playfair gold-text">
                 @if(filled($couple?->quote))

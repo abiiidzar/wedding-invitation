@@ -1,6 +1,10 @@
 <footer class="letter-part letter-closing">
     <div class="letter-flourish" aria-hidden="true">
-        <img src="{{ $sprig }}" alt="" width="60" height="38">
+        @if ($groom !== '' && $bride !== '')
+            <span>{{ $initial($groom) }} &amp; {{ $initial($bride) }}</span>
+        @else
+            <img src="{{ $sprig }}" alt="" width="60" height="38">
+        @endif
     </div>
     <h2>Terima kasih</h2>
     <p>Kehadiran dan doa restu Anda sangat berarti bagi kami.</p>
@@ -15,4 +19,6 @@
             @endif
         @endforeach
     </nav>
+    <button class="letter-motion" type="button" @click="paused = !paused"
+            x-text="paused ? 'Lanjutkan animasi' : 'Jeda animasi'"></button>
 </footer>

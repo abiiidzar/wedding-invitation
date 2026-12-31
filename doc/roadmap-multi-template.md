@@ -1,6 +1,6 @@
 # Roadmap Multi-Template Wedding Invitation
 
-**Status:** Phase 1–12 selesai, ditambah beranda publik LP.1 dan foto demo DEMO.1. Total: 110/118 task (93,22%), tersisa 8. Phase 13 belum dimulai dan menunggu persetujuan per subtask.
+**Status:** Phase 1–12, LP.1, DEMO.1 dan AN.1–AN.12 selesai. Total: 122/130 task (93,85%), tersisa 8. Fase animasi AN 12/12. Phase 13 (0/8) belum dimulai. Setiap task dan subtask memerlukan persetujuan tersendiri.
 
 **Tujuan:** Pelanggan memilih desain dan cara pengerjaan sebelum memesan. Setelah pesanan dikonfirmasi, hanya admin yang berwenang dapat menetapkan atau mengganti template atas permintaan pelanggan. Pergantian tidak menghapus data undangan. Pratinjau tidak mengubah undangan yang sudah terbit. Desain Minang Premium tetap dipertahankan.
 
@@ -1138,9 +1138,144 @@ Regresi PHP 151/151 (2.686 asersi), termasuk tiga tes verifikasi email setelah p
 
 **12.13:** PHPUnit 156/156 (2.997 asersi) mencakup delapan warna × dua layanan, isi URL WhatsApp, penolakan input tidak valid, pembuatan draf, penerbitan dan tampilan tamu. Node 25/25, lint PHP, sintaks JS, kompilasi Blade, build Vite dan Impeccable `[]` lulus. Edge Headless: katalog, dua demo, layanan dan form admin pada 360/1440 piksel dalam mode terang/gelap (20 kombinasi), termasuk navigasi keyboard, kesesuaian gambar dan tautan serta batas paket, tanpa luapan horizontal. HTML sintetis dengan aset lokal; penulisan melalui tes HTTP SQLite memori, tanpa pengiriman WhatsApp atau uji perangkat fisik.
 
+## Fase AN: Animasi dan ornamen setelah Phase 12
+
+**Hasil yang dituju:** Minang Premium dan Elegant White memiliki gerakan khas pada latar, pembukaan dan saat menggulir. Pertahankan komposisi sampul, urutan konten, fungsi undangan dan empat varian warna tiap template. Ikuti [Standar animasi dan ornamen template](standar-animasi-template.md) untuk rancangan, batas teknis dan pemeriksaan.
+
+**Status:** 12/12 selesai. AN.1–AN.6 dan AN.7–AN.12 disetujui dan dikerjakan berurutan. Phase 13 menunggu persetujuan per subtask.
+
+### Dasar bersama
+
+- [x] **AN.1** Audit animasi, ornamen, observer dan alur pembukaan yang sudah aktif. Catat tampilan dan performa awal, efek yang dipertahankan serta mekanisme jeda dan pengurangan gerak. Audit saja, tanpa perubahan kode.
+
+### Minang Premium: Royal Minangkabau
+
+- [x] **AN.2** Siapkan ornamen SVG Minang untuk sudut, pembatas dan bingkai. Tinjau motif Pucuak Rabuang dan Itiak Pulang Patang bersama songket dan siluet Rumah Gadang.
+- [x] **AN.3** Tambahkan debu emas berjatuhan dan kilau terbatas. Selaraskan dengan partikel yang sudah ada, batasi gerak songket dan sediakan jeda efek latar.
+- [x] **AN.4** Rancang transisi Buka Undangan seperti tirai adat terbuka, diikuti hero, nama dan tanggal tanpa mengubah potongan foto atau menunda interaksi.
+- [x] **AN.5** Atur gerak saat menggulir per bagian aktif, termasuk profil berpasangan, garis cerita emas, galeri dan penutup. Pertahankan navigasi dan formulir.
+- [x] **AN.6** Uji Maroon Gold, Emerald Gold, Navy Gold dan Black Gold, termasuk tanpa foto, nama panjang, kedua alias lama, jeda dan pengurangan gerak.
+
+#### Hasil Minang Premium
+
+**AN.1:** Acuan demo Edge Headless 375 dan 1440 px: 41 animasi berjalan setelah pembukaan, termasuk 36 partikel pada countdown dan penutup. Cerita dan acara semula menunggu event `reveal` agar terlihat. Pertahankan potongan foto, songket, navigasi dan satu inisialisasi Alpine. Prioritas: satu lapisan partikel, jeda, konten terlihat tanpa observer dan pemutaran musik dari klik.
+
+**AN.2–AN.3:** Dua SVG orisinal berversi menafsirkan pucuk bambu dan barisan itik sebagai ornamen sudut dan pembatas, bukan replika ukiran adat. Bingkai mengikuti foto yang tersedia. Debu tepi layar memakai 12 partikel di bawah 768 px dan 24 di layar lebih lebar. Warna benang mengikuti `data-variant`. Jeda animasi terpisah dari audio dan timer. Efek latar berhenti ketika tab tersembunyi dan gerakan dekoratif dihilangkan pada `prefers-reduced-motion: reduce`.
+
+**AN.4–AN.5:** Tirai songket terbuka sekali, nama, kutipan dan tanggal tampil bertahap hingga 1,6 detik. Fokus berpindah ke ringkasan; musik opsional dipanggil langsung dari interaksi pengguna. Satu observer mengatur kilau dan gerak masuk per elemen tanpa menyembunyikan konten bila tidak tersedia. Garis cerita mengikuti gulir jika `animation-timeline: view()` didukung, selain itu statis. Edge mencatat 20 elemen berbeda bergerak sekali saat gulir cepat dan balik. Siluet Rumah Gadang berada di antara tombol kembali dan navigasi.
+
+**AN.6:** Edge 19/19 skenario sintetis: empat palet pada 375, 768, 1024 dan 1440 px, ditambah tiga tampilan 320 px (alias emas tanpa foto dan nama panjang dengan gerak dikurangi, alias hijau tanpa observer dan efek dijeda, pratinjau pribadi). Diperiksa fokus, keyboard, jeda, perubahan preferensi gerak, navigasi, pembukaan galeri bila tersedia dan luapan horizontal. CSS dan JS tema tanpa SVG bertambah dari 9.418 menjadi 16.412 byte. Animasi aktif di hero menjadi 13/25 termasuk garis berbasis gulir. Sampel gulir 2 detik sebelum/sesudah: jeda frame di atas 50 ms 11/5 pada 375 px dan 1/1 pada 1440 px. Hasil emulasi bervariasi, bukan tolok ukur perangkat fisik. Font eksternal diblokir, tanpa audio atau tautan tamu nyata.
+
+PHPUnit terarah 47/47 (1.239 asersi), Node 25/25, kompilasi Blade, sintaks JS, SVG, build Vite, Impeccable dan `git diff --check` lulus. Suite penuh 155/158: dua tes `CatalogTest` dan satu `InvitationOrderTest` gagal karena `Theme::catalogPrices()` di HEAD menghasilkan `Rp. 50.000` sedangkan tes mengharapkan `Rp50.000`. Format harga tidak diubah dalam fase AN.
+
+### Elegant White: The Wedding Letter
+
+- [x] **AN.7** Siapkan ilustrasi botani, pembatas dan bingkai editorial yang menyatu dengan monogram dan ruang kosong surat.
+- [x] **AN.8** Tambahkan debu cahaya, kelopak jatuh sesekali dan gerak daun halus pada bagian terpilih. Pertahankan bidang baca polos dan sediakan jeda efek latar.
+- [x] **AN.9** Kembangkan transisi lipatan surat yang sudah ada. Pertahankan ringkasan utama dan akses langsung ke Detail Acara serta RSVP bila aktif.
+- [x] **AN.10** Atur gerak saat menggulir per bagian aktif, termasuk garis jadwal, ranting cerita, album dan tanda tangan penutup.
+- [x] **AN.11** Uji Ivory Champagne, White Silver, Cream Brown dan White Sage, termasuk tanpa foto atau monogram, nama panjang, jeda dan pengurangan gerak.
+
+#### Hasil Elegant White
+
+**AN.7–AN.8:** SVG orisinal berversi `ornaments/blossom.svg` mengikuti warna palet pada sampul, cerita dan penutup. Bingkai tipis mengikuti foto yang tersedia. Satu lapisan debu dan kelopak di tepi saat sampul, pembuka atau penutup terlihat: 6 partikel hingga 768 px, 12 di atasnya, siklus 12–16 detik. Daun sampul berayun singkat. Jeda 44 × 44 px terpisah dari musik dan hitung mundur. Simulasi `visibilitychange` menghentikan efek tanpa membatalkan jeda manual.
+
+**AN.9–AN.10:** Pembukaan awal memakai lipatan 720 ms dan gerak hero 900 ms, kemudian diganti pada revisi AN.9 di bawah karena kesan membuka surat belum cukup terlihat. Nama, tanggal, lokasi dan pintasan aktif mendahului foto. Tinggi pemilih warna demo diperhitungkan saat membuka dan menavigasi surat. Satu `IntersectionObserver` melepas target setelah masuk. Gulir cepat dan balik mencatat 23 target berbeda sekali masing-masing, termasuk dua garis jadwal dari tengah, bab berhias ranting, profil, album, judul dan tanda tangan. Konten tetap terlihat tanpa observer. Formulir tidak ikut bergeser.
+
+**Revisi AN.9, 30 Desember 2026:** Atas umpan balik pengguna, gerak kop kecil diganti amplop utuh selama 1,6 detik: tutup berputar terbuka, kertas botani bermonogram keluar, kantong amplop turun dan menghilang. Lima elemen dekoratif, tanpa aset atau library baru, tanpa tambahan JavaScript maupun timer. Hanya `transform` dan `opacity` yang dianimasikan; bentuk amplop memakai polygon statis. Efek sekali pakai, tidak menggeser hero, tidak menangkap klik dan tidak menunda fokus, musik atau navigasi. Efek dinonaktifkan ketika animasi dijeda atau gerak dikurangi.
+
+Verifikasi revisi: tahapan 0/550/1.100 ms ditinjau di Edge pada 375, 768, 1024 dan 1440 px; tutup berputar dan kertas naik sekitar 146 px pada sampel 1.100 ms, tanpa replay setelah navigasi. Matriks Elegant White 22/22 tetap lulus termasuk empat palet, tanpa foto, pratinjau, guest sintetis, perubahan reduced motion dan formulir simulasi. Sampel pembukaan 1,8 detik: 108 frame pada 375 px, 107 pada 1440 px, keduanya nol interval di atas 50 ms dan nol animasi amplop tersisa. Ini emulasi, bukan jaminan performa perangkat fisik. PHPUnit terarah 48/48 (1.272 asersi), build aman, sintaks JS, Impeccable dan diff check lulus. Suite penuh tidak diulang untuk revisi ini; tiga kegagalan format harga di bawah tetap catatan sebelumnya. Tidak ada perubahan Phase 13 atau jumlah task.
+
+**AN.11:** Edge Headless 159, 22/22 skenario sintetis: empat palet pada 375, 768, 1024 dan 1440 px serta enam kondisi tambahan (pratinjau 320 px, nama panjang tanpa foto, tanpa pasangan/monogram dan beberapa bagian nonaktif tanpa observer, foto gagal, tamu dengan musik opsional, render `public` langsung). Tidak ada luapan horizontal. Kontras minimum empat warna teks utama pada lembar surat 6,33:1. Diperiksa tangkapan sampul, pembukaan, isi dan penutup, pergantian palet tanpa pemutaran ulang, keyboard, sentuhan pada tombol jeda, fokus, pengurangan gerak awal dan dinamis, navigasi, kalender, galeri dan hitung mundur. Audio ditolak, salin rekening, RSVP gagal lalu berhasil serta ucapan diuji dengan simulasi lokal. Demo tetap tanpa lagu.
+
+**Revisi urutan AN.9, 30 Desember 2026:** Permintaan lanjutan pengguna mengganti perilaku sebelumnya: sampul disembunyikan, hanya amplop tampil di tengah layar selama 1,6 detik, lalu isi ditampilkan dan fokus dipindahkan sesudah `animationend`. Musik tetap dipicu pada klik awal. `animationcancel`, reduced motion, jeda, tab tersembunyi dan CSS animasi tidak tersedia memiliki jalur langsung ke isi; tidak menggunakan timer tambahan. Animasi tidak berulang saat klik ganda atau kembali ke atas. Berlaku untuk demo, preview, guest dan public Elegant White; Minang dan Phase 13 tidak diubah.
+
+Verifikasi urutan baru: Edge empat ukuran 375/768/1024/1440 px membuktikan isi masih `hidden` pada 0/550/1.100 ms dan terlihat setelah selesai, lalu fokus menuju isi. Matriks 22/22 lulus termasuk reduced motion dinamis saat amplop berjalan, gambar gagal dan formulir sintetis. Sampel pembukaan 1,8 detik pada 375 dan 1440 px masing-masing 108 frame, nol interval di atas 50 ms, tanpa animasi amplop tersisa. PHPUnit terarah 48/48 (1.272 asersi), Node 28/28 termasuk tiga tes baru urutan/fallback/penyelesaian, build aman, sintaks JS, Impeccable dan diff check lulus. Pengukuran browser berupa emulasi. Suite penuh tidak diulang; kegagalan harga sebelumnya tetap di luar lingkup.
+
+### Pemeriksaan akhir
+
+- [x] **AN.12** Bandingkan performa dengan AN.1, optimalkan dan uji regresi kedua template sesuai standar. Catat bukti visual, interaksi, aksesibilitas dan keterbatasan pengujian.
+
+**AN.12:** Sampel gulir 2 detik di Edge, sebelum → sesudah (jumlah frame / interval di atas 50 ms). Ukuran CSS + JS tidak termasuk SVG.
+
+| Template | Byte | 375 px | 1440 px |
+|---|---:|---:|---:|
+| Elegant White | 16.774 → 24.920 | 120/0 → 99/2 | 121/0 → 120/0 |
+| Minang Premium | 9.418 → 16.412 | 29/11 → 75/4 | 105/1 → 112/1 |
+
+Gerak lembar dibatasi ke hero dan efek foto ponsel diringankan. Pada 375 px, sampel Elegant White sebelum optimasi 94/4, sesudahnya 99/2, masih lebih lambat dari acuan tanpa efek. Minang tetap 20 target unik, 13/25 animasi aktif di hero dibanding 41 awal. Hasil emulasi bervariasi, bukan pengukuran perangkat fisik. HTML sintetis Laravel dengan SQLite memori, font eksternal diblokir, tanpa audio sungguhan, tautan tamu nyata atau pengiriman eksternal.
+
+Uji akhir Edge: Elegant White 22/22, Minang Premium 19/19 termasuk dua alias, katalog/demo/layanan/form pesanan 20/20 pada mode UI terang dan gelap. PHPUnit terarah 48/48 (1.252 asersi), Node 25/25, Blade, sintaks JS, SVG, build Vite tanpa mengosongkan output, Impeccable dan `git diff --check` lulus. PHPUnit penuh 156/159 (3.019 asersi) dengan tiga kegagalan lama format rupiah: dua `CatalogTest` dan satu `InvitationOrderTest`. Harga dan tes harga tidak diubah.
+
+### Koreksi maps dua tema: mengikuti tautan tersimpan
+
+**30 Desember 2026:** Elegant White dan Minang Premium memakai `App\View\EventMap` untuk sumber iframe per acara dari `maps_url` yang disimpan admin/pelanggan. Tidak ada lagi pencarian pengganti dari nama tempat atau alamat. `maps_embed` lama tidak menimpa tautan utama yang mungkin sudah diperbarui. URL pencarian/koordinat, place ID, CID dan URL embed Google Maps dikonversi dari tautan tersebut; koordinat kamera `@lat,lng` bukan bukti titik tempat. Rute perjalanan dengan beberapa waypoint tidak ditebak sebagai satu lokasi.
+
+Tautan pendek memakai route `/maps/embed` bertanda tangan relatif. Resolver baru dipanggil saat iframe dibuat setelah klik, bukan saat render, pembukaan atau scroll. Pengalihan hanya HTTPS pada host/path Google Maps yang diizinkan, tanpa kredensial/port, maksimal empat permintaan dengan batas koneksi 2 detik dan tiap permintaan 4 detik. Respons upstream di-stream lalu ditutup tanpa membaca konten; hasil dan kegagalan dicache 5 menit. Route dibatasi 30 permintaan/menit per IP. Tidak ada API key, dependensi, perubahan form atau skema database. Hak edit admin/pelanggan tetap mengikuti layanan dan izin editor yang sudah ada.
+
+Jika tautan tidak dapat diurai, timeout atau pengalihan keluar allowlist, iframe menampilkan pesan gagal, bukan lokasi perkiraan. Alamat dan **Buka Google Maps** tetap tersedia untuk tautan asli. Demo menggunakan pencarian wilayah Padang berlabel contoh, bukan lokasi acara nyata.
+
+**Verifikasi:** PHPUnit terarah akhir 67/67 (1.617 asersi), Node 28/28, Edge 16/16 skenario dua tema x demo/preview/guest/public x 375/1440 px. Browser membuktikan nol permintaan maps sebelum klik termasuk setelah undangan dibuka/scroll, Enter membuka/menutup iframe, lokasi kedua terpisah, `aria-expanded`/`aria-controls`, target 44 px dan tanpa overflow horizontal. Google Maps diintersep dengan respons sintetis; server resolver diuji HTTP fake untuk pengalihan, cache, host terlarang, timeout, loop dan batas rate. Layanan Google Maps sungguhan, semua format tautan berbagi, empat palet dan viewport menengah belum diverifikasi dalam koreksi ini. Build `npm run build -- --no-emptyOutDir`, Impeccable dan `git diff --check` lulus. PHPUnit penuh 169/172 (3.254 asersi) sebelum penambahan tes batas rate; hanya tiga kegagalan format rupiah lama di `CatalogTest`/`InvitationOrderTest`, tidak diperbaiki di sini. Tidak membuka tautan tamu/lokasi nyata, tidak commit/push. Progres tetap 122/130; Phase 13 belum dimulai.
+
+### Bantuan isi lokasi dari tautan Google Maps
+
+**30 Desember 2026:** Form acara bersama admin dan pelanggan sekarang menempatkan **Tautan Google Maps** sebelum **Nama tempat** dan **Alamat lengkap**. Setelah input berhenti 500 ms, form mencoba membaca detail tanpa menyimpan acara. Tombol **Baca ulang tautan** tersedia untuk mencoba lagi. Isian tersimpan, koreksi manual dan kolom yang sengaja dikosongkan pengguna tidak ditimpa. Saat tautan berganti, hanya nilai otomatis yang belum dikoreksi yang dibersihkan; respons untuk tautan lama diabaikan. Hasil baru tetap perlu diperiksa lalu disimpan melalui **Simpan acara**.
+
+`App\View\EventMap::details()` menggunakan pemeriksaan pengalihan Google Maps yang sama dengan iframe. Nama dapat dibaca dari path `/maps/place/...`; alamat hanya dari metadata JSON-LD yang eksplisit, bukan tebakan query, koordinat atau reverse geocoding. Jika metadata tidak ada, rusak, ambigu atau terlalu besar, kembalikan detail parsial/kosong dan pertahankan pengisian manual. Tidak mengeksekusi skrip Google, tidak memakai API key, layanan baru, dependensi atau migrasi. Halaman HTML dibatasi 256 KiB, pemindaian metadata dibatasi, waktu baca 4 detik; batas koneksi/pengalihan tetap seperti resolver iframe. Cache detail terpisah 5 menit termasuk hasil kosong.
+
+Endpoint `POST /workspace/invitations/{invitation}/map-details` memerlukan login aktif, cakupan undangan dan `canEditContent()`, dilindungi CSRF serta 20 permintaan/menit per akun. Endpoint hanya membaca dan tidak memakai middleware penulisan konten sehingga tidak membatalkan persetujuan atau publikasi. `bootstrap/app.php` memastikan respons kesalahan route ini JSON. Izin layanan Buat Sendiri/Terima Beres dan penyimpanan acara tidak berubah.
+
+**Verifikasi:** PHPUnit terarah 74/74 (1.694 asersi); Node 37/37, termasuk debounce, respons usang, koreksi selama request, pembatalan dan isolasi antarform. Edge 12/12 untuk editor workspace pelanggan, workspace admin dan editor admin lama x 375/1440 px x UI terang/gelap; paste asli memicu lookup, isian otomatis menandai perubahan belum disimpan, koreksi serta data tersimpan terlindungi, kegagalan mempertahankan tautan, tombol dapat dipakai dengan Enter dan tidak ada overflow horizontal atau penyimpanan implisit. Build tanpa mengosongkan output, Impeccable dan `git diff --check` lulus. PHPUnit penuh 177/180 (3.364 asersi), hanya tiga kegagalan format rupiah lama. Metadata Google dan respons lookup disimulasikan; keberhasilan ekstraksi dari layanan Google Maps sungguhan belum diverifikasi dan tidak dijamin untuk setiap tautan. Tidak membuka lokasi/tamu nyata, tidak commit/push. Progres tetap 122/130 dan Phase 13 belum dimulai.
+
+**Verifikasi lanjutan, 31 Desember 2026:** Setelah koreksi pemilihan metadata, PHPUnit terarah 78/78 (1.702 asersi) dan Node 37/37 lulus. Nama atau alamat dapat diisi terpisah. Judul situs bukan nama tempat. Jika ada beberapa kandidat tempat, termasuk kandidat tanpa alamat, atau nama metadata berbeda dari nama pada tautan, jangan ambil alamat dari metadata tersebut. Nama eksplisit dari tautan tetap tersedia. Pengujian ini memakai respons sintetis; hasil suite penuh di atas mendahului koreksi ini.
+
+### Pemilih titik dan peta tamu, 31 Desember 2026
+
+**Status:** Kode tersedia untuk Elegant White dan Minang Premium. Migrasi belum dijalankan di database utama. Penyempurnaan ini tidak mengubah progres 122/130 (93,85%), AN 12/12 atau Phase 13 0/8.
+
+**Editor:** Di Rangkaian Acara, buka **Pilih titik di peta** atau **Ubah titik di peta**. Masukkan nama/alamat lalu tekan **Cari** atau Enter, klik peta, geser pin, atau pilih **Gunakan lokasi saya**. GPS memerlukan HTTPS (atau localhost) dan izin pengguna. Pencarian tidak berjalan saat mengetik. Hasil terdekat dapat berbeda dari tempat acara: periksa nama dan alamat sebelum **Simpan acara**. Isian tersimpan dan koreksi manual tidak ditimpa. Memilih titik tidak menyimpan acara atau mengubah publikasi. Tempel tautan dan input manual tetap tersedia.
+
+**Tamu:** `EventMap::make()` memakai pasangan koordinat per acara untuk pin dan **Buka Google Maps**. Mengganti tautan membuang pin lama. Tanpa koordinat, pertahankan alur tautan Google Maps tervalidasi dan iframe lama, tanpa menebak lokasi dari alamat. Nama, alamat dan navigasi tetap di luar panel. **Lihat peta di undangan** baru memuat Leaflet dan ubin atau iframe setelah diklik. **Tutup peta** melepas peta. Jika ubin gagal dimuat, tampilkan status singkat dan pertahankan navigasi.
+
+**Aktivasi pada lingkungan tujuan:**
+
+1. Pasang dependensi sesuai lockfile dengan `npm ci` (termasuk Leaflet 1.9.4), lalu `npm run build -- --no-emptyOutDir`. Publikasikan juga berkas JS/CSS `event-map` yang dimuat terpisah.
+2. Periksa koneksi, cadangan dan daftar migrasi tertunda dengan `php artisan migrate:status`. Operator menjalankan `php artisan migrate` pada database tujuan sebelum menggunakan editor baru. Migrasi `2026_12_31_000001_add_coordinates_to_events` menambah pasangan opsional `decimal(9,6)` dan memperluas `maps_url` menjadi teks dengan validasi maksimal 4.096 karakter. Tidak perlu seeder atau pengisian ulang acara lama. Sebelum rollback, cadangkan koordinat dan periksa tautan lebih dari 255 karakter karena kolom akan dipersempit kembali.
+3. Setel `APP_URL` ke identitas situs yang benar untuk User-Agent, `MAP_GEOCODER_URL` ke basis API kompatibel Nominatim (bawaan `https://nominatim.openstreetmap.org`) dan `MAP_TILE_URL` ke pola ubin (bawaan `https://tile.openstreetmap.org/{z}/{x}/{y}.png`). Perbarui cache konfigurasi bila digunakan. Pertahankan atribusi OpenStreetMap dan sesuaikan atribusi bila penyedia berubah.
+4. Gunakan cache atomik bersama antar-worker/server. `POST /workspace/invitations/{invitation}/places` memerlukan hak edit dan CSRF, dibatasi 15 permintaan/menit per akun. Hasil disimpan 24 jam; pencarian dan pencocokan alamat dari titik berbagi batas satu permintaan baru per dua detik untuk seluruh aplikasi. Permintaan terlalu cepat mendapat 429, tanpa percobaan ulang otomatis. Jangan kirim informasi pribadi atau rahasia ke layanan publik. Tinjau [kebijakan Nominatim](https://operations.osmfoundation.org/policies/nominatim/) dan [ubin OSM](https://operations.osmfoundation.org/policies/tiles/), kapasitas, privasi dan biaya sebelum produksi. Gunakan penyedia khusus atau layanan mandiri bila volume atau privasi tidak sesuai layanan publik.
+
+**Verifikasi:** SQLite `:memory:`, PHPUnit terarah 82/82 (1.750 asersi), Node 41/41, Edge 28/28 pada 375 dan 1440 px (12 editor pelanggan/admin terang/gelap, 16 undangan dua tema dalam demo, preview, guest dan public). Diuji pencarian eksplisit, klik/geser, GPS berhasil/ditolak, koreksi manual, pergantian tautan, tanpa simpan otomatis, dua titik berbeda, iframe lama, tanpa permintaan peta sebelum klik, buka-tutup dengan Enter, fokus, kegagalan ubin dan lebar halaman. Build, lint PHP, `view:cache` terisolasi, detektor Impeccable dan `git diff --check` lulus. PHPUnit penuh 185/188 (3.420 asersi); hanya dua `CatalogTest` dan satu `InvitationOrderTest` terkait format rupiah lama gagal. Respons provider, ubin dan GPS disimulasikan, bukan verifikasi layanan nyata.
+
 ## Phase 13: Penambahan template
 
 **Hasil:** Koleksi tema bertambah secara bertahap. Sebelum mengerjakan setiap template, pecah menjadi subtask seperti Phase 5 dan minta persetujuan per subtask.
+
+**Aturan wajib:** Terapkan [Standar animasi dan ornamen template](standar-animasi-template.md) sejak penentuan konsep. Masukkan rancangan gerak, aset, pembukaan, efek latar, perilaku saat menggulir dan pengujian ke subtask setiap template. Contoh fase AN bukan desain baku untuk semua tema.
+
+### Acuan lokasi dan maps untuk template berikutnya
+
+**Keputusan pengguna, diperbarui 31 Desember 2026:** Setiap template baru menggunakan pemilih titik bersama di editor dan peta yang bisa dibuka dan ditutup oleh tamu. Acuan implementasi: Elegant White dan Minang Premium. Tidak memulai Phase 13 atau menambah task selesai.
+
+**Editor admin dan pelanggan**
+
+- Sesuai hak edit, sediakan pencarian tempat, klik peta untuk memasang pin, geser pin untuk mengoreksi titik, serta **Gunakan lokasi saya** hanya atas tindakan dan izin pengguna. Tetap dukung tempel tautan Google Maps dan pengisian manual saat GPS, pencarian atau peta tidak tersedia.
+- Setelah titik dipilih, coba isi nama tempat dan alamat yang tersedia tanpa menimpa koreksi manual. Jangan mengarang alamat. Pengguna memeriksa hasil sebelum **Simpan acara**; pemilihan titik saja tidak mengubah publikasi.
+- Gunakan pasangan `latitude` dan `longitude` opsional per acara. Validasi rentang keduanya. Pin tamu dan tautan navigasi harus merujuk ke titik yang sama. Saat tautan diganti, jangan gunakan koordinat lama untuk tujuan baru. Pertahankan undangan lama yang hanya memiliki `maps_url`.
+- Gunakan kembali `EventMap`, `<x-front.event-pin>` dan editor bersama. Leaflet, OpenStreetMap dan Nominatim sudah terintegrasi. Pertahankan atribusi, cache dan pembatasan global; tinjau kebijakan, kapasitas dan biaya sebelum mengganti penyedia.
+
+**Undangan tamu**
+
+- Tempatkan lokasi pada masing-masing acara, bersama tanggal, waktu, nama tempat dan alamat yang terisi. Akad dan resepsi dapat memiliki lokasi berbeda; jangan memakai satu lokasi global untuk semua acara.
+- Jika tautan peta tersedia, sediakan tombol berlabel jelas **Buka Google Maps** dengan ikon pin SVG. Buka di aplikasi/situs Google Maps melalui tautan eksternal yang aman. Jika kosong, jangan tampilkan tombol atau bingkai peta kosong.
+- Peta **tertutup secara bawaan** tanpa ruang kosong. Nama tempat, alamat dan **Buka Google Maps** tetap terlihat di luar panel. Kontrol **Lihat peta di undangan** membuka peta acara tersebut saja dan berubah menjadi **Tutup peta**. Saat ditutup, lepaskan peta dan pertahankan fokus pada kontrol. Jangan muat library, ubin peta atau iframe sebelum tindakan tamu, termasuk saat menggulir atau setelah pembukaan undangan.
+- Utamakan titik tersimpan. Untuk undangan lama, gunakan tujuan tautan asli bila dapat dipastikan, bukan perkiraan nama/alamat. Jangan memakai tautan pendek langsung sebagai iframe atau menerima HTML iframe bebas.
+- Tidak ada pesan kegagalan permanen. Jika peta gagal dimuat, jangan sisakan bingkai rusak. Beri status singkat hanya saat gagal dan pertahankan navigasi langsung. Peta tidak boleh menghambat pembukaan undangan, kalender, RSVP atau ucapan.
+- Validasi URL dan sumber embed pada implementasi; izinkan hanya skema serta host penyedia yang disetujui. Jangan memuat skrip/library peta baru atau layanan berbayar/API key tanpa persetujuan terpisah. Jangan menyertakan nama, token atau data tamu pada URL peta.
+- Ikuti identitas visual masing-masing template melalui tipografi, bingkai, ikon dan warna kontrol. Pertahankan warna asli peta agar jalan dan penanda terbaca. Bagikan hanya data/perilaku yang sama, bukan susunan visual antar-template.
+- Kontrol dapat dipakai dengan keyboard, fokus terlihat dan target sentuh minimal 44 × 44 px. Hubungkan kontrol ke panel unik per acara melalui `aria-controls` dan sinkronkan `aria-expanded`. Peta memiliki judul aksesibel, wadah responsif dan tidak menimbulkan luapan horizontal.
+- Masukkan pengujian ke subtask template: beberapa acara/lokasi, tautan kosong atau tidak valid, kegagalan pemuatan, empat varian bila tersedia, 375/768/1024/1440 px, keyboard dan mode demo/preview/guest/public yang relevan. Pastikan tidak ada permintaan jaringan ke sumber embed sebelum klik; gunakan fixture sintetis tanpa membuka tautan tamu nyata.
+
+### Daftar template
 
 - [ ] **13.1** Royal Black (Luxury)
 - [ ] **13.2** Botanical Garden (Floral)

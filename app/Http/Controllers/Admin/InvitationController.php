@@ -268,10 +268,17 @@ class InvitationController extends Controller
         return back()->with('success', 'Data mempelai berhasil diperbarui.');
     }
 
-    public function storeEvent(Request $request, Invitation $invitation)
+    public function mapDetails(Request $request, Invitation $invitation)
     {
-        $this->authorizeOwner($invitation);
+        abort_unless($invitation->canEditContent($request->user()), 403);
+        $data = $request->validate(['url' => ['required', 'string', 'url:https', 'max:4096']]);
 
+        return response()->json(\App\View\EventMap::details(trim($data['url'])))
+            ->header('Cache-Control', 'no-store');
+    }
+
+    private function eventData(Request $request, ?Event $event = null): array
+    {
         $validated = $request->validate([
             'type' => 'required|in:akad,resepsi,ngunduh_mantu,other',
             'name' => 'required|string|max:255',
@@ -280,8 +287,32 @@ class InvitationController extends Controller
             'time_end' => 'nullable',
             'location' => 'required|string',
             'location_detail' => 'nullable|string',
-            'maps_url' => 'nullable|url',
+            'maps_url' => 'nullable|url|max:4096',
+            'latitude' => 'nullable|required_with:longitude|numeric|between:-90,90',
+            'longitude' => 'nullable|required_with:latitude|numeric|between:-180,180',
         ]);
+
+        $linkChanged = $event && array_key_exists('maps_url', $validated) && $event->maps_url !== $validated['maps_url'];
+        if (isset($validated['latitude'], $validated['longitude'])) {
+            $validated['latitude'] = round((float) $validated['latitude'], 6);
+            $validated['longitude'] = round((float) $validated['longitude'], 6);
+            // Without Alpine, changing the link still submits the original hidden fields.
+            if ($linkChanged && $event->latitude !== null && $event->longitude !== null
+                && (float) $event->latitude === $validated['latitude'] && (float) $event->longitude === $validated['longitude']) {
+                return ['latitude' => null, 'longitude' => null] + $validated;
+            }
+            $validated['maps_url'] = \App\View\EventMap::navigation($validated['latitude'], $validated['longitude']);
+        } elseif ($linkChanged || $request->hasAny(['latitude', 'longitude'])) {
+            $validated['latitude'] = $validated['longitude'] = null;
+        }
+
+        return $validated;
+    }
+
+    public function storeEvent(Request $request, Invitation $invitation)
+    {
+        $this->authorizeOwner($invitation);
+        $validated = $this->eventData($request);
 
         $invitation->events()->create($validated);
 
@@ -292,18 +323,7 @@ class InvitationController extends Controller
     {
         $this->authorizeOwner($invitation);
 
-        $validated = $request->validate([
-            'type' => 'required|in:akad,resepsi,ngunduh_mantu,other',
-            'name' => 'required|string|max:255',
-            'date' => 'required|date',
-            'time_start' => 'required',
-            'time_end' => 'nullable',
-            'location' => 'required|string',
-            'location_detail' => 'nullable|string',
-            'maps_url' => 'nullable|url',
-        ]);
-
-        $event->update($validated);
+        $event->update($this->eventData($request, $event));
 
         return back()->with('success', 'Data acara berhasil diperbarui.');
     }

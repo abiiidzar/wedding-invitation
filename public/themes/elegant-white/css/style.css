@@ -46,8 +46,61 @@ html:has(.elegant-white) {
         scroll-behavior: smooth;
     }
 
-    .wedding-letter:not([hidden]) .letter-hero {
-        animation: letter-unfold 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    .letter-opening .letter-envelope {
+        display: block;
+        animation: letter-unfold 1600ms linear both;
+    }
+    .letter-envelope {
+        position: fixed;
+        width: min(78vw, 28rem);
+        height: clamp(8rem, 24svh, 14rem);
+        left: 50%;
+        bottom: calc(42svh - clamp(4rem, 12svh, 7rem));
+        margin-left: max(-39vw, -14rem);
+        pointer-events: none;
+        z-index: 4;
+    }
+    .letter-envelope-back, .letter-envelope-front, .letter-envelope-flap {
+        position: absolute;
+        inset: 0;
+        background: var(--rule);
+    }
+    .letter-envelope-back, .letter-envelope-front {
+        animation: letter-pocket 1600ms cubic-bezier(.2,.7,.2,1) both;
+    }
+    .letter-envelope-paper {
+        position: absolute;
+        inset: 8% 8% 0;
+        display: grid;
+        place-content: center;
+        gap: .5rem;
+        text-align: center;
+        color: var(--bronze);
+        background: var(--sheet);
+        border: 1px solid var(--control);
+        font: 600 clamp(1.5rem, 5vw, 2.5rem)/1.2 'Cormorant Garamond', Georgia, serif;
+        animation: letter-extract 1600ms cubic-bezier(.2,.7,.2,1) both;
+    }
+    .letter-envelope-paper::before {
+        content: '';
+        width: 3rem;
+        height: 2.75rem;
+        margin: auto;
+        background: var(--bronze);
+        mask: var(--blossom) center / contain no-repeat;
+    }
+    .letter-envelope-front {
+        background: var(--paper);
+        border: 1px solid var(--control);
+        clip-path: polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%);
+    }
+    .letter-envelope-flap {
+        height: 66%;
+        background: var(--rule);
+        border-top: 1px solid var(--control);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        transform-origin: top;
+        animation: letter-flap 1600ms ease-in-out both;
     }
 
     .elegant-white :is(button, a) {
@@ -56,9 +109,28 @@ html:has(.elegant-white) {
 }
 
 @keyframes letter-unfold {
-    from { opacity: 0.35; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    0%, 85% { opacity: 1; }
+    100% { opacity: 0; }
 }
+@keyframes letter-flap {
+    0%, 8% { transform: perspective(800px) rotateX(0); }
+    35% { transform: perspective(800px) rotateX(180deg); opacity: 1; }
+    42%, 70% { transform: perspective(800px) rotateX(180deg); opacity: 0; }
+    100% { transform: perspective(800px) translateY(80px) rotateX(180deg); opacity: 0; }
+}
+@keyframes letter-extract {
+    0%, 35% { transform: translateY(0); }
+    72%, 82% { transform: translateY(-78%); opacity: 1; }
+    100% { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes letter-pocket {
+    0%, 65% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(80px); opacity: 0; }
+}
+
+.letter-envelope { display: none; }
+.letter-paused .letter-envelope { display: none; }
+.letter-transition:not([hidden]) { min-height: calc(100svh - var(--picker-height, 0px)); }
 
 .elegant-white {
     --sheet: var(--sheet-color, #fff);
@@ -117,10 +189,89 @@ html:has(.elegant-white) {
 }
 
 .letter-face {
+    position: relative;
     min-width: 0;
     padding: clamp(2rem, 7svh, 5rem) clamp(1rem, 5vw, 4rem);
     text-align: center;
 }
+
+.letter-face::before, .letter-face::after, .letter-closing .letter-flourish::before,
+.letter-closing .letter-flourish::after {
+    content: '';
+    width: clamp(48px, 12vw, 140px);
+    aspect-ratio: 16/15;
+    background: var(--bronze);
+    mask: var(--blossom) center / contain no-repeat;
+    opacity: .72;
+    pointer-events: none;
+}
+.letter-face::before, .letter-face::after { position: absolute; }
+.letter-face::before { top: 8px; left: 8px; }
+.letter-face::after { bottom: 8px; right: 8px; rotate: 180deg; }
+.letter-closing .letter-flourish::before, .letter-closing .letter-flourish::after {
+    flex: 0 1 5rem;
+    border: 0;
+}
+.letter-closing .letter-flourish::after { scale: -1 1; }
+.letter-profile img, .letter-hero-photo {
+    outline: 1px solid var(--rule);
+    outline-offset: 6px;
+}
+
+.letter-breeze, .letter-motion { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .letter-breeze:has(~ .in-paper-view),
+    .letter-breeze:has(~ main .in-paper-view) {
+        display: block;
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 2;
+    }
+    .letter-breeze i {
+        --edge: calc(2px + var(--lane) * max(.45px, (50vw - 36rem) / 12));
+        position: absolute;
+        top: -1rem;
+        left: var(--edge);
+        width: 3px;
+        height: 3px;
+        background: var(--bronze);
+        border-radius: 50%;
+        animation: drift-down var(--fall) linear var(--start) infinite;
+    }
+    .letter-breeze i:nth-child(even) { left: auto; right: var(--edge); }
+    .letter-breeze i:nth-child(3n) {
+        width: 9px;
+        height: 14px;
+        border-radius: 85% 40% 80% 15%;
+        background: var(--control);
+        box-shadow: inset 3px 1px var(--rule);
+    }
+    .in-paper-view .letter-face::before, .in-paper-view .letter-face::after {
+        animation: sway 4s ease-in-out 2 alternate;
+    }
+    .letter-motion {
+        display: inline-block;
+        min-height: 44px;
+        color: var(--bronze);
+        text-decoration: underline;
+        cursor: pointer;
+    }
+    .letter-paused .letter-breeze i, .letter-paused .letter-face::before,
+    .letter-paused .letter-face::after { animation-play-state: paused; }
+}
+@media (max-width: 48rem) {
+    .letter-breeze i:nth-child(n+7) { display: none; }
+    .wedding-letter:not([hidden]) { padding-bottom: 5rem; }
+}
+@keyframes drift-down {
+    0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+    18%, 76% { opacity: .58; }
+    50% { transform: translate(5px, 51vh) rotate(135deg); opacity: .35; }
+    100% { transform: translate(0, 104vh) rotate(240deg); opacity: 0; }
+}
+@keyframes sway { to { transform: rotate(4deg); } }
 
 .letter-mark {
     display: flex;
@@ -204,7 +355,12 @@ html:has(.elegant-white) {
     }
 }
 
+.wedding-letter, .wedding-letter > section[id] {
+    scroll-margin-top: calc(var(--picker-height, 0px) + .5rem);
+}
+
 .wedding-letter {
+    position: relative;
     box-sizing: border-box;
     max-width: 56rem;
     min-height: 100svh;
@@ -413,10 +569,18 @@ html:has(.elegant-white) {
 }
 
 .letter-event {
+    position: relative;
     display: grid;
     gap: 0.75rem 2rem;
     padding-block: 1.5rem;
+}
+
+.letter-event::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
     border-bottom: 1px solid var(--rule);
+    pointer-events: none;
 }
 
 .letter-event-time {
@@ -445,6 +609,23 @@ html:has(.elegant-white) {
     color: var(--secondary);
     font-size: 0.875rem;
 }
+
+.letter-map-link { gap: .4rem; }
+.letter-map { margin-top: .5rem; }
+.letter-map > button {
+    min-height: 44px;
+    padding: .5rem 0;
+    color: var(--bronze-dark);
+    background: transparent;
+    border: 0;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+    font: inherit;
+    cursor: pointer;
+}
+.letter-map p { margin-block: .5rem; color: var(--secondary); font-size: .875rem; }
+.letter-map iframe, .letter-map [data-tiles] { display: block; width: 100%; height: 280px; border: 1px solid var(--rule); }
 
 .letter-event-actions {
     display: flex;
@@ -531,6 +712,18 @@ html:has(.elegant-white) {
 
 .letter-story-copy {
     min-width: 0;
+}
+
+.letter-story-copy::before {
+    content: '';
+    display: block;
+    width: 3rem;
+    height: 2.75rem;
+    margin-bottom: .5rem;
+    background: var(--bronze);
+    mask: var(--blossom) left / contain no-repeat;
+    pointer-events: none;
+    transform-origin: bottom left;
 }
 
 .letter-story-meta {
@@ -681,6 +874,11 @@ html:has(.elegant-white) {
 .letter-wishes button:disabled { text-decoration: none; cursor: default; }
 
 .letter-closing { text-align: center; }
+.letter-closing .letter-flourish span {
+    color: var(--bronze);
+    font: 600 1.5rem/1.2 'Cormorant Garamond', Georgia, serif;
+    white-space: nowrap;
+}
 .letter-signature {
     margin-top: 1rem;
     font: 600 clamp(2rem, 5vw, 3rem)/1.2 'Cormorant Garamond', Georgia, serif;
@@ -696,18 +894,19 @@ html:has(.elegant-white) {
     font-size: 0.875rem;
 }
 
-.letter-music {
-    margin-top: 2rem;
-    text-align: center;
-}
-
-.letter-music button {
-    min-height: 44px;
-    padding-inline: 1rem;
+.letter-music button:not([hidden]) {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    right: max(.5rem, env(safe-area-inset-right));
+    bottom: calc(.75rem + env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
     color: var(--bronze);
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
+    background: var(--sheet);
+    border: 1px solid var(--control);
+    border-radius: 50%;
+    z-index: 3;
     cursor: pointer;
 }
 
@@ -723,3 +922,29 @@ html:has(.elegant-white) {
 .letter-music [role="status"] {
     color: var(--error);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .letter-enter { animation: letter-rise 620ms cubic-bezier(.2,.7,.2,1); }
+    .letter-profile { --turn: -1.2deg; }
+    .letter-profile:nth-child(even) { --turn: 1.2deg; }
+    .letter-prints figure:nth-child(3n).letter-enter { animation-duration: 800ms; }
+    @media (max-width: 48rem) {
+        .letter-profile.letter-enter, .letter-prints .letter-enter {
+            animation-duration: 420ms;
+            --turn: 0deg;
+            --entry-opacity: 1;
+        }
+    }
+    .letter-event.letter-enter { animation: none; }
+    .letter-event.letter-enter::after { animation: letter-line 650ms ease-out; }
+    .letter-story-copy.letter-enter::before { animation: letter-sprout 600ms ease-out; }
+    .letter-signature.letter-enter { --turn: -2deg; transform-origin: left; animation-duration: 850ms; }
+    .letter-paused .letter-enter,
+    .letter-paused :is(.letter-opening, .letter-enter)::before,
+    .letter-paused .letter-enter::after { animation: none; }
+}
+@keyframes letter-rise {
+    from { transform: translateY(10px) rotate(var(--turn, 0deg)); opacity: var(--entry-opacity, .9); }
+}
+@keyframes letter-line { from { transform: scaleX(0); } }
+@keyframes letter-sprout { from { transform: rotate(-12deg) scale(.65); opacity: .3; } }

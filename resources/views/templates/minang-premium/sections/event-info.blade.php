@@ -1,5 +1,5 @@
-<section id="events" class="relative py-20 px-6 section-maroon overflow-hidden" x-data="{ inView: false }" x-on:reveal.once="inView = true">
-    <div class="max-w-3xl mx-auto transition-all duration-1000" :class="inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'">
+<section id="events" class="relative py-20 px-6 section-maroon overflow-hidden">
+    <div class="max-w-3xl mx-auto">
         <div class="text-center mb-12">
             <p class="text-[#D4AF37]/60 text-[10px] tracking-[6px] uppercase font-poppins mb-2">Rangkaian Acara</p>
             <h2 class="font-playfair text-3xl md:text-4xl text-white">Hari Pernikahan</h2>
@@ -12,6 +12,7 @@
 
         <div class="flex flex-col md:flex-row gap-6">
             @foreach($invitation->events as $event)
+            @php $map = \App\View\EventMap::make($event); @endphp
             <div class="glass-card rounded-3xl p-7 flex-1 min-w-0 hover:scale-[1.02] transition-all duration-500" style="box-shadow: 0 0 30px rgba(212,175,55,0.08);">
                 <div class="flex items-center gap-3 mb-5">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shrink-0" style="background: linear-gradient(135deg, #D4AF37, #A8881A);">
@@ -41,9 +42,14 @@
                     </div>
                 </div>
                 @php $calendar = \App\View\EventCalendar::make($event); @endphp
+                @if($mode === 'demo' && $map['url'])
+                    <p class="text-sm text-white/80 mb-3">Peta demo menampilkan wilayah Padang, bukan lokasi acara sebenarnya.</p>
+                @endif
                 <div x-data="{ calendarOpen: false }" @keydown.escape="if (calendarOpen) { calendarOpen = false; $refs.toggle.focus() }" @click.outside="calendarOpen = false" class="flex flex-wrap gap-2">
-                    @if(filled($event->maps_url))
-                        <a href="{{ $event->maps_url }}" target="_blank" rel="noreferrer" class="flex-1 py-2.5 rounded-xl text-center text-xs font-poppins font-semibold tracking-wider transition-all duration-300 hover:opacity-90" style="background: linear-gradient(135deg, #D4AF37, #A8881A); color: #000;">Peta</a>
+                    @if($map['url'])
+                        <a href="{{ $map['url'] }}" target="_blank" rel="noopener noreferrer" class="minang-map-link">
+                            <x-front.icon name="pin" width="18" height="18" /> Buka Google Maps
+                        </a>
                     @endif
                     <button type="button" x-ref="toggle" @click="calendarOpen = !calendarOpen" :aria-expanded="calendarOpen"
                         aria-controls="calendar-{{ $loop->index }}" aria-label="Kalender {{ $event->name }}"
@@ -58,6 +64,23 @@
                         <a href="{{ $calendar['ics'] }}" download="acara-{{ $event->id }}.ics" class="flex items-center text-white/80 hover:underline">Unduh kalender (.ics)</a>
                     </div>
                 </div>
+                @if($map['embed'] || isset($map['point']))
+                    <div class="minang-map" x-data="{ mapOpen: false }">
+                        <button type="button" @click="mapOpen = !mapOpen" :aria-expanded="mapOpen"
+                                aria-controls="minang-map-{{ $loop->index }}"
+                                x-text="mapOpen ? 'Tutup peta' : 'Lihat peta di undangan'">Lihat peta di undangan</button>
+                        <div id="minang-map-{{ $loop->index }}" hidden :hidden="!mapOpen">
+                            <template x-if="mapOpen">
+                                @isset($map['point'])
+                                <x-front.event-pin :point="$map['point']" />
+                                @else
+                                <iframe src="{{ $map['embed'] }}" title="Peta {{ $event->name ?: 'Acara' }} - {{ $event->location }}"
+                                        loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe>
+                                @endisset
+                            </template>
+                        </div>
+                    </div>
+                @endif
             </div>
             @endforeach
         </div>

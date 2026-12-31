@@ -10,6 +10,7 @@ use App\Models\Guest;
 use App\Models\Invitation;
 use App\Models\Music;
 use App\Models\Story;
+use App\View\InvitationDemoData;
 use App\View\InvitationTemplateData;
 use App\View\InvitationTemplateResolver;
 use Illuminate\Database\Eloquent\Collection;
@@ -44,7 +45,7 @@ class InvitationTemplateDataTest extends TestCase
         $this->assertMatchesRegularExpression('/id="hero-title">\s*Undangan Pernikahan\s*<\/h1>/', $html);
         $this->assertStringNotContainsString('<audio', $html);
         $this->assertStringNotContainsString('themes/minang-premium/', $html);
-        foreach (['css/style.css', 'js/script.js'] as $file) {
+        foreach (['css/style.css', 'js/script.js', 'ornaments/blossom.svg'] as $file) {
             $path = 'themes/elegant-white/'.$file;
             $this->assertSame(1, substr_count($html, asset($path).'?v='.hash_file('xxh3', public_path($path))));
         }
@@ -58,10 +59,35 @@ class InvitationTemplateDataTest extends TestCase
         $this->assertSame(1, substr_count($html, '<audio '));
         $this->assertStringContainsString('preload="none"', $html);
         $this->assertStringContainsString('src="https://example.test/song.mp3"', $html);
+        $this->assertSame(1, substr_count($html, '@click="changePlayback()"'));
+        $this->assertStringContainsString(":aria-label=\"musicPlaying ? 'Jeda musik' : 'Putar musik'\"", $html);
         $this->assertStringNotContainsString('autoplay', $html);
 
         $data['sections']['music'] = false;
         $this->assertStringNotContainsString('<audio', view($view, $data)->render());
+    }
+
+    public function test_elegant_white_has_one_decorative_layer_and_pause_control_in_each_mode(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $invitation->id = 12345;
+        $public = InvitationTemplateData::make($invitation, null);
+        foreach ([
+            InvitationDemoData::make('elegant-white'),
+            ['mode' => 'preview'] + $public,
+            InvitationTemplateData::make($invitation, new Guest(['name' => 'Simulasi'])),
+            $public,
+        ] as $data) {
+            $html = view('templates.elegant-white.index', $data)->render();
+            $this->assertSame(1, substr_count($html, 'class="letter-breeze" aria-hidden="true"'));
+            $this->assertSame(1, substr_count($html, 'class="letter-motion"'));
+            $this->assertSame(1, substr_count($html, 'class="letter-envelope" x-ref="envelope" aria-hidden="true"'));
+            foreach (['back', 'paper', 'front', 'flap'] as $part) {
+                $this->assertSame(1, substr_count($html, 'class="letter-envelope-'.$part.'"'));
+            }
+            $this->assertStringNotContainsString('themes/minang-premium/', $html);
+        }
     }
 
     public function test_elegant_white_cover_personalizes_names_date_and_visible_photos(): void
@@ -225,7 +251,7 @@ class InvitationTemplateDataTest extends TestCase
         $invitation->events->push(
             new Event(['name' => 'Akad <Nikah>', 'date' => '2027-12-12', 'time_start' => '08:30:00', 'time_end' => '10:00:00',
                 'timezone' => 'Asia/Jakarta', 'location' => 'Gedung & Taman', 'location_detail' => 'Jalan Mawar 8',
-                'maps_url' => 'https://maps.example.test/?a=1&b=2']),
+                'maps_url' => 'https://www.google.com/maps?q=Gedung%20Taman&hl=id']),
             new Event(['name' => 'Resepsi', 'type' => 'resepsi', 'date' => '2027-12-13', 'time_start' => '18:00:00',
                 'location' => 'Aula Barat']),
         );
@@ -236,7 +262,7 @@ class InvitationTemplateDataTest extends TestCase
             $this->assertStringContainsString($text, $events);
         }
         $this->assertLessThan(strpos($events, 'Resepsi'), strpos($events, 'Akad &lt;Nikah&gt;'));
-        $this->assertStringContainsString('href="https://maps.example.test/?a=1&amp;b=2"', $html);
+        $this->assertStringContainsString('href="https://www.google.com/maps?q=Gedung%20Taman&amp;hl=id"', $html);
         $this->assertSame(2, substr_count($html, 'https://calendar.google.com/calendar/render?'));
         $this->assertSame(2, substr_count($html, 'data:text/calendar;charset=utf-8;base64,'));
         $this->assertSame(1, substr_count($html, 'Durasi kalender: 1 jam (perkiraan).'));
@@ -248,6 +274,67 @@ class InvitationTemplateDataTest extends TestCase
         $this->assertStringNotContainsString('id="events"', $html);
         $this->assertStringContainsString('Gedung &amp; Taman', $html);
         $this->assertStringContainsString('12 Desember 2027', $html);
+    }
+
+    public function test_saved_pin_takes_priority_and_is_only_rendered_inside_the_map_toggle(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $invitation->events->push(new Event(['name' => 'Akad', 'date' => '2028-01-01', 'time_start' => '10:00',
+            'location' => 'Aula', 'latitude' => -0.95, 'longitude' => 100.35, 'maps_url' => 'https://maps.app.goo.gl/old']));
+        foreach (['minang-premium', 'elegant-white'] as $slug) {
+            $html = view("templates.$slug.index", InvitationTemplateData::make($invitation, null))->render();
+            $this->assertStringContainsString('href="https://www.google.com/maps?q=-0.950000,100.350000"', $html);
+            $this->assertSame(1, substr_count($html, 'x-data="eventPin('));
+            $this->assertMatchesRegularExpression('~<template x-if="mapOpen">\s*<div x-data="eventPin\([^"<>]*\[-0\.95,100\.35\][^"<>]*, false\)"~', $html);
+            $this->assertStringNotContainsString('Jika peta tidak tampil', $html);
+        }
+    }
+
+    public function test_both_templates_only_create_map_frames_after_the_event_control_is_clicked(): void
+    {
+        $this->withoutVite();
+        $invitation = $this->invitation();
+        $invitation->id = 12345;
+        foreach ([
+            ['name' => 'Akad', 'maps_url' => 'https://maps.app.goo.gl/synthetic', 'location' => 'Aula Timur'],
+            ['name' => 'Resepsi', 'maps_url' => 'https://www.google.com/maps?q=-0.9,100.3', 'location' => 'Aula Barat'],
+            ['name' => 'URL tidak valid', 'maps_url' => 'javascript:alert(1)', 'location' => 'Alamat tetap terlihat'],
+            ['name' => 'Tanpa peta', 'maps_url' => null, 'location' => 'Halaman Rumah'],
+        ] as $event) {
+            $invitation->events->push(new Event($event + ['date' => '2027-12-12', 'time_start' => '08:00',
+                'location_detail' => 'Jalan Uji', 'maps_embed' => '<iframe src="https://evil.test"></iframe>']));
+        }
+        foreach (['minang-premium', 'elegant-white'] as $slug) {
+            foreach (['demo', 'preview', 'guest', 'public'] as $mode) {
+                $data = InvitationTemplateData::make($invitation, $mode === 'guest' ? new Guest(['name' => 'Simulasi']) : null);
+                $html = view("templates.$slug.index", ['mode' => $mode] + $data)->render();
+                $dom = new \DOMDocument;
+                @$dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+                $xpath = new \DOMXPath($dom);
+                $this->assertSame(2, $xpath->query('//section[@id="events"]//a[normalize-space(.)="Buka Google Maps"]')->length);
+                $this->assertSame(2, $xpath->query('//section[@id="events"]//template[@x-if="mapOpen"]/iframe')->length);
+                $this->assertSame(0, $xpath->query('//section[@id="events"]//iframe[not(ancestor::template)]')->length);
+                $this->assertSame(2, substr_count($html, 'x-data="{ mapOpen: false }"'));
+                $this->assertSame(1, substr_count($html, 'aria-controls="'.($slug === 'elegant-white' ? 'letter' : 'minang').'-map-0"'));
+                $this->assertStringNotContainsString('Pratinjau berdasarkan nama tempat dan alamat.', $html);
+                $this->assertStringContainsString('Alamat tetap terlihat', $html);
+                $this->assertStringNotContainsString('src="https://evil.test', $html);
+                $this->assertStringNotContainsString('href="javascript:', $html);
+                foreach ($xpath->query('//section[@id="events"]//iframe') as $frame) {
+                    $src = $frame->getAttribute('src');
+                    if (str_starts_with($src, '/maps/embed?')) {
+                        parse_str(parse_url($src, PHP_URL_QUERY), $query);
+                        $this->assertSame('https://maps.app.goo.gl/synthetic', $query['url']);
+                        $this->assertArrayHasKey('signature', $query);
+                    } else {
+                        $this->assertSame('https://www.google.com/maps?q=-0.9%2C100.3&output=embed', $src);
+                    }
+                    $this->assertNotSame('', $frame->getAttribute('title'));
+                    $this->assertSame('no-referrer', $frame->getAttribute('referrerpolicy'));
+                }
+            }
+        }
     }
 
     public function test_elegant_white_stories_render_optional_dates_locations_and_customer_photos(): void
@@ -423,7 +510,11 @@ class InvitationTemplateDataTest extends TestCase
             $this->assertStringContainsString('src="https://example.test/first.mp3"', $html);
             $this->assertStringNotContainsString('second.mp3', $html);
             $this->assertSame($public, str_contains($html, 'loop autoplay'));
-            $this->assertSame($public, str_contains($html, '@click="toggleMusic()"'));
+            $this->assertSame(1, substr_count($html, '@click="toggleMusic()"'));
+            if (! $public) {
+                $this->assertStringContainsString(":aria-label=\"musicPlaying ? 'Jeda musik' : 'Putar musik'\"", $html);
+                $this->assertStringContainsString('@click="effectsPaused = !effectsPaused"', $html);
+            }
         }
     }
 

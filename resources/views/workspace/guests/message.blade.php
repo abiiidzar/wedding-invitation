@@ -1,7 +1,6 @@
 @php
     $link = route('invitation.show', ['slug' => $invitation->slug, 'token' => $guest->token]);
-    $couple = $invitation->couple?->full_name ?: $invitation->title;
-    $message = "Halo {$guest->name},\n\nKami mengundang Anda ke pernikahan {$couple}.\nSilakan buka undangan pribadi Anda:\n{$link}";
+    $message = $guest->whatsappMessage($link);
     $phone = preg_replace('/[\s().-]/', '', (string) $guest->phone);
     $phone = preg_replace('/^(?:\+62|0|(?=8))/', '62', $phone);
     $phone = preg_match('/^\+?[1-9]\d{7,14}$/', $phone) ? ltrim($phone, '+') : '';

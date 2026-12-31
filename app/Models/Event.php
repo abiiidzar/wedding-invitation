@@ -23,6 +23,8 @@ class Event extends Model
         'location',
         'location_detail',
         'maps_url',
+        'latitude',
+        'longitude',
         'maps_embed',
         'qr_code',
         'qr_code_location',

@@ -119,7 +119,7 @@ class CatalogController extends Controller
             $number = config('catalog.whatsapp');
             $ready = $price && preg_match('/^[1-9][0-9]{7,14}$/D', (string) $number);
             $intent = $ready ? 'memesan' : 'menanyakan ketersediaan';
-            $draft = "Halo Admin, saya ingin $intent tema {$theme->name} (kode: $slug).\nLayanan: {$services[$selected][0]}";
+            $draft = "Halo Admin, \nSaya ingin $intent tema {$theme->name} (kode: $slug).\nLayanan: {$services[$selected][0]}";
             if ($color) {
                 $draft .= "\nWarna: $color";
             }

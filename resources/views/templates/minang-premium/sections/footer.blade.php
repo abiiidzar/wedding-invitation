@@ -1,12 +1,9 @@
 <footer class="relative py-16 px-6 section-maroon overflow-hidden text-center">
-    <svg viewBox="0 0 800 260" class="absolute left-0 bottom-0 w-full text-[#D4AF37]/[0.08] max-h-24" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><rect x="80" y="170" width="640" height="90" rx="2"></rect><path d="M80,170 Q200,100 400,75 Q600,100 720,170 Z"></path></g></svg>
-
-    @php $particles = range(0, 17); @endphp
-    <div class="absolute inset-0 pointer-events-none overflow-hidden">
-        @foreach($particles as $i)
-        <div class="absolute rounded-full" style="width: {{ 2 + ($i % 3) }}px; height: {{ 2 + ($i % 3) }}px; left: {{ ($i * 5.7 + 3) % 100 }}%; bottom: 0; background: radial-gradient(circle, #F0D060, #D4AF37); animation: particle-float {{ 4 + ($i * 0.5) % 4 }}s {{ ($i * 0.4) % 4 }}s infinite ease-in-out;"></div>
-        @endforeach
-    </div>
+    <svg class="gadang" aria-hidden="true" viewBox="0 0 360 94" fill="currentColor">
+        <path d="M2 4Q54 56 98 12Q130 57 180 1Q230 57 262 12Q306 56 358 4L326 50H34Z"/>
+        <path fill-rule="evenodd" d="M40 53H320L314 86H46ZM58 59V77H76V59ZM96 59V77H114V59ZM134 59V77H152V59ZM170 59V86H190V59ZM208 59V77H226V59ZM246 59V77H264V59ZM284 59V77H302V59Z"/>
+        <path d="M43 89H317V93H43Z"/>
+    </svg>
 
     <div class="relative z-10">
         <svg width="48" height="48" viewBox="0 0 100 100" class="text-[#D4AF37] mx-auto mb-4"><g transform="translate(50,50)"><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(0)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(45)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(90)"></rect><rect x="-7" y="-44" width="14" height="88" rx="2" fill="currentColor" transform="rotate(135)"></rect><circle r="13" fill="currentColor"></circle></g></svg>
@@ -25,5 +22,7 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
             Kembali ke Atas
         </button>
+        <button type="button" class="motion-toggle block mx-auto text-sm underline" @click="effectsPaused = !effectsPaused"
+                x-text="effectsPaused ? 'Lanjutkan animasi' : 'Jeda animasi'"></button>
     </div>
 </footer>

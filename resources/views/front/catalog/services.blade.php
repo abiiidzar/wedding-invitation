@@ -41,8 +41,8 @@
             <p>{{ $design['name'] }} ({{ $design['slug'] }}) / {{ $services[$selected][0] }} / {{ $design['prices'][$selected] ?? 'Harga belum tersedia' }}</p>
             <label>Draf pesan<textarea readonly rows="5">{{ $draft }}</textarea></label>
             @if ($order)
-                <p>Pesan Tema membuka WhatsApp. Kirim pesan sendiri, lalu tunggu konfirmasi pesanan dan pembayaran dari admin.</p>
-                <a class="button" href="{{ $order }}">Pesan Tema</a>
+                <p>Draf akan terbuka di WhatsApp. Tekan Kirim di sana, lalu tunggu konfirmasi pesanan dan pembayaran dari admin.</p>
+                <a class="button" href="{{ $order }}">Kirim ke WhatsApp Admin</a>
             @else
                 <p>Pemesanan lewat WhatsApp belum tersedia. Anda bisa menyalin draf pertanyaan ini.</p>
                 <button type="button" hidden>Salin draf</button>

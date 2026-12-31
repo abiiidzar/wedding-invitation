@@ -37,10 +37,18 @@ class WorkspaceDistributionTest extends TestCase
         $guest = $invitation->guests()->create(['name' => "Dina & O'Neil", 'phone' => '0812-0000-0000']);
         $invitation->guests()->create(['name' => 'Tanpa HP']);
         $outside = $this->other->guests()->create(['name' => 'Tamu luar']);
+        $message = implode("\n\n", [
+            "Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *Dina & O'Neil* untuk menghadiri acara kami.",
+            '*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi:',
+            $guest->link,
+            'Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.',
+            '*Mohon maaf perihal undangan hanya dibagikan melalui pesan ini.*',
+            'Terima kasih banyak atas perhatiannya.',
+        ]);
         $this->get(route('workspace.guests.share', $invitation))->assertOk()
-            ->assertSee('Halo '.$guest->name)->assertSee('Adi & Ayu')->assertSee($guest->link)
-            ->assertSee('https://wa.me/6281200000000?text='.rawurlencode('Halo '.$guest->name))
-            ->assertSee(rawurlencode($guest->link))->assertSee('https://wa.me/?text=')
+            ->assertSee($message)->assertSee($guest->link)
+            ->assertSee('https://wa.me/6281200000000?text='.rawurlencode($message))
+            ->assertSee('*Tanpa HP*')->assertSee('https://wa.me/?text=')
             ->assertDontSee($outside->token)->assertSee('Salin tautan terpilih');
         $this->get(route('workspace.guests.index', $invitation))->assertOk()->assertSee(rawurlencode($guest->link));
         $this->get(route('workspace.guests.show', [$invitation, $guest]))->assertOk()->assertSee(rawurlencode($guest->link));

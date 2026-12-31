@@ -10,6 +10,7 @@
         $isPreview = in_array($mode, ['demo', 'preview'], true);
         $groom = trim(filled($couple?->groom_nickname) ? $couple->groom_nickname : ($couple?->groom_name ?? ''));
         $bride = trim(filled($couple?->bride_nickname) ? $couple->bride_nickname : ($couple?->bride_name ?? ''));
+        $initial = static fn (string $name) => mb_strtoupper(Str::match('/^\X/u', $name));
         $eventDate = $mainEvent?->date?->copy()->locale('id');
         $photos = $sections['gallery'] ? $invitation->galleries->filter(fn ($photo) =>
             $photo->is_visible && $photo->type === 'photo' && filled($photo->file_path)) : collect();
@@ -37,9 +38,30 @@
 </head>
 <body class="elegant-white" x-data="withMusic(@js($invitationConfig))">
     @includeWhen(isset($demoSlug), 'front.catalog.colors', ['slug' => $demoSlug ?? null, 'colors' => $demoColors ?? [], 'variant' => $previewVariant ?? null])
-    <div x-data="letterInvitation">
+    <div x-data="letterInvitation" style="--blossom: url('{{ $themeAsset('ornaments/blossom.svg') }}')"
+         :class="{ 'letter-paused': paused || pageHidden }" @visibilitychange.document="pageHidden = document.hidden">
+        <div class="letter-breeze" aria-hidden="true">
+            @for ($i = 0; $i < 12; $i++)
+                <i style="--lane: {{ ($i * 5) % 12 }}; --fall: {{ 12 + $i % 5 }}s; --start: -{{ ($i * 7) % 17 }}s"></i>
+            @endfor
+        </div>
         @include('templates.elegant-white.sections.cover')
-        <main class="wedding-letter" id="letter-content" x-ref="content" tabindex="-1" hidden :hidden="!opened">
+        <div class="letter-transition" hidden :hidden="!opening" :class="{ 'letter-opening': opening }"
+               @animationend="finishMotion($event)" @animationcancel="finishMotion($event)">
+            <p class="sr-only" role="status">Membuka undangan...</p>
+            <div class="letter-envelope" x-ref="envelope" aria-hidden="true">
+                <div class="letter-envelope-back"></div>
+                <div class="letter-envelope-paper">
+                    @if ($groom !== '' && $bride !== '')
+                        <span>{{ $initial($groom) }} &amp; {{ $initial($bride) }}</span>
+                    @endif
+                </div>
+                <div class="letter-envelope-front"></div>
+                <div class="letter-envelope-flap"></div>
+            </div>
+        </div>
+        <main class="wedding-letter" id="letter-content" x-ref="content" tabindex="-1" hidden :hidden="!opened"
+              @animationend="finishMotion($event)" @animationcancel="finishMotion($event)">
             @include('templates.elegant-white.sections.hero')
             @includeWhen($isPreview, 'front.invitation.preview-actions')
             @includeWhen($sections['music'], 'templates.elegant-white.sections.music-player')

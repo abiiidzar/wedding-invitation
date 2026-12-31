@@ -19,7 +19,8 @@
                 {{ $item->bank_name }} · {{ $item->account_number }} · {{ $item->account_holder }}
             @endif
         </summary>
-        <form class="grid gap-4 mb-3" method="POST" action="{{ $item ? route($prefix.'update', [$invitation, $item]) : route($prefix.'store', $invitation) }}">
+        <form class="grid gap-4 mb-3" method="POST" action="{{ $item ? route($prefix.'update', [$invitation, $item]) : route($prefix.'store', $invitation) }}"
+              @if($section === 'events') x-data="eventMapLookup(@js(route('workspace.map-details', $invitation)), @js(route('workspace.places', $invitation)), @js($input('latitude', $item?->latitude)), @js($input('longitude', $item?->longitude)))" @submit="cancelLookup()" @endif>
             @csrf
             @if($item)
                 @method('PUT')

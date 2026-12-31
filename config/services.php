@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'maps' => [
+        'geocoder' => env('MAP_GEOCODER_URL', 'https://nominatim.openstreetmap.org'),
+        'tiles' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

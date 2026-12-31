@@ -239,7 +239,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
         $invitation->events()->createMany([
             ['type' => 'akad', 'name' => 'Akad Simulasi', 'date' => '2027-05-01',
                 'time_start' => '08:00:00', 'location' => 'Bukittinggi', 'order' => 1,
-                'location_detail' => 'Jalan Simulasi 17', 'maps_url' => 'https://example.test/peta'],
+                'location_detail' => 'Jalan Simulasi 17', 'maps_url' => 'https://www.google.com/maps?q=Bukittinggi'],
             ['type' => 'resepsi', 'name' => 'Resepsi Simulasi', 'date' => '2027-05-02',
                 'time_start' => '10:15:00', 'location' => 'Padang', 'order' => 2, 'is_main' => true],
         ]);
@@ -396,7 +396,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
             ->assertSee('<title>Simulasi</title>', false)->assertSee('Kami & keluarga <bersama>')
             ->assertDontSee('QS. Ar-Rum')->assertDontSee('images.unsplash.com')
             ->assertSee('Johan & Ani')->assertSee('Dodi & Ida')->assertSee('Kisah kami')
-            ->assertSee('Jalan Simulasi 17')->assertSee('href="https://example.test/peta"', false)
+            ->assertSee('Jalan Simulasi 17')->assertSee('href="https://www.google.com/maps?q=Bukittinggi"', false)
             ->assertSee('src="'.asset('storage/couples/ali.jpg').'"', false)
             ->assertSee('src="https://example.test/ayu.jpg"', false)
             ->assertSee('src="'.asset('storage/stories/pertemuan.jpg').'"', false)
@@ -407,7 +407,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
             ->assertSee('preload="none" src="'.asset('storage/musik/simulasi.mp3').'"', false)
             ->assertDontSee('fonts.googleapis.com/css2')
             ->assertDontSee('new IntersectionObserver');
-        $this->assertSame(4, substr_count($response->getContent(), 'loading="lazy"'));
+        $this->assertSame(5, substr_count($response->getContent(), 'loading="lazy"'));
 
         $response->assertSeeInOrder(['<footer', "scrollToSection('home')", 'Kembali ke Atas', '</footer>'], false);
         $this->assertSame(2, substr_count($response->getContent(), 'https://calendar.google.com/calendar/render?'));
@@ -417,7 +417,10 @@ class InvitationTemplateAvailabilityTest extends TestCase
             $this->assertSame(1, substr_count($nav, "scrollToSection('$id')"), $id);
         }
 
-        foreach (['css/style.css', 'js/script.js'] as $file) {
+        $response->assertSee('class="songket-curtain" aria-hidden="true"', false)
+            ->assertSee('Jeda animasi')->assertSee('Lanjutkan animasi')->assertDontSee('particle-float');
+        $this->assertSame(1, substr_count($response->getContent(), 'class="gold-dust"'));
+        foreach (['css/style.css', 'js/script.js', 'ornaments/pucuak.svg', 'ornaments/itiak.svg'] as $file) {
             $path = 'themes/minang-premium/'.$file;
             $url = asset($path).'?v='.hash_file('xxh3', public_path($path));
             $this->assertSame(1, substr_count($response->getContent(), $url));
@@ -457,7 +460,7 @@ class InvitationTemplateAvailabilityTest extends TestCase
             $this->assertStringNotContainsString('Tamu Rahasia', $ics.urldecode($google[1][$i]));
             if ($i === 0) {
                 $this->assertSame('Akad & Syukuran', $params['text']);
-                $this->assertSame('https://example.test/peta', $params['details']);
+                $this->assertSame('https://www.google.com/maps?q=Bukittinggi', $params['details']);
                 $this->assertStringContainsString('LOCATION:Aula A\; B\, Jalan 1\, Blok \\\\C\nBEGIN:VALARM', $ics);
                 $this->assertStringNotContainsString("\r\nBEGIN:VALARM", $ics);
             }

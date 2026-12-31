@@ -116,10 +116,21 @@ class Guest extends Model
         return $this->qr_code ? asset('storage/' . $this->qr_code) : null;
     }
 
+    public function whatsappMessage(string $link): string
+    {
+        return implode("\n\n", [
+            "Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *{$this->name}* untuk menghadiri acara kami.",
+            '*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi:',
+            $link,
+            'Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.',
+            '*Mohon maaf perihal undangan hanya dibagikan melalui pesan ini.*',
+            'Terima kasih banyak atas perhatiannya.',
+        ]);
+    }
+
     public function getWhatsAppLinkAttribute()
     {
-        $message = "Halo {$this->name},\n\nKami mengundang Anda untuk hadir di pernikahan kami.\n\nLink undangan: {$this->link}";
-        return "https://wa.me/62{$this->phone}?text=" . urlencode($message);
+        return "https://wa.me/62{$this->phone}?text=" . rawurlencode($this->whatsappMessage($this->link));
     }
 
     public function markAsOpened()

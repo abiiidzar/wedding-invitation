@@ -34,6 +34,8 @@ Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index
 Route::get('/katalog/{slug}/layanan', [CatalogController::class, 'services'])->name('catalog.services');
 Route::get('/katalog/{slug}/pesan', [CatalogController::class, 'services'])->name('catalog.order');
 Route::get('/demo/{slugTema}', [InvitationPreviewController::class, 'demo'])->name('demo.show');
+Route::get('/maps/embed', \App\Http\Controllers\Front\EventMapController::class)
+    ->middleware(['signed:relative', 'throttle:30,1'])->name('maps.embed');
 
 Route::get('/invitation/{slug}/{token}', [FrontInvitationController::class, 'show'])
     ->name('invitation.show')
@@ -72,7 +74,11 @@ Route::middleware(['auth', 'user.active'])->group(function () {
                 Route::get('/editor', 'editor')->name('editor');
                 Route::put('/color', 'updateColor')->name('color');
             });
-            Route::get('/responses', [\App\Http\Controllers\WorkspaceDistributionController::class, 'responses'])->name('responses');
+             Route::get('/responses', [\App\Http\Controllers\WorkspaceDistributionController::class, 'responses'])->name('responses');
+            Route::post('/map-details', [InvitationController::class, 'mapDetails'])
+                ->middleware('throttle:20,1')->name('map-details');
+            Route::post('/places', \App\Http\Controllers\EventPlaceController::class)
+                ->middleware('throttle:15,1,places')->name('places');
             Route::controller(GuestController::class)->prefix('/guests')->name('guests.')->group(function () {
                 Route::get('/', 'workspaceIndex')->name('index');
                 Route::get('/share', [\App\Http\Controllers\WorkspaceDistributionController::class, 'share'])->name('share');

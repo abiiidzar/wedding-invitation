@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-linejoin="round" stroke-width="1.6">
+  <g id="edge">
+    <path d="M2 116V2h116M8 93V8h85M13 13h26L25 25z"/>
+    <path d="M42 13h48L66 31zM53 16h26L66 25zM94 13h19l-12 6z"/>
+    <path fill="#fff" d="M66 16l4 2-4 3-4-3zM38 18l5 4-5 4-5-4zM95 5l5-3 5 3-5 3z"/>
+  </g>
+  <use href="#edge" transform="matrix(0 1 1 0 0 0)"/>
+  <path d="M18 18l32 11 13 34-34-13zM28 28l17 6 10 21-21-10zM18 18l37 37"/>
+  <path fill="#fff" d="M34 34l9 4 4 9-9-4zM67 67l7 3 3 7-7-3z"/>
+</svg>
